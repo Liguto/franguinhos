@@ -1,17 +1,17 @@
-# Changelog — Sudoku Zen
+# Changelog
 
-Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
-O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
+Formato baseado em SemVer.
 
-## [1.0.0] - 2026-10-20
+## [1.0.0] - 2026-12-03
 ### Adicionado
-- Versão inicial homologada para publicação oficial na plataforma KRUUJ.
-- Integração completa com o KRUUJ SDK v1.0 (Poki Standard):
-  - Sinalização de prontidão via `gameLoadingFinished`.
-  - Registro de início de sessão ativa via `gameplayStart`.
-  - Encerramento e transição de rodada via `gameplayStop`.
-- Viewport móvel padronizado com `viewport-fit=cover` e `user-scalable=no`.
-- Trava universal de rolagem e gestos indesejados no navegador mobile via `touch-action: none`.
-- Controle de acessibilidade para alternar áudio e efeitos sonoros (`🔊/🔇`).
-- Proteção da zona superior esquerda (recuo de 68px do botão de saída do portal).
-- Documentação completa de pacote com README.md, LICENSES.md e CHANGELOG.md.
+- Visual cartoon japonês (jardim ao luar) com a identidade Kruuj e coruja mestre zen.
+- Música meditativa e efeitos sintetizados no próprio jogo, com botões separados para silenciar.
+- Tela de carregamento Kruuj Studio embutida.
+- Gerador de tabuleiros com solução única em três níveis.
+- Notas, desfazer, dicas, pausa e destaques no tabuleiro.
+- Idiomas pt, en e es.
+- Integração com o KruujSDK.
+
+### Corrigido
+- Casas já acertadas não podem mais ser apagadas nem sobrescritas.
+- Teclado físico não age mais depois do fim da partida.
