@@ -1,16 +1,29 @@
-# Snake Retro
+# Kruuj Snake Arcade
 
-## Ficha Técnica Oficial (KRUUJ-PROC-001)
-- **ID do Jogo:** KJ-snake-retro
-- **Versão:** 1.0.0
-- **Categoria:** Arcade / Casual
-- **Orientação Recomendada:** Ambos (Responsivo com suporte a Portrait e Landscape)
-- **Plataformas Homologadas:** Web Desktop (Chromium, Firefox, Safari) e Web Mobile (Android Chrome, iOS Safari)
+Versão 0.0.0. Fliperama retrô: pixel art, tela de tubo, som chiptune e placar com 3 iniciais.
+
+## Como jogar
+Junte os orbes até abrir o portal e entre nele para avançar. Você tem 3 vidas.
+
+- **Cerco:** feche o corpo em volta de um caçador para destruí-lo. Paredes e bordas ajudam.
+- **Combo:** coma em sequência para multiplicar os pontos (até x10).
+- **Turbo:** acelera enquanto houver energia.
+- **Poderes:** Escudo, Fantasma, Lento, Dobro e Encolher.
 
 ## Controles
-- **Desktop:** Teclado (Setas/WASD) e Mouse
-- **Mobile:** Toque touch-action nativo (sem arraste involuntário de tela)
+| Ação | Computador | Celular |
+|---|---|---|
+| Mover | Setas ou WASD | Deslizar o dedo ou direcional na tela (opção no menu) |
+| Turbo | Segurar Espaço ou Shift | Segurar o botão Turbo |
+| Pausar | P ou Esc | Botão II |
+| Silenciar | M (efeitos) ou menu | Menu inicial ou pausa |
 
-## Integração Plataforma
-- Compatível com **KRUUJ SDK v1.0** (retrocompatível com PokiSDK).
-- Ciclo de vida: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`.
+## Orientação recomendada
+Retrato no celular. Paisagem e computador também são suportados.
+
+## Técnico
+- HTML5 em um único `index.html`, sem requisições externas além do SDK do portal.
+- SDK: `/sdk/v1/kruuj-sdk.js`, com `init`, `gameLoadingFinished`, `gameplayStart` e `gameplayStop`.
+  Fora do portal o jogo funciona normalmente.
+- Idioma: português (Brasil).
+- Recordes (top 5 por dificuldade) e preferências ficam no armazenamento local do navegador.
