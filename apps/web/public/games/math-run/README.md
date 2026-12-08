@@ -1,16 +1,38 @@
-# Math Run
+# Super Math Run
 
-## Ficha Técnica Oficial (KRUUJ-PROC-001)
-- **ID do Jogo:** KJ-math-run
-- **Versão:** 1.0.0
-- **Categoria:** Arcade / Casual
-- **Orientação Recomendada:** Ambos (Responsivo com suporte a Portrait e Landscape)
-- **Plataformas Homologadas:** Web Desktop (Chromium, Firefox, Safari) e Web Mobile (Android Chrome, iOS Safari)
+Corrida de plataforma com contas de matemática. O jogador memoriza a conta, que passa peça por peça, e dá uma cabeçada no bloco com a resposta certa.
+
+- **Versão:** 0.0.0
+- **Idiomas:** português, inglês e espanhol (`?lang=pt|en|es`)
+- **Orientação recomendada:** horizontal (paisagem)
 
 ## Controles
-- **Desktop:** Teclado (Setas/WASD) e Mouse
-- **Mobile:** Toque touch-action nativo (sem arraste involuntário de tela)
 
-## Integração Plataforma
-- Compatível com **KRUUJ SDK v1.0** (retrocompatível com PokiSDK).
-- Ciclo de vida: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`.
+| Ação | Computador | Celular |
+|---|---|---|
+| Pular (segurar para continuar pulando) | Espaço, seta para cima, W ou clique | Toque |
+| Pausar | P, Esc ou botão ⏸ | Botão ⏸ |
+| Som | Botão 🔊 | Botão 🔊 |
+
+## Regras
+
+- Cinco seções: Soma, Subtração, Multiplicação, Divisão e Extra (raiz, porcentagem e π).
+- Cada seção tem 10 fases, de 3 a 12 questões. A nota vai de 0 a 10.
+- Passa de fase com nota **acima de 7** (7,0 não passa).
+- Errar uma conta tira nota. Bater em obstáculo tira vida; sem vidas, a fase termina.
+- Velocidade: normal, rápido ou super rápido.
+- O progresso é salvo no navegador (`localStorage`).
+
+## Integração
+
+SDK em `/sdk/v1/kruuj-sdk.js` (fornecido pelo portal, não vai no pacote).
+
+- `gameLoadingFinished` ao fim da tela de carregamento.
+- `gameplayStart` ao começar ou retomar; `gameplayStop` ao pausar, terminar ou voltar ao menu.
+- `measure('level', '<seção>-<fase>', 'start' | 'complete' | 'fail')`.
+- `postMessage` com `gameSlug: 'math-run'`: `game_loaded`, `game_start` e `game_completed` (`score`, `grade`, `passed`, `section`, `level`, `speed`).
+  `score` é 100 por acerto quando o aluno passa, e 0 quando não passa.
+
+Anúncios (`commercialBreak` e `rewardedBreak`) não são usados nesta versão.
+
+Dentro de um iframe, o SDK desativa a tela cheia; a tela cheia fica a cargo do portal.
