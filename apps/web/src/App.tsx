@@ -912,8 +912,14 @@ export default function App() {
   const cloudSaveDataRef = useRef<any>(null);
 
   // --- Estados do Painel Administrativo Integrado ---
-  const [adminTab, setAdminTab] = useState<'contracts' | 'dashboard' | 'users'>('contracts');
+  const [adminTab, setAdminTab] = useState<'contracts' | 'submissions' | 'dashboard' | 'users'>('contracts');
   const [adminCatalog, setAdminCatalog] = useState<any[]>([]);
+
+  const pendingSubmissions = useMemo(() => {
+    return adminCatalog.filter(
+      item => item.game.statusEditorial === 'em_análise' || item.game.statusTechnical === 'pendente_teste'
+    );
+  }, [adminCatalog]);
   const [adminViewMode, setAdminViewMode] = useState<'list' | 'add' | 'edit'>('list');
   const [adminSelectedGame, setAdminSelectedGame] = useState<any | null>(null);
   const [adminSelectedContract, setAdminSelectedContract] = useState<any | null>(null);
@@ -5014,6 +5020,18 @@ export default function App() {
                       <span>Contratos & Jogos</span>
                     </button>
                     <button 
+                      className={`kruuj-admin-tab-btn ${adminTab === 'submissions' ? 'active' : ''}`}
+                      onClick={() => { setAdminTab('submissions'); setAdminViewMode('list'); }}
+                    >
+                      <Clock className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Submissões</span>
+                      {pendingSubmissions.length > 0 && (
+                        <span className="text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.2 rounded-full animate-pulse">
+                          {pendingSubmissions.length}
+                        </span>
+                      )}
+                    </button>
+                    <button 
                       className={`kruuj-admin-tab-btn ${adminTab === 'dashboard' ? 'active' : ''}`}
                       onClick={() => { setAdminTab('dashboard'); setAdminViewMode('list'); }}
                     >
@@ -5034,6 +5052,31 @@ export default function App() {
                     </button>
                   </div>
                 </div>
+
+                {/* Alerta de Submissões Pendentes */}
+                {pendingSubmissions.length > 0 && adminTab !== 'submissions' && (
+                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 flex-wrap">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xl shrink-0">
+                        ⏳
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-black text-white">
+                          {pendingSubmissions.length === 1 ? '1 novo jogo aguardando sua aprovação!' : `${pendingSubmissions.length} novos jogos aguardando sua aprovação!`}
+                        </h4>
+                        <p className="text-xs text-slate-300">
+                          Desenvolvedores submeteram jogos no KRUUJ for Developers com pacotes ZIP e contratos prontos para análise técnica e publicação.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      className="px-4 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-black transition-all shadow-lg shadow-amber-400/20 cursor-pointer"
+                      onClick={() => { setAdminTab('submissions'); setAdminViewMode('list'); }}
+                    >
+                      Revisar e Aprovar ({pendingSubmissions.length}) ➔
+                    </button>
+                  </div>
+                )}
 
                 {/* TAB 1: CONTRACTS & GAMES INTEGRATED MANAGEMENT */}
                 {adminTab === 'contracts' && (
@@ -5477,6 +5520,139 @@ export default function App() {
                         </form>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {/* TAB: SUBMISSÕES PENDENTES DE DESENVOLVEDORES */}
+                {adminTab === 'submissions' && (
+                  <div className="space-y-6">
+                    <div className="glass-panel p-6 space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/5 pb-4">
+                        <div>
+                          <h3 className="text-md font-bold text-white uppercase tracking-wider flex items-center gap-2" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                            <Clock className="w-4 h-4 text-amber-400" />
+                            <span>Central de Aprovação de Submissões</span>
+                          </h3>
+                          <p className="text-xs text-gray-400">
+                            Jogos enviados por desenvolvedores e alunos através do KRUUJ for Developers aguardando homologação e publicação.
+                          </p>
+                        </div>
+                      </div>
+
+                      {pendingSubmissions.length === 0 ? (
+                        <div className="text-center py-12 space-y-3">
+                          <div className="text-4xl">🎉</div>
+                          <h4 className="text-base font-bold text-white">Nenhuma submissão pendente no momento!</h4>
+                          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                            Todos os jogos enviados foram revisados e já estão ativos no catálogo oficial do site.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 gap-4">
+                          {pendingSubmissions.map((item) => (
+                            <div key={item.game.id} className="p-5 rounded-2xl bg-black/40 border border-amber-500/30 space-y-4">
+                              <div className="flex items-start justify-between gap-4 flex-wrap">
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-lg">🎮</span>
+                                    <h4 className="text-base font-black text-white">{item.game.title}</h4>
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                      AGUARDANDO APROVAÇÃO
+                                    </span>
+                                  </div>
+                                  <div className="text-xs text-cyan-400 font-mono mt-1">
+                                    Protocolo: {item.contract?.contractNumber || 'PENDENTE'} • Slug: {item.game.slug}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    className="px-4 py-2 rounded-xl bg-green-500 hover:bg-green-400 text-black font-black text-xs flex items-center gap-1.5 shadow-lg shadow-green-500/20 transition-all cursor-pointer"
+                                    onClick={() => handleAdminApproveGame(item.game.id, item.game.title)}
+                                    title="Aprovar jogo e publicar na vitrine do site imediatamente"
+                                  >
+                                    <CheckCircle2 className="w-4 h-4" />
+                                    <span>Aprovar & Publicar no Site</span>
+                                  </button>
+                                  <button
+                                    className="p-2 rounded-xl bg-white/5 hover:bg-cyan-500/20 text-cyan-400 text-xs font-bold transition"
+                                    onClick={() => handleAdminEditClick(item)}
+                                    title="Editar Ficha Técnica"
+                                  >
+                                    <Edit2 className="w-4 h-4" />
+                                  </button>
+                                  <button
+                                    className="p-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-red-400 text-xs font-bold transition"
+                                    onClick={() => handleAdminDeleteGame(item.game.id)}
+                                    title="Rejeitar / Excluir"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Detalhes do Desenvolvedor e do Jogo */}
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs bg-white/5 p-4 rounded-xl">
+                                <div>
+                                  <span className="text-slate-400 block font-bold mb-0.5">Criador / Autor:</span>
+                                  <strong className="text-white text-sm">{item.game.author}</strong>
+                                  <div className="text-slate-300 mt-1">
+                                    {item.contract?.signatoryCreator ? (
+                                      <span>Contato: <strong className="text-cyan-300">{item.contract.signatoryCreator}</strong></span>
+                                    ) : null}
+                                  </div>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block font-bold mb-0.5">Categoria & Orientação:</span>
+                                  <div className="text-white">{item.game.category} • {item.game.orientation}</div>
+                                  <div className="text-slate-300 mt-1">
+                                    Controles: {item.game.toque ? '📱 Touch ' : ''}{item.game.teclado ? '⌨️ Teclado ' : ''}{item.game.mouse ? '🖱️ Mouse' : ''}
+                                  </div>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block font-bold mb-0.5">Chave Pix Cadastrada (70%):</span>
+                                  <div className="text-green-300 font-mono font-bold">
+                                    {item.contract?.auditLog?.includes('Chave Pix cadastrada') 
+                                      ? item.contract.auditLog.split('Chave Pix cadastrada para repasses futuros:')[1]?.split('\n')[0]?.trim() || 'Pendente (Opcional)'
+                                      : 'Pendente (Opcional)'}
+                                  </div>
+                                  <div className="text-slate-400 text-[11px] mt-1">RevShare: 70% Dev / 30% KRUUJ</div>
+                                </div>
+                              </div>
+
+                              {/* Descrição */}
+                              {item.game.description && (
+                                <div className="text-xs text-slate-300 bg-white/5 p-3 rounded-xl">
+                                  <strong className="text-slate-400 block mb-0.5">Descrição / Gameplay:</strong>
+                                  {item.game.description}
+                                </div>
+                              )}
+
+                              {/* Botão de Download do Arquivo ZIP */}
+                              {item.game.bannerUrl && (item.game.bannerUrl.startsWith('http') || item.game.bannerUrl.startsWith('/uploads')) && (
+                                <div className="flex items-center justify-between p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex-wrap gap-2">
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <span className="text-xl">📦</span>
+                                    <div>
+                                      <strong className="text-white block">Pacote ZIP do Jogo</strong>
+                                      <span className="text-[11px] text-slate-400">Clique para baixar o build do desenvolvedor e testar localmente</span>
+                                    </div>
+                                  </div>
+                                  <a
+                                    href={item.game.bannerUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all text-decoration-none shadow"
+                                  >
+                                    <span>⬇️ Baixar Arquivo .ZIP</span>
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 
