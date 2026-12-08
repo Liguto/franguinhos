@@ -1,16 +1,16 @@
-# Kruuj Master Dominoes
+# KRUUJ Dominó 60+
 
-## Ficha Técnica Oficial (KRUUJ-PROC-001)
-- **ID do Jogo:** KJ-kruuj-master-dominoes
-- **Versão:** 1.0.0
-- **Categoria:** Arcade / Casual
-- **Orientação Recomendada:** Ambos (Responsivo com suporte a Portrait e Landscape)
-- **Plataformas Homologadas:** Web Desktop (Chromium, Firefox, Safari) e Web Mobile (Android Chrome, iOS Safari)
+Dominó clássico (duplo-6, 28 peças) feito para o público 60+: letras grandes, alto contraste, botões largos e nenhuma situação em que o jogador fique sem ação.
+
+- **Orientação recomendada:** horizontal no navegador do portal (layout em 3 colunas) e vertical no celular (layout compacto). O jogo se adapta automaticamente.
+- **Adversários:** 1 a 3, sorteados entre 10 personagens a cada partida.
 
 ## Controles
-- **Desktop:** Teclado (Setas/WASD) e Mouse
-- **Mobile:** Toque touch-action nativo (sem arraste involuntário de tela)
+- **Minhas peças:** abre a janela com as peças. Toque (ou clique) e segure a peça desejada, arraste até uma ponta dourada da mesa e solte.
+- **Escolha de posição:** cada ponta mostra opções na horizontal e na vertical.
+- **Comprar do monte / Passar a vez:** habilitados automaticamente quando necessário.
+- **Mesa:** arraste com o dedo ou mouse (ou use a roda) para ver as pontas; as caixas pequenas nos cantos mostram a ponta fora da tela.
+- **Menu → Configurações:** som, música, idioma (pt/en/es), tamanho das letras.
 
-## Integração Plataforma
-- Compatível com **KRUUJ SDK v1.0** (retrocompatível com PokiSDK).
-- Ciclo de vida: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`.
+## Arquivos
+`index.html` é autocontido (CSS, JS e imagens embutidas). Usa `/sdk/v1/kruuj-sdk.js` e `/sdk/v1/kruuj-loader.js` do portal.

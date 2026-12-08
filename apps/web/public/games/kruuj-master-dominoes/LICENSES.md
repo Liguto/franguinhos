@@ -1,7 +1,6 @@
-# Declaração de Licenças e Direitos Autorais
+# Licenças e créditos
 
-## Kruuj Master Dominoes
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+- **Código, retratos dos adversários (SVG), efeitos sonoros e música:** criados para a Kruuj Studio; os sons e a música são sintetizados em tempo real pelo Web Audio, sem arquivos de áudio.
+- **Coruja e logotipo do loader:** assets originais da Kruuj Studio embutidos no loader padrão.
+- **Fontes (Google Fonts, SIL Open Font License 1.1):** Outfit e Playfair Display, carregadas do Google Fonts.
+- **Kruuj SDK:** fornecido pelo portal (`/sdk/v1/`).
