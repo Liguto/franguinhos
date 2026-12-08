@@ -2244,6 +2244,27 @@ export default function App() {
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '41',
+      slug: 'kruuj-snake-neon',
+      title: 'KRUUJ Snake Neon',
+      description: 'Kruuj Snake Neon! Junte os orbes até abrir o portal e entre nele para avançar. Visual neon, cobra que desliza lisa, partículas vibrantes e poderes cósmicos.',
+      category: 'Arcade',
+      subcategories: ['Cobrinha', 'Neon', 'Clássico', 'Casual', 'Retrô'],
+      tags: ['kruuj', 'snake', 'cobrinha', 'neon', 'arcade', 'casual', 'retro'],
+      ageRating: 'Livre',
+      bannerUrl: 'https://images.unsplash.com/photo-1627856013091-fed6e4e30025?w=800&auto=format&fit=crop&q=60',
+      iconUrl: 'snake',
+      prefixUrl: '/games/kruuj-snake-neon/',
+      version: '1.0.0',
+      controls: { mouse: true, teclado: true, toque: true, gamepad: false },
+      orientation: 'both',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
