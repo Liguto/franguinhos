@@ -1,7 +1,10 @@
-# Declaração de Licenças e Direitos Autorais
+# Licenças
 
-## Kruuj Aim Trainer
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+| Item | Origem | Licença |
+|---|---|---|
+| Código, logo, insígnias, modelos 3D, texturas e sons do jogo | Criados para este jogo; texturas, modelos e sons são gerados por código | Propriedade da KRUUJ |
+| three.js r128 (carregado por CDN, cdnjs.cloudflare.com) | https://threejs.org | MIT |
+| Fonte Outfit (Google Fonts) | https://fonts.google.com/specimen/Outfit | SIL Open Font License 1.1 |
+| KRUUJ SDK e KRUUJ Loader | Fornecidos pela plataforma (`/sdk/v1/`) | KRUUJ |
+
+Os nomes das armas são genéricos e fictícios. Nenhuma marca, arte ou som de terceiros é usado.

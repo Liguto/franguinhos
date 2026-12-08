@@ -1,17 +1,17 @@
-# Changelog — Kruuj Aim Trainer
+# Changelog
 
-Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
-O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
+## 2.0.0
+- Correção do travamento na tela de carregamento (loader opcional e com tempo limite).
+- Novo mundo 3D: estande, galpão, sítio e campo de longa distância.
+- Cinco armas com modelos detalhados que acompanham a mira; recuo, munição e recarga.
+- Carreira com fases, níveis, estrelas, XP, 10 patentes, pinturas de arma e desafio do dia.
+- Tela de promoção de patente com insígnia, animação e partículas.
+- Efeitos de fumaça, pólvora, faíscas e estilhaços.
+- Celular: modo horizontal com aviso de girar e tela cheia, tiro apenas pelo botão, munição à esquerda.
+- Modo cursor livre quando o ambiente bloqueia a captura do mouse.
+- Abertura com logo animado, exibida somente depois da tela de carregamento da Kruuj.
+- Eventos do KRUUJ SDK: gameLoadingFinished, gameplayStart, gameplayStop.
+- Tela de carregamento Kruuj Studio (logo + barra com a corujinha) embutida no jogo.
 
-## [1.0.0] - 2026-10-20
-### Adicionado
-- Versão inicial homologada para publicação oficial na plataforma KRUUJ.
-- Integração completa com o KRUUJ SDK v1.0 (Poki Standard):
-  - Sinalização de prontidão via `gameLoadingFinished`.
-  - Registro de início de sessão ativa via `gameplayStart`.
-  - Encerramento e transição de rodada via `gameplayStop`.
-- Viewport móvel padronizado com `viewport-fit=cover` e `user-scalable=no`.
-- Trava universal de rolagem e gestos indesejados no navegador mobile via `touch-action: none`.
-- Controle de acessibilidade para alternar áudio e efeitos sonoros (`🔊/🔇`).
-- Proteção da zona superior esquerda (recuo de 68px do botão de saída do portal).
-- Documentação completa de pacote com README.md, LICENSES.md e CHANGELOG.md.
+## 1.0.0
+- Versão inicial (modos de treino de mira).
