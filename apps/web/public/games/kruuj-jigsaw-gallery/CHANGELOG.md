@@ -1,17 +1,13 @@
-# Changelog — Kruuj Jigsaw Gallery
+# Changelog
 
-Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
-O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
+## 3.0.0
+- Menu inicial com telas separadas (Níveis, Galeria, Configurações) e botão Continuar.
+- 5 níveis com 3 pinturas cada (15 pinturas), desbloqueio progressivo e modo infinito.
+- Galeria mostra só pinturas concluídas.
+- Imagem-guia mais discreta; mensagens movidas para uma faixa fora do tabuleiro.
+- Cronômetro (opcional) e melhor tempo por pintura.
+- Layout escalável para computador; viewport com `user-scalable=no`.
+- Loader Kruuj embutido.
 
-## [1.0.0] - 2026-10-20
-### Adicionado
-- Versão inicial homologada para publicação oficial na plataforma KRUUJ.
-- Integração completa com o KRUUJ SDK v1.0 (Poki Standard):
-  - Sinalização de prontidão via `gameLoadingFinished`.
-  - Registro de início de sessão ativa via `gameplayStart`.
-  - Encerramento e transição de rodada via `gameplayStop`.
-- Viewport móvel padronizado com `viewport-fit=cover` e `user-scalable=no`.
-- Trava universal de rolagem e gestos indesejados no navegador mobile via `touch-action: none`.
-- Controle de acessibilidade para alternar áudio e efeitos sonoros (`🔊/🔇`).
-- Proteção da zona superior esquerda (recuo de 68px do botão de saída do portal).
-- Documentação completa de pacote com README.md, LICENSES.md e CHANGELOG.md.
+## 2.0.0
+- Redesign 60+, moldura no formato das peças, níveis progressivos, novas pinturas.
