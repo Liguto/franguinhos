@@ -202,8 +202,8 @@ export async function sendSubmissionEmail(data: SubmissionEmailData): Promise<bo
         const errorData = await res.json();
         console.warn('[Email] Erro resposta Resend:', errorData);
 
-        // Se deu erro de sandbox por restrição de destinatário, envia com segurança para luizduarte_@live.com
-        if (primaryEmail !== 'luizduarte_@live.com') {
+        // Se deu erro de sandbox por restrição de destinatário, envia com segurança para kruujgames@gmail.com
+        if (primaryEmail !== 'kruujgames@gmail.com') {
           const retryRes = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: {
@@ -212,13 +212,13 @@ export async function sendSubmissionEmail(data: SubmissionEmailData): Promise<bo
             },
             body: JSON.stringify({
               from: fromEmail,
-              to: ['luizduarte_@live.com'],
+              to: ['kruujgames@gmail.com'],
               subject,
               html: htmlContent
             })
           });
           if (retryRes.ok) {
-            console.log(`[Email] Notificação entregue com sucesso via fallback do Resend para luizduarte_@live.com`);
+            console.log(`[Email] Notificação entregue com sucesso via fallback do Resend para kruujgames@gmail.com`);
             return true;
           }
         }
