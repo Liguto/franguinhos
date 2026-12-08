@@ -350,7 +350,7 @@ Status inicial: Em análise pelos administradores da KRUUJ.\n`;
       return { game, contract };
     });
 
-    // Disparar envio real de notificação por e-mail para luizfreitasduarte@gmail.com
+    // Disparar envio real de notificação por e-mail para kruujgames@gmail.com
     sendSubmissionEmail({
       title,
       author,

@@ -15,7 +15,7 @@ interface SubmissionEmailData {
 
 export async function sendSubmissionEmail(data: SubmissionEmailData): Promise<boolean> {
   // Lê as variáveis do ambiente de produção (Render / .env)
-  const primaryEmail = process.env.ADMIN_NOTIFICATION_EMAIL || 'luizduarte_@live.com';
+  const primaryEmail = process.env.ADMIN_NOTIFICATION_EMAIL || 'kruujgames@gmail.com';
   const apiKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.RESEND_FROM || 'KRUUJ Studio <onboarding@resend.dev>';
   const subject = `[KRUUJ Studio] 🎮 Nova Submissão de Jogo: "${data.title}" por ${data.author}`;
