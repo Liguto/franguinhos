@@ -2818,68 +2818,7 @@ export default function App() {
 
           {['home', 'favorites', 'profile', 'details', 'privacy', 'terms', 'contact', 'report'].includes(view) ? (
           <div className="kruuj-layout-framework">
-            
-            {/* SIDEBAR COMPACTA DA ESQUERDA (DESKTOP) */}
-            {!isMobileMode && (
-            <aside className="kruuj-compact-sidebar">
-              <button 
-                className={`kruuj-sidebar-btn ${view === 'home' ? 'active' : ''}`}
-                onClick={() => { setView('home'); setSelectedGame(null); }}
-              >
-                <Gamepad2 className="w-4 h-4" />
-                <span>{t.navHome}</span>
-              </button>
-
-              <button 
-                className={`kruuj-sidebar-btn ${view === 'favorites' ? 'active' : ''}`}
-                onClick={() => { setView('favorites'); setSelectedGame(null); }}
-              >
-                <Heart className={`w-4 h-4 ${userFavoritesList.length > 0 ? 'fill-current' : ''}`} />
-                <span>{t.navFavorites}</span>
-                {userFavoritesList.length > 0 && (
-                  <span className="ml-auto text-[10px] font-black bg-pink-500/20 text-pink-400 px-2 py-0.5 rounded-full">
-                    {userFavoritesList.length}
-                  </span>
-                )}
-              </button>
-
-              <button 
-                className={`kruuj-sidebar-btn ${view === 'profile' ? 'active' : ''}`}
-                onClick={() => { setView('profile'); setSelectedGame(null); }}
-              >
-                <User className="w-4 h-4" />
-                <span>{t.navProfile}</span>
-              </button>
-
-              <div className="kruuj-sidebar-extra">
-                <button 
-                  className="kruuj-sidebar-sublink"
-                  onClick={() => setView('privacy')}
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Privacidade LGPD</span>
-                </button>
-
-                <button 
-                  className="kruuj-sidebar-sublink"
-                  onClick={() => setView('terms')}
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Termos</span>
-                </button>
-
-                <button 
-                  className="kruuj-sidebar-sublink hover:text-amber-300"
-                  onClick={() => { window.open('/?view=developers', '_blank'); }}
-                >
-                  <Code className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Para Criadores</span>
-                </button>
-              </div>
-            </aside>
-            )}
-
-                        {/* ÁREA DE CONTEÚDO PRINCIPAL KRUUJ */}
+            {/* ÁREA DE CONTEÚDO PRINCIPAL KRUUJ (EXPANDIDO FULL-WIDTH) */}
             <div className="kruuj-content-body">
               {/* VIEW: HOME */}
               {view === 'home' && (

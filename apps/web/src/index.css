@@ -4271,103 +4271,22 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   padding: 0;
 }
 
-/* Master Layout Framework */
+/* Master Layout Framework — Full Width Expandido Estilo Poki */
 .kruuj-layout-framework {
-  display: flex;
-  max-width: 1440px;
+  display: block;
+  max-width: 1680px;
   margin: 0 auto;
-  padding: 24px 20px 80px 20px;
-  gap: 28px;
+  padding: 24px 28px 80px 28px;
   min-height: calc(100vh - 72px);
   width: 100%;
 }
 
-/* Desktop Compact Sidebar */
-.kruuj-compact-sidebar {
-  width: 190px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  position: sticky;
-  top: 96px;
-  height: fit-content;
-}
-
-.kruuj-sidebar-btn {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 12px 18px;
-  border-radius: 16px;
-  border: 1px solid transparent;
-  font-family: var(--font-family);
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #94a3b8;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  text-align: left;
-}
-
-.kruuj-sidebar-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-.kruuj-sidebar-btn.active {
-  background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
-  color: #ffffff;
-  font-weight: 800;
-  box-shadow: 0 4px 18px rgba(79, 70, 229, 0.4);
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-.kruuj-sidebar-extra {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.kruuj-sidebar-sublink {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #64748b;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s;
-  text-align: left;
-}
-
-.kruuj-sidebar-sublink:hover {
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.kruuj-sidebar-sublink.active {
-  color: #38bdf8;
-  font-weight: 700;
-}
-
 /* Main Content Area */
 .kruuj-content-body {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 /* 1. Hero Card: Boas-vindas + Mascote */
@@ -5032,9 +4951,17 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
 
 @media (min-width: 1200px) {
   .kruuj-poki-grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    grid-auto-rows: 210px;
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    grid-auto-rows: 215px;
     gap: 18px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .kruuj-poki-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    grid-auto-rows: 225px;
+    gap: 20px;
   }
 }
 
