@@ -701,154 +701,65 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [activeCategory, searchQuery, agePreference]);
   
-  // Acessibilidade Cognitiva (Modo TEA / Neurodivergente)
-  const [teaMode, setTeaMode] = useState<boolean>(() => {
-    return localStorage.getItem('arcade_tea_mode') === 'true';
-  });
+  // --- Idioma Oficial do MVP: 100% Português do Brasil (PT-BR) ---
+  const currentLang = 'pt';
 
-  // Salva o Modo TEA no disco
-  useEffect(() => {
-    localStorage.setItem('arcade_tea_mode', String(teaMode));
-  }, [teaMode]);
-
-  // --- FUNDAÇÃO i18n (Português, Inglês e Espanhol) ---
-  const [currentLang, setCurrentLang] = useState<'pt' | 'en' | 'es'>(() => {
-    const saved = localStorage.getItem('kruuj_lang') as 'pt' | 'en' | 'es';
-    if (saved && ['pt', 'en', 'es'].includes(saved)) return saved;
-    const nav = (navigator.language || 'pt').toLowerCase();
-    if (nav.startsWith('en')) return 'en';
-    if (nav.startsWith('es')) return 'es';
-    return 'pt';
-  });
-
-  const changeLanguage = (lang: 'pt' | 'en' | 'es') => {
-    setCurrentLang(lang);
-    localStorage.setItem('kruuj_lang', lang);
+  const I18N_TEXTS = {
+    searchPlaceholder: "Buscar jogos, categorias...",
+    playNow: "Jogar agora",
+    trending: "Em alta",
+    discoveries: "Descobertas",
+    newReleases: "Novos Lançamentos",
+    mostPlayed: "Mais Jogados",
+    favorites: "Favoritos",
+    explore: "Explorar",
+    share: "Compartilhar",
+    fullscreen: "Tela Cheia",
+    all: "Tudo",
+    recent: "Histórico",
+    allCategories: "Todas as categorias",
+    navHome: "Início",
+    navFavorites: "Favoritos",
+    navRecent: "Recentes",
+    navProfile: "Perfil",
+    navSettings: "Ajustes",
+    audAll: "Todos os Jogos",
+    audBaby: "Bebês (0-4 anos)",
+    audKids: "Crianças (5-10 anos)",
+    audPlay: "Geral (Casual)",
+    audFamily: "Família (Jogar Juntos)",
+    audSenior: "60+ (Mente Ativa & Zen)",
+    audEdu: "Educativo e Aprendizado",
+    cookieTitle: "Privacidade e Cookies",
+    cookieDesc: "Usamos cookies e armazenamento local para salvar suas pontuações e preferências de forma segura.",
+    cookieAccept: "Aceitar todos",
+    cookieManage: "Gerenciar opções",
+    cookieReject: "Recusar",
+    termsOfUse: "Termos de Uso",
+    privacyPolicy: "Política de Privacidade",
+    aboutUs: "Sobre nós",
+    contactUs: "Fale Conosco",
+    reportIssue: "Reportar Problema",
+    devPortal: "Para Desenvolvedores",
+    fullScreenPrompt: "Gire o celular na horizontal para jogar em tela cheia",
+    copyLink: "Copiar Link",
+    linkCopied: "Link copiado!",
+    shareGame: "Compartilhar",
+    pwaInstallTitle: "Instalar KRUUJ Games",
+    pwaInstallDesc: "Adicione à tela inicial para jogar em tela cheia mesmo offline!",
+    pwaInstallBtn: "Instalar agora",
+    favBadge: "FAVORITO",
+    favTitle: "Seus Jogos Favoritos",
+    favEmpty: "Você ainda não adicionou nenhum jogo aos favoritos. Clique no coraçãozinho ❤️ de qualquer jogo para salvar aqui!",
+    noGamesFound: "Nenhum jogo encontrado para os filtros selecionados.",
+    footerAbout: "Sobre o KRUUJ",
+    footerTerms: "Termos de Uso",
+    footerPrivacy: "Privacidade",
+    footerDevs: "Desenvolvedores",
+    footerRights: "Todos os direitos reservados.",
+    tagNew: "NOVO"
   };
-
-  const I18N_TEXTS: Record<'pt' | 'en' | 'es', Record<string, string>> = {
-    pt: {
-      searchPlaceholder: "Buscar jogos, categorias...",
-      calmMode: "Calmo",
-      playNow: "Jogar agora",
-      trending: "Em alta",
-      discoveries: "Descobertas",
-      newReleases: "Novos Lançamentos",
-      mostPlayed: "Mais Jogados",
-      favorites: "Favoritos",
-      explore: "Explorar",
-      share: "Compartilhar",
-      details: "Detalhes",
-      unlock: "Desbloquear",
-      exit: "Sair do Jogo",
-      all: "Tudo",
-      login: "Entrar",
-      profile: "Perfil",
-      navHome: "Início",
-      navExplore: "Explorar",
-      navFavorites: "Favoritos",
-      navProfile: "Perfil",
-      navSettings: "Ajustes",
-      audAll: "Todos os Jogos",
-      audBaby: "Bebês (0-4 anos)",
-      audKids: "Crianças (5-10 anos)",
-      audPlay: "Geral (Casual)",
-      audFamily: "Família (Jogue Junto)",
-      audSenior: "60+ (Mente Ativa & Zen)",
-      audEdu: "Educacional & Aprendizado",
-      favBadge: "FAVORITO",
-      favTitle: "Seus Jogos Favoritos",
-      favEmpty: "Você ainda não favoritou nenhum jogo. Clique no coração ❤️ em qualquer jogo do catálogo para salvar aqui!",
-      noGamesFound: "Nenhum jogo encontrado com os filtros selecionados.",
-      footerAbout: "Sobre a KRUUJ",
-      footerTerms: "Termos de Uso",
-      footerPrivacy: "Privacidade",
-      footerDevs: "Desenvolvedores",
-      footerRights: "Todos os direitos reservados.",
-      tagNew: "NOVO"
-    },
-    en: {
-      searchPlaceholder: "Search games, categories...",
-      calmMode: "Calm",
-      playNow: "Play now",
-      trending: "Trending",
-      discoveries: "Discoveries",
-      newReleases: "New Releases",
-      mostPlayed: "Most Played",
-      favorites: "Favorites",
-      explore: "Explore",
-      share: "Share",
-      details: "Details",
-      unlock: "Unlock",
-      exit: "Exit Game",
-      all: "All",
-      login: "Sign In",
-      profile: "Profile",
-      navHome: "Home",
-      navExplore: "Explore",
-      navFavorites: "Favorites",
-      navProfile: "Profile",
-      navSettings: "Settings",
-      audAll: "All Games",
-      audBaby: "Babies (0-4 yrs)",
-      audKids: "Kids (5-10 yrs)",
-      audPlay: "General (Casual)",
-      audFamily: "Family (Play Together)",
-      audSenior: "60+ (Active Mind & Zen)",
-      audEdu: "Educational & Learning",
-      favBadge: "FAVORITE",
-      favTitle: "Your Favorite Games",
-      favEmpty: "You haven't favorited any games yet. Click the heart ❤️ on any game to save it here!",
-      noGamesFound: "No games found matching your selected filters.",
-      footerAbout: "About KRUUJ",
-      footerTerms: "Terms of Service",
-      footerPrivacy: "Privacy Policy",
-      footerDevs: "For Developers",
-      footerRights: "All rights reserved.",
-      tagNew: "NEW"
-    },
-    es: {
-      searchPlaceholder: "Buscar juegos, categorías...",
-      calmMode: "Calma",
-      playNow: "Jugar ahora",
-      trending: "Tendencias",
-      discoveries: "Descubrimientos",
-      newReleases: "Novedades",
-      mostPlayed: "Más Jugados",
-      favorites: "Favoritos",
-      explore: "Explorar",
-      share: "Compartir",
-      details: "Detalles",
-      unlock: "Desbloquear",
-      exit: "Salir del Juego",
-      all: "Todos",
-      login: "Iniciar sesión",
-      profile: "Perfil",
-      navHome: "Inicio",
-      navExplore: "Explorar",
-      navFavorites: "Favoritos",
-      navProfile: "Perfil",
-      navSettings: "Ajustes",
-      audAll: "Todos los Juegos",
-      audBaby: "Bebés (0-4 años)",
-      audKids: "Niños (5-10 años)",
-      audPlay: "General (Casual)",
-      audFamily: "Familia (Jugar Juntos)",
-      audSenior: "60+ (Mente Activa & Zen)",
-      audEdu: "Educativo y Aprendizaje",
-      favBadge: "FAVORITO",
-      favTitle: "Tus Juegos Favoritos",
-      favEmpty: "Aún no has agregado juegos a favoritos. ¡Haz clic en el corazón ❤️ para guardarlo aquí!",
-      noGamesFound: "No se encontraron juegos con los filtros seleccionados.",
-      footerAbout: "Sobre KRUUJ",
-      footerTerms: "Términos de Uso",
-      footerPrivacy: "Privacidad",
-      footerDevs: "Desarrolladores",
-      footerRights: "Todos los derechos reservados.",
-      tagNew: "NUEVO"
-    }
-  };
-  const t = I18N_TEXTS[currentLang];
+  const t = I18N_TEXTS;
 
   // Sempre que a rota/view mudar, rola a página de volta ao topo absoluto após a renderização do React
   useEffect(() => {
@@ -1225,19 +1136,11 @@ export default function App() {
 
   // --- Injeção de Tema Dinâmico no Root (Body) ---
   useEffect(() => {
-    // Reseta as classes antigas
     document.body.className = '';
-    
-    // Injeta o tema TEA com prioridade máxima de sobreposição
-    if (teaMode) {
-      document.body.classList.add('theme-tea');
-    } else {
-      // Injeta os temas editoriais caso o TEA não esteja ativo
-      if (agePreference === 'educacional') document.body.classList.add('theme-edu');
-      else if (agePreference === 'terceira_idade') document.body.classList.add('theme-senior');
-      else if (agePreference === 'bebes') document.body.classList.add('theme-bebes');
-    }
-  }, [teaMode, agePreference]);
+    if (agePreference === 'educacional') document.body.classList.add('theme-edu');
+    else if (agePreference === 'terceira_idade') document.body.classList.add('theme-senior');
+    else if (agePreference === 'bebes') document.body.classList.add('theme-bebes');
+  }, [agePreference]);
 
   // --- Bloqueio de rolagem do fundo quando um jogo estiver ativo ---
   useEffect(() => {
@@ -2817,39 +2720,6 @@ export default function App() {
             </div>
 
             <div className="kruuj-topbar-actions">
-              {/* Seletor Internacional de Idioma (i18n) */}
-              <div className="kruuj-lang-selector" title="Alterar Idioma / Change Language">
-                <button 
-                  className={`kruuj-lang-btn ${currentLang === 'pt' ? 'active' : ''}`}
-                  onClick={() => changeLanguage('pt')}
-                >
-                  PT
-                </button>
-                <button 
-                  className={`kruuj-lang-btn ${currentLang === 'en' ? 'active' : ''}`}
-                  onClick={() => changeLanguage('en')}
-                >
-                  EN
-                </button>
-                <button 
-                  className={`kruuj-lang-btn ${currentLang === 'es' ? 'active' : ''}`}
-                  onClick={() => changeLanguage('es')}
-                >
-                  ES
-                </button>
-              </div>
-
-              {/* Botão Acesso Rápido KRUUJ Calmo (TEA) - Visível no Topbar */}
-              <button 
-                className={`kruuj-calmo-pill-btn ${teaMode ? 'active' : ''}`}
-                onClick={() => setTeaMode(!teaMode)}
-                title="Modo Calmo (Acessibilidade a estímulos sensoriais / TEA)"
-              >
-                <span className="text-xs">🍃</span>
-                <span className="kruuj-calmo-pill-text">{t.calmMode}</span>
-                <span className={`kruuj-calmo-pill-badge ${teaMode ? 'on' : 'off'}`}>{teaMode ? 'ON' : 'OFF'}</span>
-              </button>
-
               {/* Botão de Busca Mobile (Posicionado à esquerda e adjacente ao avatar) */}
               <button 
                 className="kruuj-mobile-search-btn"
@@ -2958,27 +2828,6 @@ export default function App() {
               </button>
 
               <div className="kruuj-sidebar-extra">
-                {/* Widget Acessibilidade KRUUJ Calmo com Chave ON/OFF */}
-                <div 
-                  className={`kruuj-calmo-card ${teaMode ? 'active' : ''}`}
-                  onClick={() => setTeaMode(!teaMode)}
-                  title="Ativar/Desativar modo de acessibilidade sensorial e TEA"
-                >
-                  <div className="kruuj-calmo-header">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm">🍃</span>
-                      <span className="kruuj-calmo-label">KRUUJ Calmo</span>
-                    </div>
-                    <div className={`kruuj-calmo-switch ${teaMode ? 'on' : 'off'}`}>
-                      <span className="kruuj-calmo-status-text">{teaMode ? 'ON' : 'OFF'}</span>
-                      <span className="kruuj-calmo-switch-knob"></span>
-                    </div>
-                  </div>
-                  <p className="kruuj-calmo-desc">
-                    {teaMode ? '✓ Modo calmo ativado (TEA)' : 'Acessibilidade TEA (menos estímulos)'}
-                  </p>
-                </div>
-
                 <button 
                   className="kruuj-sidebar-sublink"
                   onClick={() => setView('privacy')}
@@ -3566,23 +3415,7 @@ export default function App() {
 
                   {profileTab === 'config' && (
                     <div className="bg-[#11172a] p-6 rounded-2xl border border-white/5 space-y-4 max-w-lg">
-                      <h3 className="text-base font-bold text-white">Acessibilidade e Preferências</h3>
-                      <div 
-                        className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 border border-white/5 cursor-pointer hover:bg-white/10 transition-colors"
-                        onClick={() => setTeaMode(!teaMode)}
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm">🍃</span>
-                            <span className="text-sm font-bold text-white block">KRUUJ Calmo (Modo TEA)</span>
-                          </div>
-                          <span className="text-xs text-gray-400 mt-0.5 block">Reduz animações, saturação e sons intensos</span>
-                        </div>
-                        <div className={`kruuj-calmo-switch ${teaMode ? 'on' : 'off'}`}>
-                          <span className="kruuj-calmo-status-text">{teaMode ? 'ON' : 'OFF'}</span>
-                          <span className="kruuj-calmo-switch-knob"></span>
-                        </div>
-                      </div>
+                      <h3 className="text-base font-bold text-white">Privacidade e Preferências</h3>
                       <button className="btn-secondary w-full justify-center text-xs" onClick={() => setShowConsentBanner(true)}>
                         Gerenciar Cookies e Privacidade
                       </button>
@@ -3936,7 +3769,7 @@ export default function App() {
                               <Play className="w-10 h-10 fill-white text-white ml-1" />
                             </div>
                             <span className="poki-stage-play-btn-text">
-                              {currentLang === 'en' ? 'PLAY NOW' : currentLang === 'es' ? 'JUGAR AHORA' : 'JOGAR AGORA'}
+                              JOGAR AGORA
                             </span>
                             <span className="poki-stage-preplay-subtitle">
                               {selectedGame.title}
@@ -4831,7 +4664,7 @@ export default function App() {
                             </li>
                             <li className="flex gap-2.5 items-start text-xs text-white">
                               <div className="w-4 h-4 rounded-full bg-cyan-950 text-cyan-400 flex items-center justify-center font-mono font-bold text-[9px] shrink-0 mt-0.5">2</div>
-                              <span>Crianças no <strong>Modo Bebês</strong> possuem sessões 18% mais curtas após às 19h. Isso sugere fadiga ocular infantil. Ótimo momento para disparar o <strong>Modo TEA (Calmo)</strong> para os pais.</span>
+                              <span>Crianças no <strong>Modo Bebês</strong> possuem sessões 18% mais curtas após às 19h. Isso sugere fadiga ocular infantil. Ótimo momento para sugerir o descanso da visão das crianças.</span>
                             </li>
                             <li className="flex gap-2.5 items-start text-xs text-white">
                               <div className="w-4 h-4 rounded-full bg-cyan-950 text-cyan-400 flex items-center justify-center font-mono font-bold text-[9px] shrink-0 mt-0.5">3</div>
