@@ -2349,13 +2349,6 @@ export default function App() {
         g.slug === 'math-run' || 
         g.slug === 'memory-match'
       );
-    } else if (agePreference === 'family') {
-      result = result.filter(g => 
-        g.category === 'Família' || 
-        g.tags.some(t => ['familia', 'casual', 'coop', 'amigos'].includes(t.toLowerCase())) || 
-        g.category === 'Corrida' || 
-        g.slug === 'kruujio'
-      );
     } else if (agePreference === 'terceira_idade') { // 60+
       result = result.filter(g => 
         g.category === 'Sênior Play' || 
@@ -2919,15 +2912,6 @@ export default function App() {
                         </div>
 
                         <div 
-                          className={`kruuj-cat-pill kruuj-cat-family ${agePreference === 'family' ? 'active' : ''}`}
-                          onClick={() => setAgePreference(agePreference === 'family' ? 'geral' : 'family')}
-                        >
-                          <div className="kruuj-cat-icon">👨‍👩‍👧</div>
-                          <span className="kruuj-cat-title">Family</span>
-                          <span className="kruuj-cat-sub">Jogue junto</span>
-                        </div>
-
-                        <div 
                           className={`kruuj-cat-pill kruuj-cat-senior ${agePreference === 'terceira_idade' ? 'active' : ''}`}
                           onClick={() => setAgePreference(agePreference === 'terceira_idade' ? 'geral' : 'terceira_idade')}
                         >
@@ -3153,7 +3137,6 @@ export default function App() {
                               <h3 className="kruuj-shelf-title" style={{ fontSize: '1.25rem' }}>
                                 {agePreference === 'bebes' && '🐱 Jogos para Bebês (0 a 3 anos)'}
                                 {agePreference === 'educacional' && '👦 Jogos Kids & Infantis (4 a 12 anos)'}
-                                {agePreference === 'family' && '👨‍👩‍👧 Jogos em Família (Jogue Junto)'}
                                 {agePreference === 'terceira_idade' && `👵 ${t.audSenior}`}
                                 {agePreference === 'edu' && `🎓 ${t.audEdu}`}
                               </h3>

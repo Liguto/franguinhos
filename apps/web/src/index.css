@@ -4441,10 +4441,10 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   animation: float 4s ease-in-out infinite;
 }
 
-/* 2. Seletor de 6 Categorias (Públicos) em Pílulas 3D — Compacto & Refinado */
+/* 2. Seletor de Categorias (Públicos) em Pílulas 3D — Compacto & Refinado */
 .kruuj-categories-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
 }
 
