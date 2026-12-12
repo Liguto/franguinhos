@@ -4793,8 +4793,8 @@ export default function App() {
       </footer>
       )}
 
-      {/* --- MOBILE BOTTOM NAVIGATION BAR (Oculta durante gameplay para desobstruir os controles do jogo) --- */}
-      {!selectedGame && view !== 'developers' && (
+      {/* --- MOBILE BOTTOM NAVIGATION BAR (Oculta durante gameplay e modal de consentimento para não cobrir botões) --- */}
+      {!selectedGame && view !== 'developers' && !showConsentBanner && (
         <nav className="kruuj-bottom-bar">
           <button 
             className={`kruuj-bottom-btn ${view === 'home' ? 'active' : ''}`}
@@ -4840,14 +4840,14 @@ export default function App() {
 
       {/* --- PRIVACY & CONSENT MODAL (POP-UP GRANDE E CENTRALIZADO NO MEIO DA TELA) --- */}
       {showConsentBanner && (
-        <div className="fixed inset-0 z-[100000000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-          <div className="glass-panel max-w-xl w-full p-8 md:p-10 rounded-3xl bg-[#0c1024] border border-cyan-500/30 shadow-2xl text-center space-y-6">
-            <div className="w-16 h-16 bg-cyan-950/60 border border-cyan-500/40 rounded-2xl flex items-center justify-center mx-auto text-cyan-400 shadow-lg shadow-cyan-500/20">
-              <Shield className="w-8 h-8" />
+        <div className="fixed inset-0 z-[100000000] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn overflow-y-auto">
+          <div className="glass-panel max-w-xl w-full p-5 sm:p-8 rounded-3xl bg-[#0c1024] border border-cyan-500/30 shadow-2xl text-center space-y-4 sm:space-y-6 my-auto max-h-[calc(100dvh-24px)] overflow-y-auto overscroll-contain">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-cyan-950/60 border border-cyan-500/40 rounded-2xl flex items-center justify-center mx-auto text-cyan-400 shadow-lg shadow-cyan-500/20">
+              <Shield className="w-6 h-6 sm:w-8 sm:h-8" />
             </div>
 
-            <div className="space-y-2">
-              <h3 className="text-2xl font-black text-white tracking-wide">
+            <div className="space-y-1.5">
+              <h3 className="text-xl sm:text-2xl font-black text-white tracking-wide">
                 Privacidade & Condições de Uso (LGPD)
               </h3>
               <p className="text-xs text-gray-300 leading-relaxed max-w-md mx-auto">
@@ -4855,49 +4855,51 @@ export default function App() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-left">
-              <div className="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/20">
-                <span className="block text-xs font-bold text-cyan-300">✓ Essenciais</span>
-                <span className="text-[10px] text-gray-400">Saves locais e favoritos</span>
-              </div>
-              <label className="p-3 rounded-xl bg-white/[0.02] border border-white/10 cursor-pointer hover:border-cyan-500/30 flex flex-col justify-between">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-left">
+              <div className="p-2.5 sm:p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/20 flex flex-col justify-between">
                 <div>
-                  <span className="block text-xs font-bold text-gray-200">📊 Métricas</span>
-                  <span className="text-[10px] text-gray-400">Estatísticas anônimas</span>
+                  <span className="block text-[11px] sm:text-xs font-bold text-cyan-300 leading-tight">✓ Essenciais</span>
+                  <span className="text-[9px] sm:text-[10px] text-gray-400 leading-tight mt-0.5 block">Saves e favoritos</span>
+                </div>
+              </div>
+              <label className="p-2.5 sm:p-3 rounded-xl bg-white/[0.02] border border-white/10 cursor-pointer hover:border-cyan-500/30 flex flex-col justify-between">
+                <div>
+                  <span className="block text-[11px] sm:text-xs font-bold text-gray-200 leading-tight">📊 Métricas</span>
+                  <span className="text-[9px] sm:text-[10px] text-gray-400 leading-tight mt-0.5 block">Estatísticas</span>
                 </div>
                 <input 
                   type="checkbox" 
-                  className="mt-2 accent-cyan-400"
+                  className="mt-1.5 accent-cyan-400 cursor-pointer w-4 h-4"
                   checked={consentOptions.analytics} 
                   onChange={(e) => setConsentOptions({...consentOptions, analytics: e.target.checked})}
                 />
               </label>
-              <label className="p-3 rounded-xl bg-white/[0.02] border border-white/10 cursor-pointer hover:border-cyan-500/30 flex flex-col justify-between">
+              <label className="p-2.5 sm:p-3 rounded-xl bg-white/[0.02] border border-white/10 cursor-pointer hover:border-cyan-500/30 flex flex-col justify-between">
                 <div>
-                  <span className="block text-xs font-bold text-gray-200">🎁 Anúncios</span>
-                  <span className="text-[10px] text-gray-400">Vidas extras e boosts</span>
+                  <span className="block text-[11px] sm:text-xs font-bold text-gray-200 leading-tight">🎁 Anúncios</span>
+                  <span className="text-[9px] sm:text-[10px] text-gray-400 leading-tight mt-0.5 block">Vidas e boosts</span>
                 </div>
                 <input 
                   type="checkbox" 
-                  className="mt-2 accent-cyan-400"
+                  className="mt-1.5 accent-cyan-400 cursor-pointer w-4 h-4"
                   checked={consentOptions.advertising} 
                   onChange={(e) => setConsentOptions({...consentOptions, advertising: e.target.checked})}
                 />
               </label>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <button 
-                className="btn-secondary py-3 px-5 text-xs font-bold rounded-xl flex-1"
-                onClick={() => saveConsent(false, false)}
-              >
-                Apenas Essenciais
-              </button>
-              <button 
-                className="btn-primary py-3 px-6 text-sm font-black rounded-xl flex-1 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 shadow-lg shadow-cyan-500/25"
+                className="btn-primary py-3 px-6 text-sm font-black rounded-xl order-1 sm:order-2 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 shadow-lg shadow-cyan-500/25 active:scale-95 transition-all"
                 onClick={() => saveConsent(true, true)}
               >
                 ACEITAR E JOGAR 🚀
+              </button>
+              <button 
+                className="btn-secondary py-2.5 px-4 text-xs font-bold rounded-xl order-2 sm:order-1 active:scale-95 transition-all text-gray-400 hover:text-white"
+                onClick={() => saveConsent(false, false)}
+              >
+                Apenas Essenciais
               </button>
             </div>
           </div>
