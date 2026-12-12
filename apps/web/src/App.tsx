@@ -1875,6 +1875,9 @@ export default function App() {
 
   // Função para executar a saída do jogo (liberar trava)
   const executeExitGame = () => {
+    try {
+      window.history.replaceState(null, '', '/');
+    } catch (e) {}
     setView('home');
     setSelectedGame(null);
     setIsPlayingGame(false);
@@ -1970,6 +1973,16 @@ export default function App() {
     setView('playing');
     cloudSaveDataRef.current = null;
     logEvent('game_start', { gameId: game.id, gameSlug: game.slug });
+
+    // Roteamento de Proteção COPPA / LGPD: Jogos de bebês e crianças usam o prefixo /kids/*
+    try {
+      const isKidsOrBaby = game.category === 'Bebês' || game.category === 'Educacional' || game.tags?.some(t => ['kids', 'infantil', 'bebes', 'bebe'].includes(t.toLowerCase()));
+      if (isKidsOrBaby) {
+        window.history.replaceState(null, '', `/kids/${game.slug}`);
+      } else {
+        window.history.replaceState(null, '', `/game/${game.slug}`);
+      }
+    } catch (e) {}
 
     // Se estiver conectado na conta, recupera save em nuvem do Supabase e atualiza histórico
     if (user && token) {
