@@ -2882,14 +2882,14 @@ export default function App() {
                     </div>
                   ) : (
                     <>
-                      {/* 1. Seletor de 6 Categorias (Públicos) em Pílulas 3D (No Topo da Home) */}
+                      {/* 1. Seletor de Categorias (Públicos) em Pílulas 3D (No Topo da Home) */}
                       <div className="kruuj-categories-grid">
                         <div 
                           className={`kruuj-cat-pill kruuj-cat-baby ${agePreference === 'bebes' ? 'active' : ''}`}
                           onClick={() => setAgePreference(agePreference === 'bebes' ? 'geral' : 'bebes')}
                         >
                           <div className="kruuj-cat-icon">🐱</div>
-                          <span className="kruuj-cat-title">Baby</span>
+                          <span className="kruuj-cat-title">Bebês</span>
                           <span className="kruuj-cat-sub">0 a 3 anos</span>
                         </div>
 
@@ -2898,7 +2898,7 @@ export default function App() {
                           onClick={() => setAgePreference(agePreference === 'educacional' ? 'geral' : 'educacional')}
                         >
                           <div className="kruuj-cat-icon">👦</div>
-                          <span className="kruuj-cat-title">Kids</span>
+                          <span className="kruuj-cat-title">Crianças</span>
                           <span className="kruuj-cat-sub">4 a 12 anos</span>
                         </div>
 
@@ -2907,7 +2907,7 @@ export default function App() {
                           onClick={() => setAgePreference('geral')}
                         >
                           <div className="kruuj-cat-icon">🎮</div>
-                          <span className="kruuj-cat-title">Play</span>
+                          <span className="kruuj-cat-title">Geral</span>
                           <span className="kruuj-cat-sub">Todas as idades</span>
                         </div>
 
@@ -2925,7 +2925,7 @@ export default function App() {
                           onClick={() => setAgePreference(agePreference === 'edu' ? 'geral' : 'edu')}
                         >
                           <div className="kruuj-cat-icon">🎓</div>
-                          <span className="kruuj-cat-title">Edu</span>
+                          <span className="kruuj-cat-title">Educativo</span>
                           <span className="kruuj-cat-sub">Aprender jogando</span>
                         </div>
                       </div>
@@ -3770,7 +3770,7 @@ export default function App() {
                         </div>
                         <div className="poki-bar-text">
                           <h2 className="poki-bar-title">{selectedGame.title}</h2>
-                          <span className="poki-bar-author">by {selectedGame.author || 'KRUUJ Studio'}</span>
+                          <span className="poki-bar-author">por {selectedGame.author || 'KRUUJ Studio'}</span>
                         </div>
                       </div>
 
