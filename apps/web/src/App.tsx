@@ -1142,13 +1142,27 @@ export default function App() {
     else if (agePreference === 'bebes') document.body.classList.add('theme-bebes');
   }, [agePreference]);
 
-  // --- Blindagem COPPA / LGPD: Pausa requisições do Google AdSense no Modo Bebês e Infantil ---
+  // --- Conformidade COPPA / LGPD: Tratamento Dinâmico para Bebês e Crianças no Google AdSense ---
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const isBabyOrKidsMode = agePreference === 'bebes' || selectedGame?.category === 'Bebês' || selectedGame?.category === 'Infantil';
+      const isBabyMode = agePreference === 'bebes' || selectedGame?.category === 'Bebês';
+      const isKidsMode = agePreference === 'educacional' || selectedGame?.category === 'Infantil';
+
       try {
         const ads = (window as any).adsbygoogle || [];
-        ads.pauseAdRequests = isBabyOrKidsMode ? 1 : 0;
+        if (isBabyMode) {
+          // 1. Bebês (0 a 3 anos): Tolerância ZERO — congela 100% dos anúncios
+          ads.pauseAdRequests = 1;
+          ads.tag_for_child_directed_treatment = 1;
+        } else if (isKidsMode) {
+          // 2. Crianças (4 a 12 anos): Monetização Segura — ativa anúncios contextuais sem cookies comportamentais (COPPA TFCD)
+          ads.pauseAdRequests = 0;
+          ads.tag_for_child_directed_treatment = 1;
+        } else {
+          // 3. Geral, 60+ e Educativo: Monetização Padrão Max RPM
+          ads.pauseAdRequests = 0;
+          ads.tag_for_child_directed_treatment = 0;
+        }
         (window as any).adsbygoogle = ads;
       } catch (e) {}
     }
@@ -1974,10 +1988,10 @@ export default function App() {
     cloudSaveDataRef.current = null;
     logEvent('game_start', { gameId: game.id, gameSlug: game.slug });
 
-    // Roteamento de Proteção COPPA / LGPD: Jogos de bebês e crianças usam o prefixo /kids/*
+    // Roteamento de Proteção COPPA / LGPD: Apenas jogos de bebês usam o prefixo /kids/* para exclusão de rede
     try {
-      const isKidsOrBaby = game.category === 'Bebês' || game.category === 'Infantil' || game.tags?.some(t => ['infantil', 'bebes', 'bebe'].includes(t.toLowerCase()));
-      if (isKidsOrBaby) {
+      const isBaby = game.category === 'Bebês' || game.tags?.some(t => ['bebes', 'bebe'].includes(t.toLowerCase()));
+      if (isBaby) {
         window.history.replaceState(null, '', `/kids/${game.slug}`);
       } else {
         window.history.replaceState(null, '', `/game/${game.slug}`);
