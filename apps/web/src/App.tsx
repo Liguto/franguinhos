@@ -1142,10 +1142,10 @@ export default function App() {
     else if (agePreference === 'bebes') document.body.classList.add('theme-bebes');
   }, [agePreference]);
 
-  // --- Blindagem COPPA / LGPD: Pausa requisições do Google AdSense no Modo Bebês ---
+  // --- Blindagem COPPA / LGPD: Pausa requisições do Google AdSense no Modo Bebês e Infantil ---
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const isBabyOrKidsMode = agePreference === 'bebes' || selectedGame?.category === 'Bebês';
+      const isBabyOrKidsMode = agePreference === 'bebes' || selectedGame?.category === 'Bebês' || selectedGame?.category === 'Infantil';
       try {
         const ads = (window as any).adsbygoogle || [];
         ads.pauseAdRequests = isBabyOrKidsMode ? 1 : 0;
@@ -1976,7 +1976,7 @@ export default function App() {
 
     // Roteamento de Proteção COPPA / LGPD: Jogos de bebês e crianças usam o prefixo /kids/*
     try {
-      const isKidsOrBaby = game.category === 'Bebês' || game.category === 'Educacional' || game.tags?.some(t => ['kids', 'infantil', 'bebes', 'bebe'].includes(t.toLowerCase()));
+      const isKidsOrBaby = game.category === 'Bebês' || game.category === 'Infantil' || game.tags?.some(t => ['infantil', 'bebes', 'bebe'].includes(t.toLowerCase()));
       if (isKidsOrBaby) {
         window.history.replaceState(null, '', `/kids/${game.slug}`);
       } else {
