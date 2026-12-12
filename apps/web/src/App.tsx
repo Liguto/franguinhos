@@ -182,10 +182,12 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
     if (!isDragging) return;
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       const dy = e.clientY - dragRef.current.startY;
-      if (Math.abs(dy) > 4) {
+      if (Math.abs(dy) > 3) {
         dragRef.current.moved = true;
-        const maxY = Math.max(10, window.innerHeight - 50);
+        const vH = window.innerHeight || document.documentElement.clientHeight || 400;
+        const maxY = Math.max(10, vH - 46);
         const newY = Math.max(8, Math.min(maxY, dragRef.current.initialY + dy));
         setTopY(newY);
         resetIdleTimer();
@@ -195,9 +197,10 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
     const handleTouchMove = (e: TouchEvent) => {
       if (e.touches && e.touches[0]) {
         const dy = e.touches[0].clientY - dragRef.current.startY;
-        if (Math.abs(dy) > 4) {
+        if (Math.abs(dy) > 3) {
           dragRef.current.moved = true;
-          const maxY = Math.max(10, window.innerHeight - 50);
+          const vH = window.innerHeight || document.documentElement.clientHeight || 400;
+          const maxY = Math.max(10, vH - 46);
           const newY = Math.max(8, Math.min(maxY, dragRef.current.initialY + dy));
           setTopY(newY);
           resetIdleTimer();
@@ -208,7 +211,8 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
     const handlePointerUp = (e: PointerEvent) => {
       setIsDragging(false);
       if (dragRef.current.moved) {
-        const maxY = Math.max(10, window.innerHeight - 50);
+        const vH = window.innerHeight || document.documentElement.clientHeight || 400;
+        const maxY = Math.max(10, vH - 46);
         const finalY = Math.max(8, Math.min(maxY, dragRef.current.initialY + (e.clientY - dragRef.current.startY)));
         setTopY(finalY);
         try { localStorage.setItem('kruuj_back_btn_top', String(finalY)); } catch(e) {}
@@ -219,7 +223,8 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
     const handleTouchEnd = (e: TouchEvent) => {
       setIsDragging(false);
       if (dragRef.current.moved && e.changedTouches && e.changedTouches[0]) {
-        const maxY = Math.max(10, window.innerHeight - 50);
+        const vH = window.innerHeight || document.documentElement.clientHeight || 400;
+        const maxY = Math.max(10, vH - 46);
         const finalY = Math.max(8, Math.min(maxY, dragRef.current.initialY + (e.changedTouches[0].clientY - dragRef.current.startY)));
         setTopY(finalY);
         try { localStorage.setItem('kruuj_back_btn_top', String(finalY)); } catch(e) {}
@@ -255,7 +260,7 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 99999999,
+            zIndex: 99999990,
             touchAction: 'none',
             cursor: 'grabbing',
             background: 'transparent'
@@ -268,9 +273,13 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
         top: `${topY}px`,
         left: 0,
         right: 'auto',
-        touchAction: 'none'
+        touchAction: 'none',
+        zIndex: 100000000
       }}
-      onPointerDown={(e) => startDrag(e.clientY)}
+      onPointerDown={(e) => {
+        if (e.pointerType === 'touch') return;
+        startDrag(e.clientY);
+      }}
       onTouchStart={(e) => {
         if (e.touches && e.touches[0]) startDrag(e.touches[0].clientY);
       }}
@@ -280,7 +289,10 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
         <button 
           className="kruuj-poki-back-btn" 
           style={{ touchAction: 'none' }}
-          onPointerDown={(e) => startDrag(e.clientY)}
+          onPointerDown={(e) => {
+            if (e.pointerType === 'touch') return;
+            startDrag(e.clientY);
+          }}
           onTouchStart={(e) => {
             if (e.touches && e.touches[0]) startDrag(e.touches[0].clientY);
           }}
