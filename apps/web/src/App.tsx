@@ -1154,11 +1154,16 @@ export default function App() {
     else if (agePreference === 'bebes') document.body.classList.add('theme-bebes');
   }, [agePreference]);
 
-  // --- Conformidade COPPA / LGPD: Tratamento Dinâmico para Bebês e Crianças no Google AdSense ---
+  // --- Conformidade COPPA / LGPD: Tratamento Dinâmico para Bebês, Crianças e Educativo no Google AdSense ---
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const isBabyMode = agePreference === 'bebes' || selectedGame?.category === 'Bebês';
-      const isKidsMode = agePreference === 'educacional' || selectedGame?.category === 'Infantil';
+      const isKidsOrEduMode = 
+        agePreference === 'educacional' || 
+        agePreference === 'edu' || 
+        selectedGame?.category === 'Infantil' || 
+        selectedGame?.category === 'Educacional' ||
+        selectedGame?.tags?.some(t => ['kids', 'infantil', 'educacional', 'educativo', 'aprendizado'].includes(t.toLowerCase()));
 
       try {
         const ads = (window as any).adsbygoogle || [];
@@ -1166,12 +1171,12 @@ export default function App() {
           // 1. Bebês (0 a 3 anos): Tolerância ZERO — congela 100% dos anúncios
           ads.pauseAdRequests = 1;
           ads.tag_for_child_directed_treatment = 1;
-        } else if (isKidsMode) {
-          // 2. Crianças (4 a 12 anos): Monetização Segura — ativa anúncios contextuais sem cookies comportamentais (COPPA TFCD)
+        } else if (isKidsOrEduMode) {
+          // 2. Crianças (4 a 12 anos) & Educativo: Monetização Segura — ativa anúncios contextuais sem cookies comportamentais (COPPA TFCD)
           ads.pauseAdRequests = 0;
           ads.tag_for_child_directed_treatment = 1;
         } else {
-          // 3. Geral, 60+ e Educativo: Monetização Padrão Max RPM
+          // 3. Geral e 60+: Monetização Padrão Max RPM
           ads.pauseAdRequests = 0;
           ads.tag_for_child_directed_treatment = 0;
         }
