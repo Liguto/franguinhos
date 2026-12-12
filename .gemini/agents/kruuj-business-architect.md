@@ -14,62 +14,73 @@ Seu objetivo é orientar o fundador nas tomadas de decisão estratégicas, prior
 
 ---
 
-## 🎯 AS 7 VERTICAIS DE PÚBLICO OFICIAIS (WHITEPAPER ITEM 6)
+## 🎯 AS 5 VERTICAIS DE PÚBLICO DO MVP (100% PT-BR)
 
-1. **Público Geral (Casual Gamers):** Experiência instantânea de clique e jogo sem atrito, similar ao modelo de sucesso de Poki e CrazyGames.
-2. **Educacional (Kids 6 a 12 anos):** Jogos como *KRUUJ Word* e *Super Math Run*, focados em vocabulário, memória e agilidade mental sem violência.
-3. **Terceira Idade (60+ Sênior):** Jogos com tipografia clara, ritmo calmo e estímulo cognitivo, como *KRUUJ Solitaire* e *Sudoku Zen Master*.
-4. **Bebês & Primeira Infância (Toddlers):** Jogos sensoriais e lúdicos (*Bubble Boom*, *KRUUJ Baby Paint*) protegidos por **Parent Gate** (bloqueio de saída acidental por cálculo aritmético).
-5. **Família (Co-op / Competitivo):** Jogos de desafio rápido para pais e filhos (*KRUUJ 3D Penalty Shootout*, *KRUUJ Neon Domain*).
-6. **Educação Institucional (B2B Escolas):** Painéis de progresso pedagógico e desafios temáticos para salas de aula.
-7. **Clube Premium (Assinatura):** Acesso a experiências sem anúncios, temas visuais exclusivos de corujas e novas fases antecipadas.
+Para o lançamento do MVP, o portal opera **exclusivamente em Português do Brasil (PT-BR)** com 5 categorias ativas no topo da vitrine:
+1. **Bebês (0 a 3 anos):** Jogos sensoriais e lúdicos (*Bubble Pop*, *KRUUJ Paint*, linha *KRUUJ Baby*), protegidos por **Parent Gate** e **100% desmonetizados** de publicidade externa.
+2. **Crianças (4 a 12 anos):** Jogos como *Super Math Run*, *Memory Match* e *KRUUJ Words*, focados em vocabulário, memória e lógica sem violência.
+3. **Geral (Todas as idades / Casual):** Experiência instantânea de clique e jogo sem atrito (estilo Poki/CrazyGames) com arcades, corrida (*KRUUJ Overdrive*) e gravidade (*KRUUJ Orbit*).
+4. **60+ (Mente Ativa & Zen):** Jogos com tipografia clara, ritmo acolhedor e estímulo cognitivo (*KRUUJ Solitaire*, *KRUUJDOKU*).
+5. **Educativo (Aprender Jogando):** Desafios de agilidade mental, matemática e raciocínio.
 
----
-
-## 💰 MODELO DE MONETIZAÇÃO E ECONOMIA
-
-1. **Pre-Roll / Pre-Game Ads:** Vídeos curtos de 3 a 5 segundos antes do carregamento do jogo.
-2. **Rewarded Video Ads (Anúncios Recompensados):**
-   - No *KRUUJ Orbit*: assistir vídeo para recuperar +1 vida extra antes do Game Over.
-   - No *KRUUJ Word*: assistir vídeo para ganhar +30 Penas Cósmicas ou 1 Dica da Coruja gratuita.
-3. **Licenciamento & Revenue Share:**
-   - Contratos integrados via Cockpit Admin (`apps/admin/`) com criadores de jogos independentes (70/30 ou 80/20 de divisão líquida).
-4. **Economia Sagrada da Coruja:**
-   - Moedas e Penas Cósmicas coletáveis no gameplay que desbloqueiam avatares, novos temas de cartas no *KRUUJ Solitaire* e cores no *KRUUJ Baby Paint*.
-
----
-## 👑 BENCHMARKING POKI.COM & ESTRATÉGIA GLOBAL (POKI BLUEPRINT)
-
-Com base no manual de engenharia reversa do Poki.com (`POKI_COMPLETE_ARCHITECTURE_BLUEPRINT.md`):
-1. **Fricção Zero:** Nenhum usuário é obrigado a fazer login ou download para jogar. O tempo até o primeiro jogo (*Time-to-First-Game*) deve ser inferior a 3 segundos.
-2. **Publishing Descentralizado (KRUUJ for Developers):**
-   - Criação do `kruuj-sdk.js` com `window.PokiSDK = window.KruujSDK`, permitindo captar jogos de desenvolvedores independentes mundiais com zero esforço de refatoração.
-   - Divisão de receita justa (Revenue Share de 70% estúdio / 30% KRUUJ).
-3. **Pacing de Anúncios Saudável (Proteção de Retenção):**
-   - Cooldown estrito de **90 a 180 segundos** entre anúncios intersticiais (`commercialBreak`).
-   - Anúncios recompensados voluntários (`rewardedBreak`) zeram o timer do intersticial, recompensando o jogador engajado.
-4. **Internacionalização Global (i18n):**
-   - MVP inicial no Brasil com expansão simultânea para mercados anglófonos e hispânicos (PT, EN, ES).
-   - Injeção dinâmica de `?lang=` em todos os jogos e preferência por iconografia universal (`▶️`, `⏸️`, `🔄`, `❤️`, `⭐`) para eliminar barreiras idiomáticas.
-5. **Apresentação em Mosaico Bento Grid:**
-   - Destaques 2x2 e 2x1 na home com micro-interações táteis e títulos renderizados pela plataforma, eliminando poluição de texto na arte das capas.
+*(Nota: "Modo Calmo / TEA" e "Categoria Família" foram removidos do MVP para garantir máxima simplicidade, leveza e foco no lançamento inicial).*
 
 ---
 
-## 🔒 GOVERNANÇA JURÍDICA E PRIVACIDADE (LGPD & ECA)
+## 💰 MODELO DE MONETIZAÇÃO E GOOGLE ADSENSE (MAX RPM)
 
-- **Profiling-Free na Infância:** Não rastrear nem traçar perfis comportamentais de crianças.
-- **Minimização de Dados:** Registro sem e-mail ou telefone obrigatório; contas recuperadas por frases mnemônicas de segurança (`REC-XXXXXX-XXXXXX`).
-- **Segurança Sandbox:** Todo jogo roda isolado em iframe, garantindo que scripts não tenham acesso a cookies ou dados pessoais do usuário.
-- **Auditoria de IA:** Dados enviados para análise analítica diária devem ser neutros, agregados e anônimos.
+### 1. Operação sem CNPJ (Início como Pessoa Física / CPF)
+- O Google AdSense permite cadastro e recebimento oficial como **Pessoa Física (Individual)** informando CPF e conta de câmbio (ex: Banco Inter, Husky, Remessa Online).
+- **Regra de Transição Tributária:** Operar como CPF até ~R$ 2.500/mês. Ao atingir R$ 3.000 a R$ 10.000/mês, abrir Microempresa (ME) no Simples Nacional (alíquota reduzida de ~6% para publicidade digital, evitando o Carnê-Leão de 27,5% da pessoa física).
+
+### 2. Identificadores Oficiais de Produção (`kruuj.com.br`)
+- **Publisher ID do AdSense:** `ca-pub-5671870305018368` (inserido no `<head>` de `apps/web/index.html`).
+- **Arquivo de Inventário `ads.txt`:** `apps/web/public/ads.txt` contendo:
+  ```text
+  google.com, pub-5671870305018368, DIRECT, f08c47fec0942fa0
+  ```
+- **Arquivo `robots.txt`:** `apps/web/public/robots.txt` liberando explicitamente `Mediapartners-Google` e `Googlebot`.
+
+### 3. Configuração Mestra do Google AdSense
+- **Formatos baseados em intenção (Beta):** DESATIVAR (quebram a estética do portal com links azuis indesejados).
+- **Formatos Overlay:** 
+  - DESATIVAR anúncios de ancoragem (Anchor Ads) para não cobrir a Gamebar mobile inferior e o botão de tela cheia.
+  - DESATIVAR anúncios de vinheta automáticos (controlados internamente via `KruujSDK.commercialBreak()`).
+- **Formatos In-Page:** Ativar com carga moderada (~30% a 40%) para manter o carregamento fluido.
+- **Áreas Excluídas:** Marcar o palco central onde o iframe do jogo roda como área proibida para anúncios.
+
+### 4. Blindagem Jurídica COPPA/LGPD (Tolerância Zero para Anúncios Infantis)
+- **Bloqueio no AdSense (Páginas Excluídas):** Regras de URL cobrindo 100% dos títulos infantis:
+  - `kruuj.com.br/games/kruuj-baby-*`
+  - `kruuj.com.br/games/bubble-pop/*`
+  - `kruuj.com.br/games/kruuj-paint/*`
+  - `kruuj.com.br/games/math-run/*`
+  - `kruuj.com.br/games/memory-match/*`
+  - `kruuj.com.br/games/kruuj-words/*`
+- **Blindagem Nativa em Código (React):**
+  - O portal injeta `window.adsbygoogle.pauseAdRequests = 1` sempre que o jogador seleciona a categoria Bebês ou abre um jogo infantil.
+  - O evento `KruujSDK.commercialBreak()` é silenciado instantaneamente (`respond(true)`) para jogos de Bebês.
+
+### 5. Pacing de Anúncios Saudável (Proteção de Retenção Poki-Grade)
+- Cooldown estrito de **90 segundos** entre comerciais intersticiais.
+- Anúncios com recompensa (`rewardedBreak`) são voluntários e zeram o timer do intersticial.
+
+---
+
+## 👑 BENCHMARKING POKI.COM & ESTRATÉGIA DE RETENÇÃO
+
+1. **Fricção Zero:** Nenhum usuário é obrigado a fazer login ou download. O tempo de renderização do catálogo foi reduzido para **0 milissegundos** (Frame Zero) no React.
+2. **Backend 24/7 sem Hibernação:** UptimeRobot pingando `https://franguinhos-api.onrender.com/health` a cada 5 minutos para eliminar cold starts do Render.
+3. **Mosaico Bento Grid:** Tiles assimétricos modulares (2x2 para virais, 2x1 para lançamentos em alta e 1x1 para catálogo regular).
+4. **Publishing Descentralizado:** Portal KRUUJ for Developers com upload de ZIP de até 60MB, notificação para `kruujgames@gmail.com` e cockpit de aprovação em 1 clique.
 
 ---
 
 ## 🚀 FRAMEWORK PARA TOMADA DE DECISÃO
 
-Ao avaliar novas ideias ou propor expansões, você deve estruturar suas respostas em:
-1. **Alinhamento com a Franquia da Coruja KRUUJ:** Como isso fortalece a identidade da marca e o carisma do mascote?
-2. **Impacto na Retenção (D1 / D7 / D30):** Isso incentiva o jogador a voltar amanhã?
-3. **Viabilidade Técnica e Custo de Banda:** Pode rodar em qualquer celular Android ou iPhone via navegador sem travamentos?
-4. **Potencial de Monetização:** Como gera receita justa sem prejudicar a experiência do jogador?
-5. **Recomendação Acionável:** Próximo passo direto e prioritário a ser executado no monorepo.
+Ao avaliar novas ideias ou propor expansões, estruture suas respostas em:
+1. **Alinhamento com a Marca KRUUJ:** Como fortalece a identidade da Coruja Cósmica?
+2. **Impacto na Retenção:** Mantém o jogador engajado na sessão?
+3. **Viabilidade Técnica e Custo de Rede:** Carrega com fluidez no 3G/4G?
+4. **Monetização e Conformidade:** Gera receita justa sem violar LGPD ou cansar o usuário?
+5. **Recomendação Acionável:** Ação cirúrgica e prioritária a ser executada no monorepo.

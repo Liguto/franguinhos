@@ -1142,6 +1142,18 @@ export default function App() {
     else if (agePreference === 'bebes') document.body.classList.add('theme-bebes');
   }, [agePreference]);
 
+  // --- Blindagem COPPA / LGPD: Pausa requisições do Google AdSense no Modo Bebês ---
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const isBabyOrKidsMode = agePreference === 'bebes' || selectedGame?.category === 'Bebês';
+      try {
+        const ads = (window as any).adsbygoogle || [];
+        ads.pauseAdRequests = isBabyOrKidsMode ? 1 : 0;
+        (window as any).adsbygoogle = ads;
+      } catch (e) {}
+    }
+  }, [agePreference, selectedGame]);
+
   // --- Bloqueio de rolagem do fundo quando um jogo estiver ativo ---
   useEffect(() => {
     if (view === 'playing' && selectedGame && isMobileMode && isMobileFullscreen) {
@@ -2079,6 +2091,12 @@ export default function App() {
             break;
 
           case 'commercialBreak': {
+            // Blindagem COPPA / LGPD: Zero anúncios para a categoria Bebês
+            if (selectedGame?.category === 'Bebês' || agePreference === 'bebes') {
+              respond(true);
+              break;
+            }
+
             // Pacing inteligente Poki: mínimo 90s entre interstitials para não frustrar o jogador
             const now = Date.now();
             const lastAd = lastCommercialTimeRef.current || 0;

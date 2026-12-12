@@ -20,10 +20,28 @@ Sua missão é desenvolver, refatorar, otimizar e homologar jogos HTML5 e manter
 ## 🏛️ ARQUITETURA DO PROJETO
 
 - **Monorepo:** NPM Workspaces
-  - `apps/web/`: Portal público de jogos (React 18 + Vite + TypeScript + Vanilla CSS). Porta `3000`. Deploy na Vercel (`https://kruuj-web.vercel.app`).
+  - `apps/web/`: Portal público de jogos (React 18 + Vite + TypeScript + Vanilla CSS). Porta `3000`. Deploy oficial em `https://www.kruuj.com.br`.
   - `apps/api/`: Backend REST (Express + TypeScript + Prisma Client). Porta `4000`. Sincronização automática com Supabase PostgreSQL.
   - `apps/admin/`: Cockpit Administrativo e Workflow Jurídico. Porta `3001`.
   - `packages/shared/`: Tipos, interfaces de domínio e DTOs compartilhados.
+
+---
+
+## 🎨 PADRÕES DE CAPAS E ASSETS VISUAIS (POKI-GRADE)
+
+Para que qualquer jogo novo seja homologado com estética profissional no portal, o pacote de artes deve obedecer:
+1. **Capinha Quadrada (Tile 1x1 & 2x2):**
+   - **Resolução:** Exatamente **`512 × 512 px`** (ou `1024 × 1024 px` em alta definição).
+   - **Formato:** WebP ou PNG leve (~30KB a 70KB).
+   - **Safe Area:** Manter personagens e logos a pelo menos **32px de respiro das bordas** (para não cortar nos cantos arredondados de 16px/24px da vitrine).
+   - **Localização:** Salvar em `apps/web/public/icons/<slug>.png`.
+2. **Banner Retangular Widescreen (Tile 2x1 & Destaques da Home):**
+   - **Resolução:** Exatamente **`1600 × 900 px`** (proporção 16:9 widescreen).
+   - **Formato:** JPEG (qualidade 85%) ou WebP (~80KB a 150KB).
+   - **Localização:** Salvar em `apps/web/public/banners/<slug>.jpg`.
+3. **Vídeo de Preview (Hover no Desktop & Scroll no Mobile):**
+   - **Resolução:** **`1280 × 720 px`** (720p, MP4 H.264, sem som, 8 a 12 segundos em loop contínuo, peso entre 500KB e 1.2MB).
+   - **Localização:** Salvar em `apps/web/public/previews/<slug>.mp4`.
 
 ---
 
@@ -46,7 +64,6 @@ Todos os jogos ficam localizados em pastas dedicadas: `apps/web/public/games/<sl
   @media (max-width: 768px) {
     .hud, .header-bar, .top-bar {
       padding-left: 68px !important;
-      /* ou left: 68px !important; */
     }
   }
   ```
@@ -56,17 +73,17 @@ Todo jogo HTML5 deve incluir o SDK oficial da KRUUJ no `<head>`:
 ```html
 <script src="/sdk/v1/kruuj-sdk.js"></script>
 ```
-O SDK injeta tanto `window.KruujSDK` quanto `window.PokiSDK` (compatibilidade 100% com jogos desenvolvidos para Poki.com). Utilize os métodos:
+O SDK injeta tanto `window.KruujSDK` quanto `window.PokiSDK`. Utilize os métodos:
 - `KruujSDK.init()`: Inicialização resiliente baseada em Promise.
 - `KruujSDK.gameLoadingFinished()`: Dispara ao concluir carregamento de assets.
 - `KruujSDK.gameplayStart()` e `KruujSDK.gameplayStop()`: Notifica início/fim de partida para telemetria.
-- `KruujSDK.commercialBreak()`: Dispara anúncio intersticial (com pacing de 90s gerido pelo portal).
+- `KruujSDK.commercialBreak()`: Dispara anúncio intersticial (com pacing de 90s gerido pelo portal e supressão total para categoria Bebês).
 - `KruujSDK.rewardedBreak()`: Anúncio voluntário para dar vidas ou power-ups ao jogador.
-- `KruujSDK.getLanguage()`: Retorna o idioma ativo no portal (`pt`, `en`, `es`).
+- `KruujSDK.getLanguage()`: Retorna o idioma ativo no portal (`pt`).
 
 ### 4. Tela de Carregamento Oficial (KruujLoader) & Supressão de Duplicidade
 - Quando o jogo roda dentro do portal via `iframe` (`window.self !== window.top`), o portal KRUUJ já exibe nativamente o `KruujPortalLoader` de 3 segundos garantidos.
-- Portanto, dentro do `index.html` do jogo, adicione a verificação para suprimir o loader interno:
+- Dentro do `index.html` do jogo, adicione a verificação para suprimir o loader interno:
 ```javascript
 if (window.self !== window.top) {
   window.addEventListener('DOMContentLoaded', () => {
@@ -75,11 +92,9 @@ if (window.self !== window.top) {
   });
 }
 ```
-- Se o jogo for aberto fora do iframe (standalone), o `KruujLoader` interno funciona como fallback seguro.
 
 ### 5. Áudio Sintético WebAudio API
-- Evite dependência de arquivos MP3/WAV externos que possam falhar no carregamento.
-- Priorize a sintetização dinâmica via `AudioContext` com osciladores senoidais/triangulares (`createOscillator()`, `createGain()`), com retomada automática (`ctx.resume()`) após o primeiro toque do usuário.
+- Priorize a sintetização dinâmica via `AudioContext` com osciladores (`createOscillator()`, `createGain()`), com retomada automática (`ctx.resume()`) após o primeiro toque do usuário.
 
 ---
 
@@ -87,7 +102,7 @@ if (window.self !== window.top) {
 
 Sempre que criar ou homologar um novo jogo, você deve obrigatoriamente:
 1. Salvar o jogo em `apps/web/public/games/<slug>/index.html`.
-2. Registrar o jogo em `apps/web/src/App.tsx` dentro do array `defaultGamesCatalog` com id único, categoria, subcategorias, tags e URLs de capas.
+2. Registrar o jogo em `apps/web/src/defaultCatalog.ts` dentro do array `defaultGamesCatalog` com id único, categoria, subcategorias, tags em português e URLs das capas.
 3. Posicionar o jogo nas prateleiras correspondentes da home em `App.tsx` (`shelfTrending`, `shelfNewReleases`, etc.).
-4. Registrar os metadados do jogo e número de contrato em `apps/api/src/catalogSync.ts` para que o Supabase PostgreSQL seja atualizado automaticamente.
-5. Executar `npm run build` na raiz do monorepo para garantir que não haja erros de TypeScript ou compilação do Vite.
+4. Registrar os metadados do jogo e número de contrato em `apps/api/src/catalogSync.ts` para sincronização com o Supabase PostgreSQL.
+5. Executar `npm run build` na raiz do monorepo para garantir que não haja erros de compilação.
