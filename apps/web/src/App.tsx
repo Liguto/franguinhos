@@ -2787,39 +2787,19 @@ export default function App() {
       </header>
       )}
 
-      {/* --- LATERAL SQUARE ADS STACK (Widescreen Only) --- */}
-      {consentOptions.advertising && view !== 'developers' && view !== 'playing' && (
-        <>
-          <div className="side-ads-wrapper-left">
-            <div className="side-square-ad"></div>
-            <div className="side-square-ad"></div>
-            <div className="side-square-ad"></div>
-            <div className="side-square-ad"></div>
-          </div>
-          <div className="side-ads-wrapper-right">
-            <div className="side-square-ad"></div>
-            <div className="side-square-ad"></div>
-            <div className="side-square-ad"></div>
-            <div className="side-square-ad"></div>
-          </div>
-        </>
-      )}
-
-
-
       {/* --- CONTEÚDO PRINCIPAL --- */}
       {view === 'developers' ? (
         <DevelopersPage onBackToGames={() => { setView('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
       ) : (
         <main className="kruuj-main-stage">
-          {consentOptions.advertising && (
-            <div className="ad-slot-leaderboard mt-0 mb-8"></div>
-          )}
-
           {['home', 'favorites', 'profile', 'details', 'privacy', 'terms', 'contact', 'report'].includes(view) ? (
           <div className="kruuj-layout-framework">
             {/* ÁREA DE CONTEÚDO PRINCIPAL KRUUJ (EXPANDIDO FULL-WIDTH) */}
             <div className="kruuj-content-body">
+              {consentOptions.advertising && view === 'home' && !searchQuery && agePreference !== 'bebes' && (
+                <div className="ad-slot-leaderboard"></div>
+              )}
+
               {/* VIEW: HOME */}
               {view === 'home' && (
                 <>
