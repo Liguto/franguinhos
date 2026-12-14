@@ -971,6 +971,27 @@ export   const defaultGamesCatalog: Game[] = [
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '44',
+      slug: 'kruuj-kombat',
+      title: 'KRUUJ Kombat',
+      description: 'Entre na arena com 12 lutadores de estilos únicos, combos, golpes especiais e um ataque final. Enfrente a CPU, suba o Desafio da Torre, treine ou desafie um amigo online em 14 cenários.',
+      category: 'Ação',
+      subcategories: ['Luta', 'Arcade', 'Multiplayer', 'Combate'],
+      tags: ['luta', 'combate', 'arcade', 'acao', 'multiplayer', 'duelo', 'kruuj'],
+      ageRating: '10+',
+      bannerUrl: '/banners/kruuj-kombat.jpg',
+      iconUrl: '/icons/kruuj-kombat.jpg',
+      prefixUrl: '/games/kruuj-kombat/',
+      version: '1.0.0',
+      controls: { mouse: false, teclado: true, toque: true, gamepad: false },
+      orientation: 'landscape',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
