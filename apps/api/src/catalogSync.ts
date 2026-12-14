@@ -960,6 +960,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-058'
+  },
+  {
+    title: 'KRUUJ Corujinha Pega-Frutas',
+    slug: 'kruuj-corujinha-pega-frutas',
+    description: 'Ajude a corujinha a pegar frutas com a cesta e desvie dos raios! Junte combos, colete estrelas e corações e suba de nível a cada 200 pontos.',
+    category: 'Arcade',
+    subcategories: 'Frutas,Reflexo,Casual,Família',
+    tags: 'kruuj,corujinha,frutas,arcade,casual,reflexo,familia',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-corujinha-pega-frutas.jpg',
+    iconUrl: '/icons/kruuj-corujinha-pega-frutas.jpg',
+    prefixUrl: '/games/kruuj-corujinha-pega-frutas/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-059'
   }
 ];
 
