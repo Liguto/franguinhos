@@ -900,7 +900,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-survivor.jpg',
     iconUrl: '/icons/kruuj-survivor.jpg',
     prefixUrl: '/games/kruuj-survivor/',
-    version: '1.1.0',
+    version: '1.1.1',
     mouse: true,
     teclado: true,
     toque: true,
