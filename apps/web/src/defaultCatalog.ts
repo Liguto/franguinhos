@@ -879,7 +879,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruuj-survivor.jpg',
       iconUrl: '/icons/kruuj-survivor.jpg',
       prefixUrl: '/games/kruuj-survivor/',
-      version: '1.1.0',
+      version: '1.1.1',
       controls: { mouse: true, teclado: true, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',

@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-14
+
+### Corrigido
+- Loja: a compra funcionava, mas a lista voltava ao topo sem aviso e parecia que nada tinha acontecido. Agora a lista mantém a posição, aparece o aviso "Desbloqueado!" com as moedas restantes, toca um som e o item comprado já fica equipado.
+- Em celular no modo retrato, o gesto de arrastar no jogo rolava a página do portal e empurrava o botão de votar para fora da tela. A rolagem da página agora fica travada; só o painel de menu rola, quando tem conteúdo extra.
+
 ## [1.1.0] - 2026-12-14
 
 ### Adicionado

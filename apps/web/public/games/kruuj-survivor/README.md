@@ -2,7 +2,7 @@
 
 Jogo de sobrevivência em arena para a plataforma Kruuj. O Silenciador quer apagar toda a música. Você é Kru, a coruja DJ, e precisa manter a batida viva.
 
-- **Versão:** 1.1.0
+- **Versão:** 1.1.1
 - **Categoria:** Arcade
 - **Idiomas:** português, inglês e espanhol
 

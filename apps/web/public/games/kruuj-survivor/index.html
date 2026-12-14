@@ -105,6 +105,10 @@
 /* zona livre de 68px do botão de saída do portal (telas de toque) */
 @media (pointer:coarse){.ks-top{padding-left:calc(env(safe-area-inset-left, 0px) + 68px)}}
 @media (pointer:coarse) and (max-width:560px){.ks-ov{padding-top:calc(env(safe-area-inset-top, 0px) + 68px)}}
+/* ---- v1.1.1: sem rolagem da página, aviso de compra ---- */
+html,body{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%;height:100%}
+.ks-ov{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ks-toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);z-index:30;max-width:90%;padding:10px 16px;border-radius:14px;background:linear-gradient(180deg,#9a58ff,#6a2fe0);border:2px solid #d3b8ff;color:#fff;font-weight:800;font-size:15px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);pointer-events:none;animation:ks-in .3s cubic-bezier(.2,1.4,.4,1) both}
 </style>
 </head>
 <body style="margin:0;height:100vh;height:100dvh;background:#070B20">
@@ -383,7 +387,7 @@
   const LANGS = ['en', 'pt', 'es'], LN = { en: 'English', pt: 'Português', es: 'Español' };
   const L = {
     lang: ['Language', 'Idioma', 'Idioma'], coins: ['Coins', 'Moedas', 'Monedas'], play: ['Play', 'Jogar', 'Jugar'], missions: ['Missions & achievements', 'Missões e conquistas', 'Misiones y logros'],
-    chars: ['Characters & cosmetics', 'Personagens e cosméticos', 'Personajes y cosméticos'], settings: ['Settings', 'Configurações', 'Configuración'], back: ['Back', 'Voltar', 'Volver'],
+    chars: ['Characters & cosmetics', 'Personagens e cosméticos', 'Personajes y cosméticos'], settings: ['Settings', 'Configurações', 'Configuración'], back: ['Back', 'Voltar', 'Volver'], bought: ['Unlocked!', 'Desbloqueado!', '¡Desbloqueado!'],
     menuNote: ['Move: WASD / arrows, or drag anywhere on the screen. Attacks are automatic. ESC pauses.', 'Mover: WASD / setas, ou arraste em qualquer ponto da tela. Os ataques são automáticos. ESC pausa.', 'Mover: WASD / flechas, o arrastra en cualquier punto de la pantalla. Los ataques son automáticos. ESC pausa.'],
     mSurv: ['Survival', 'Sobrevivência', 'Supervivencia'], mSurvD: ['Survive the waves until the boss arrives, then defeat it.', 'Sobreviva às ondas até o chefe chegar e derrote-o.', 'Sobrevive a las oleadas hasta que llegue el jefe y derrótalo.'],
     mDaily: ['Daily Challenge', 'Desafio Diário', 'Desafío Diario'], mDailyD: ['Same rules for everyone on the same day. Offline, local best only.', 'Mesmas regras para todos no mesmo dia. Offline, só recorde local.', 'Mismas reglas para todos el mismo día. Sin conexión, solo récord local.'],
@@ -829,21 +833,25 @@
         + r.newAch.map(a => `<p>★ ${tr('rAch')}: <b>${tr(a)}</b></p>`).join('') + r.newMis.map(m => `<p>✔ ${tr('rMis')}: <b>${tr(m)}</b></p>`).join('')
         + `<h3>${tr('rMP')}</h3>${MIS.map(m => `<p>${tr(m[0])}: ${Math.min(m[2], s[m[1]])}/${m[2]}</p>`).join('')}<div class="ks-row">${bt('start', tr('again'), 'p', `data-m="${R.mode}"`)}${bt('go', tr('back') + ' / Menu', '', 'data-s="menu"')}</div></div>`; }
     };
-    function show(name, arg) { scr = name; scrArg = arg; ov.innerHTML = SC[name](arg); ov.hidden = false; ov.scrollTop = 0; }
+    function show(name, arg, keep) { const y = keep ? ov.scrollTop : 0; scr = name; scrArg = arg; ov.innerHTML = SC[name](arg); ov.hidden = false; ov.scrollTop = y; }
+    function toast(msg) { try { const old = ov.parentNode.querySelector('.ks-toast'); if (old) old.remove(); const t = document.createElement('div'); t.className = 'ks-toast'; t.setAttribute('role', 'status'); t.textContent = msg; ov.parentNode.appendChild(t); setTimeout(() => { if (t.parentNode) t.remove(); }, 1900); } catch (e) { /* ignora */ } }
+    const bought = () => { toast('✔ ' + tr('bought') + ' · ' + sv.coins + ' ' + tr('coins')); beep(660, .08, 'triangle'); setTimeout(() => beep(880, .12, 'triangle'), 90); }
     function begin(m) { audio(); newRun(m === 'daily' ? 'daily' : m === 'inf' ? 'inf' : 'surv'); st = 'play'; plat('start'); ov.hidden = true; hud.hidden = false; bossE.hidden = true; keys = {}; joy = null; last = performance.now(); resize(); hudStatic(); }
     const hudStatic = () => { q('.ks-pb:not(.ks-mute)').setAttribute('aria-label', tr('pauseL')); muteUi(); };
     function pause() { if (st !== 'play') return; st = 'pause'; plat('stop'); keys = {}; joy = null; show('pause'); }
     function resume() { if (st !== 'pause') return; st = 'play'; plat('start'); ov.hidden = true; last = performance.now(); }
     let back = 'menu';
+    /* evita que o gesto role a página do portal: só o painel de menu rola, e só se tiver conteúdo extra */
+    on(g.document, 'touchmove', e => { if (!(ov && !ov.hidden && ov.contains(e.target) && ov.scrollHeight > ov.clientHeight + 1)) { if (e.cancelable) e.preventDefault(); } }, { passive: false });
     on(ov, 'click', e => {
       const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = b.dataset.a, d = b.dataset; audio();
       if (a === 'go') { if (d.s === 'settings') back = scr; show(d.s); }
       else if (a === 'setback') show(back === 'pause' ? 'pause' : 'menu');
       else if (a === 'prep') show('prep', d.m);
       else if (a === 'start') begin(d.m);
-      else if (a === 'selc') { sv.sel.c = d.c; save(); show(scr, scrArg); } else if (a === 'seli') { const T = { cos: COS, skin: SK, trail: TR }[d.kind], l = sv.unl[{ cos: 'cos', skin: 'skins', trail: 'trails' }[d.kind]]; if (T && T[d.c] && l.indexOf(d.c) >= 0) { sv.sel[{ cos: 'k', skin: 's', trail: 't' }[d.kind]] = d.c; save(); show(scr, scrArg); } }
-      else if (a === 'buyc') { const c = CHARS[d.c]; if (sv.coins >= c.cost && sv.unl.chars.indexOf(d.c) < 0) { sv.coins -= c.cost; sv.unl.chars.push(d.c); save(); show('chars'); } }
-      else if (a === 'buyi') { const T = { cos: COS, skin: SK, trail: TR }[d.kind], l = sv.unl[{ cos: 'cos', skin: 'skins', trail: 'trails' }[d.kind]], c = T && T[d.c]; if (c && sv.coins >= c.cost && l.indexOf(d.c) < 0) { sv.coins -= c.cost; l.push(d.c); save(); show('chars'); } }
+      else if (a === 'selc') { sv.sel.c = d.c; save(); show(scr, scrArg, true); } else if (a === 'seli') { const T = { cos: COS, skin: SK, trail: TR }[d.kind], l = sv.unl[{ cos: 'cos', skin: 'skins', trail: 'trails' }[d.kind]]; if (T && T[d.c] && l.indexOf(d.c) >= 0) { sv.sel[{ cos: 'k', skin: 's', trail: 't' }[d.kind]] = d.c; save(); show(scr, scrArg, true); } }
+      else if (a === 'buyc') { const c = CHARS[d.c]; if (sv.coins >= c.cost && sv.unl.chars.indexOf(d.c) < 0) { sv.coins -= c.cost; sv.unl.chars.push(d.c); sv.sel.c = d.c; save(); show('chars', null, true); bought(); } }
+      else if (a === 'buyi') { const T = { cos: COS, skin: SK, trail: TR }[d.kind], l = sv.unl[{ cos: 'cos', skin: 'skins', trail: 'trails' }[d.kind]], c = T && T[d.c]; if (c && sv.coins >= c.cost && l.indexOf(d.c) < 0) { sv.coins -= c.cost; l.push(d.c); sv.sel[{ cos: 'k', skin: 's', trail: 't' }[d.kind]] = d.c; save(); show('chars', null, true); bought(); } }
       else if (a === 'pickup') pickUp(+d.i); else if (a === 'resume') resume();
       else if (a === 'ask') show('confirm', { q: d.q, y: d.y }); else if (a === 'no') show(st === 'pause' ? 'pause' : (scr === 'confirm' ? 'settings' : 'menu'));
       else if (a === 'yes') {
