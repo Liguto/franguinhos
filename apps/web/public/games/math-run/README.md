@@ -1,10 +1,11 @@
-# Super Math Run
+# KRUUJ Super Math Run
 
 Corrida de plataforma com contas de matemática. O jogador memoriza a conta, que passa peça por peça, e dá uma cabeçada no bloco com a resposta certa.
 
-- **Versão:** 0.0.0
+- **Versão:** 1.1.0
 - **Idiomas:** português, inglês e espanhol (`?lang=pt|en|es`)
 - **Orientação recomendada:** horizontal (paisagem)
+- **Arquivo único:** imagens e fontes estão embutidas no `index.html`, que funciona mesmo isolado
 
 ## Controles
 

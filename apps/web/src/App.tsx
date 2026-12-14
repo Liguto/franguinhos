@@ -350,6 +350,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-pizza-empire': '/previews/kruuj-pizza-empire.mp4',
   'kruuj-penalty': '/previews/kruuj-penalty.mp4',
   'kruuj-orbit': '/previews/kruuj-orbit.mp4',
+  'math-run': '/previews/math-run.mp4',
   'kruujdoku': '/previews/kruujdoku.mp4',
   'rocket-rise': '/previews/rocket-rise.mp4',
   'kruuj-corujinha-pega-frutas': '/previews/kruuj-corujinha-pega-frutas.mp4',
@@ -1384,11 +1385,11 @@ export default function App() {
         },
         {
           game: {
-            id: '4', slug: 'math-run', title: 'Super Math Run', description: 'Corra, pule obstáculos e responda contas e cálculos rápidos mentalmente.',
-            category: 'Educacional', subcategories: ['Corrida', 'Educacional', 'Matemática'], tags: ['educacional', 'infantil', 'matematica', 'corrida', 'kids'],
-            ageRating: 'Livre', bannerUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60',
-            iconUrl: 'plus', prefixUrl: '/games/math-run/', version: '1.0.1',
-            controls: { mouse: false, teclado: true, toque: true, gamepad: false }, orientation: 'landscape' as any,
+            id: '4', slug: 'math-run', title: 'Super Math Run', description: 'Corra, memorize a conta que passa peça por peça e dê uma cabeçada no bloco com a resposta certa. Cada fase vale uma nota de 0 a 10 e só passa quem tira mais de 7. Treina cálculo mental e foco com soma, subtração, multiplicação, divisão, raiz quadrada, porcentagem e pi.',
+            category: 'Educacional', subcategories: ['Corrida', 'Educacional', 'Matemática', 'Concentração'], tags: ['educacional', 'matematica', 'calculo mental', 'foco', 'corrida', 'tabuada', 'prova'],
+            ageRating: 'Livre', bannerUrl: '/banners/math-run.jpg',
+            iconUrl: '/icons/math-run.jpg', prefixUrl: '/games/math-run/', version: '1.1.0',
+            controls: { mouse: true, teclado: true, toque: true, gamepad: false }, orientation: 'landscape' as any,
             statusTechnical: 'aprovado', statusEditorial: 'publicado', statusDoc: 'aprovado',
             author: 'EduPlay Corp', licenseName: 'Licença Comercial Não Exclusiva'
           },

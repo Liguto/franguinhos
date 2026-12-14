@@ -1,14 +1,20 @@
 # Licenças
 
+## Pendências antes do uso comercial
+- **Coruja e logotipo Kruuj:** vieram da tela de carregamento fornecida pela equipe Kruuj. Confirmar com a equipe Kruuj que podem ser usados neste jogo e nas peças de divulgação (banner, ícone e vídeo de preview).
+- **Código, cenários e peças visuais:** gerados com auxílio de IA (Claude). Confirmar a política da plataforma para obras criadas com IA.
+- **Emojis dos botões** (pausa e som): renderizados pela fonte de emojis do sistema de cada aparelho, e não são embutidos no pacote. Confirmar se a plataforma aceita essa dependência.
+- Todo o resto abaixo tem licença confirmada (código próprio e fonte Outfit, OFL 1.1).
+
 ## Assets da marca
-- `assets/coruja.webp` e `assets/kruuj-logo.webp`: mascote e logotipo Kruuj, extraídos da tela de carregamento fornecida pela equipe Kruuj.
+- Imagens da coruja e do logo (embutidas no `index.html`): mascote e logotipo Kruuj, extraídos da tela de carregamento fornecida pela equipe Kruuj.
 
 ## Código, desenhos e áudio
 - Código do jogo e cenários desenhados em canvas: feitos para este projeto, com auxílio de IA (Claude).
 - Músicas e efeitos: sintetizados em tempo real pela Web Audio API, sem arquivos de áudio.
 
-## Fonte Outfit (`fonts/`)
-Distribuída pelo pacote `@fontsource/outfit`, sob a licença abaixo.
+## Fonte Outfit (embutida no `index.html`)
+Do pacote `@fontsource/outfit`, sob a licença abaixo.
 
 ```
 Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
