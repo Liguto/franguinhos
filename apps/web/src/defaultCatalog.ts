@@ -950,6 +950,27 @@ export   const defaultGamesCatalog: Game[] = [
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '43',
+      slug: 'kruuj-hill-drive',
+      title: 'KRUUJ Hill Drive',
+      description: 'Acelere morro acima com a coruja Kruuj ao volante, salte buracos e supere um desafio a cada 300 metros. Libere pistas e 15 carrinhos e motos, personalize cada um e enfrente 6 bichinhos na Corrida Maluca. Colecione 44 chaveiros, dos comuns aos lendários.',
+      category: 'Arcade',
+      subcategories: ['Corrida', 'Física', 'Casual', 'Colecionáveis'],
+      tags: ['corrida', 'carros', 'motos', 'fisica', 'colecionaveis', 'coruja', 'kruuj', 'arcade'],
+      ageRating: 'Livre',
+      bannerUrl: '/banners/kruuj-hill-drive.jpg',
+      iconUrl: '/icons/kruuj-hill-drive.jpg',
+      prefixUrl: '/games/kruuj-hill-drive/',
+      version: '1.0.2',
+      controls: { mouse: true, teclado: true, toque: true, gamepad: false },
+      orientation: 'landscape',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
