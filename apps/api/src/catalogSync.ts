@@ -1032,6 +1032,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-061'
+  },
+  {
+    title: 'KRUUJ Snake Arcade',
+    slug: 'kruuj-snake-arcade',
+    description: 'Fliperama retrô com pixel art! Contorne os caçadores com o corpo da cobra para fazer o Cerco, junte orbes em combo e entre no portal para avançar de fase. Tela de tubo, som chiptune e placar com suas iniciais.',
+    category: 'Arcade',
+    subcategories: 'Cobrinha,Retrô,Arcade,Casual,Pixel Art',
+    tags: 'kruuj,snake,cobrinha,retro,arcade,pixel,fliperama,casual',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-snake-arcade.jpg',
+    iconUrl: '/icons/kruuj-snake-arcade.jpg',
+    prefixUrl: '/games/kruuj-snake-arcade/',
+    version: '0.0.0',
+    mouse: false,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-062'
   }
 ];
 
