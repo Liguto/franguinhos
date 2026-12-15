@@ -1080,6 +1080,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-063'
+  },
+  {
+    title: 'Kruuj Circle',
+    slug: 'kruuj-circle',
+    description: 'Escolha 4 participantes e assista ao duelo até sobrar um campeão. Países, times, jogadores de futebol e personagens de anime em 5 modos: Borda, Linhas, Teia, Bomba e Parede. Envie suas próprias imagens, acompanhe o placar e jogue de novo.',
+    category: 'Casual',
+    subcategories: 'Simulação,Futebol,Torcida,Casual,Anime',
+    tags: 'kruuj,circle,simulacao,duelo,futebol,paises,anime,casual',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-circle.jpg',
+    iconUrl: '/icons/kruuj-circle.jpg',
+    prefixUrl: '/games/kruuj-circle/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: false,
+    toque: true,
+    gamepad: false,
+    orientation: 'portrait',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-064'
   }
 ];
 

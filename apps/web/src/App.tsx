@@ -364,6 +364,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'sudoku-zen': '/previews/sudoku-zen.mp4',
   'kruuj-kombat': '/previews/kruuj-kombat.mp4',
   'kruuj-words': '/previews/kruuj-words.mp4',
+  'kruuj-circle': '/previews/kruuj-circle.mp4',
 };
 
 interface PokiGameCardProps {
