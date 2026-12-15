@@ -1056,6 +1056,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-062'
+  },
+  {
+    title: 'Kruuj Colmeia',
+    slug: 'kruuj-colmeia',
+    description: 'Junte as luzes da colmeia! Encaixe trios de orbes e una 4 ou mais da mesma cor para estourar. Crie reações em cadeia, use o orbe de mel para explodir tudo em volta e carregue o poder da Coruja para eliminar uma cor inteira.',
+    category: 'Puzzle',
+    subcategories: 'Cores,Combos,Colmeia,Casual,Estratégia',
+    tags: 'kruuj,colmeia,puzzle,orbes,combos,cores,coruja,casual',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-colmeia.jpg',
+    iconUrl: '/icons/kruuj-colmeia.jpg',
+    prefixUrl: '/games/kruuj-colmeia/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-063'
   }
 ];
 
