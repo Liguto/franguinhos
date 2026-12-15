@@ -298,7 +298,7 @@ export const REAL_18_GAMES = [
     tags: 'palavras,cruzadas,kruuj,letras,vocabulario,enigma,temas,infinito',
     ageRating: 'Livre',
     bannerUrl: '/banners/kruuj-words.jpg',
-    iconUrl: '/icons/kruuj-words.png',
+    iconUrl: '/icons/kruuj-words.jpg',
     prefixUrl: '/games/kruuj-words/',
     version: '2.0.0',
     mouse: true,

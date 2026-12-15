@@ -362,6 +362,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-jigsaw-gallery': '/previews/kruuj-jigsaw-gallery.mp4',
   'sudoku-zen': '/previews/sudoku-zen.mp4',
   'kruuj-kombat': '/previews/kruuj-kombat.mp4',
+  'kruuj-words': '/previews/kruuj-words.mp4',
 };
 
 interface PokiGameCardProps {
