@@ -352,6 +352,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-orbit': '/previews/kruuj-orbit.mp4',
   'kruuj-aim-trainer': '/previews/kruuj-aim-trainer.mp4',
   'kruuj-snake-neon': '/previews/kruuj-snake-neon.mp4',
+  'kruuj-snake-arcade': '/previews/kruuj-snake-arcade.mp4',
   'math-run': '/previews/math-run.mp4',
   'kruujdoku': '/previews/kruujdoku.mp4',
   'rocket-rise': '/previews/rocket-rise.mp4',
