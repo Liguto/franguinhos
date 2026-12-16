@@ -96,3 +96,7 @@ Sua função é manter, evoluir e implementar todas as melhorias de layout, comp
 
 ### 5. KruujPortalLoader (Dual-Layer Branding)
 - Vinheta oficial da Coruja KRUUJ STUDIO garantindo rigorosamente **3.0s (3000ms)** de prestígio de marca, suprimindo loaders internos duplicados no iframe.
+
+### 6. Regra de Exibição do Botão Flutuante [ ‹ 🦉 ] e Bloqueio de Tela
+- O cluster `AdaptivePokiCluster` [ ‹ 🦉 ] deve aparecer **APENAS quando o jogador já iniciou a partida** (`hasStartedPlayingInStage === true`). Nunca deve poluir a tela de painel pré-play (vídeo de preview / detalhes).
+- O botão de bloqueio tátil de tela (cadeado) para mobile só faz sentido e deve aparecer **ESTRITAMENTE para jogos da categoria "Bebês"**, nunca em jogos casuais, 60+ ou educativos.

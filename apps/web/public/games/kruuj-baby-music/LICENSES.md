@@ -1,7 +1,9 @@
 # Declaração de Licenças e Direitos Autorais
 
-## Kruuj Baby Music
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
+## KRUUJ Céu de Ninar
+- **Autoria:** KRUUJ Studio
 - **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+- **Arte:** desenhada em CSS/SVG dentro do jogo; avatar e logo oficiais KRUUJ no carregador.
+- **Áudio:** sintetizado em tempo real com WebAudio. Voz das notas: síntese de voz do próprio aparelho.
+- **Melodias (composições em domínio público):** Wiegenlied (J. Brahms), Ode à Alegria (L. van Beethoven), "Ah! vous dirai-je, maman" (Brilha Estrelinha), "Mary Had a Little Lamb" (Carneirinho) e a escala de dó.
+- **Fontes:** Baloo 2 e Outfit (Google Fonts, SIL Open Font License).

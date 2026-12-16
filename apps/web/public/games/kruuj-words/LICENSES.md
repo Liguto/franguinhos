@@ -1,7 +1,21 @@
-# Declaração de Licenças e Direitos Autorais
+# Licenças e créditos
 
-## Kruuj Words
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+## Material próprio
+- Código do jogo, cenários desenhados em canvas, sons sintetizados (WebAudio) e listas de palavras por tema: produzidos para a Kruuj Studio (com assistência de IA).
+- Mascote coruja e logotipo Kruuj: imagens recebidas no arquivo original do jogo (confirmar titularidade da Kruuj Studio).
+
+## Terceiros
+| Item | Uso | Licença |
+|---|---|---|
+| Baloo 2 e Outfit (Google Fonts) | fontes carregadas por link | SIL Open Font License 1.1 |
+| Dicionário pt-BR VERO, de Raimundo Santos Moura e equipe (pacote `dictionary-pt` 4.0.0) | filtro das palavras aceitas | LGPL-3.0 ou MPL-2.0 |
+| wordfreq 3.1.1, de Robyn Speer | origem das palavras aceitas como bônus | código Apache-2.0; dados CC BY-SA 4.0 |
+
+Fontes: https://github.com/wooorm/dictionaries/tree/main/dictionaries/pt · https://github.com/rspeer/wordfreq
+Licença dos dados: https://creativecommons.org/licenses/by-sa/4.0/
+
+A lista de palavras embutida no `index.html` foi modificada (filtrada, sem acentos para comparação).
+Os dados do wordfreq incluem fontes que pedem crédito próprio, entre elas SUBTLEX (Marc Brysbaert e coautores, dados de acesso livre),
+OpenSubtitles 2018 (via OPUS), Leeds Internet Corpus, Wikipedia e Google Books Ngrams.
+
+Emojis são renderizados pela fonte do próprio aparelho.

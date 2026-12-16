@@ -1,7 +1,18 @@
-# Changelog — Kruuj Baby Bath
+# Changelog — Kruuj Care
 
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
+
+## [2.0.0] - 2026-12-16
+### Alterado
+- O jogo Banho da Corujinha foi substituído pelo **Kruuj Care**, para crianças de 2 a 7 anos. O endereço (`kruuj-baby-bath`) continua o mesmo.
+
+### Adicionado
+- Cinco cuidados: comer, banho, cuidar (termômetro, remédio e curativo), dormir e brincar com a bola.
+- Penico: depois de três comidas a corujinha pede para fazer cocô.
+- Um pedido por vez, só quando a criança para de agir.
+- Água e espuma contínuas enquanto o objeto está na mão.
+- Falas gravadas em português, inglês e espanhol.
 
 ## [1.0.0] - 2026-10-20
 ### Adicionado

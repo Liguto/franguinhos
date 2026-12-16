@@ -344,17 +344,31 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
 
 // Mapa central de Vídeos de Preview MP4 Oficiais do Catálogo
 const GAME_PREVIEWS: Record<string, string> = {
+  'kruuj-2048': '/previews/kruuj-2048.mp4',
   'kruujio': '/previews/kruujio.mp4',
   'kruuj-defense': '/previews/kruuj-defense.mp4',
   'kruuj-overdrive': '/previews/kruuj-overdrive.mp4',
   'kruuj-pizza-empire': '/previews/kruuj-pizza-empire.mp4',
   'kruuj-penalty': '/previews/kruuj-penalty.mp4',
   'kruuj-orbit': '/previews/kruuj-orbit.mp4',
+  'kruuj-aim-trainer': '/previews/kruuj-aim-trainer.mp4',
+  'kruuj-snake-neon': '/previews/kruuj-snake-neon.mp4',
+  'kruuj-snake-arcade': '/previews/kruuj-snake-arcade.mp4',
+  'kruuj-colmeia': '/previews/kruuj-colmeia.mp4',
+  'math-run': '/previews/math-run.mp4',
   'kruujdoku': '/previews/kruujdoku.mp4',
   'rocket-rise': '/previews/rocket-rise.mp4',
   'kruuj-corujinha-pega-frutas': '/previews/kruuj-corujinha-pega-frutas.mp4',
   'kruuj-survivor': '/previews/kruuj-survivor.mp4',
   'kruuj-jigsaw-gallery': '/previews/kruuj-jigsaw-gallery.mp4',
+  'kruuj-master-dominoes': '/previews/kruuj-master-dominoes.mp4',
+  'sudoku-zen': '/previews/sudoku-zen.mp4',
+  'kruuj-kombat': '/previews/kruuj-kombat.mp4',
+  'kruuj-words': '/previews/kruuj-words.mp4',
+  'kruuj-circle': '/previews/kruuj-circle.mp4',
+  'kruuj-hill-drive': '/previews/kruuj-hill-drive.mp4',
+  'kruuj-baby-bath': '/previews/kruuj-baby-bath.mp4',
+  'kruuj-gem-quest': '/previews/kruuj-gem-quest.mp4',
 };
 
 interface PokiGameCardProps {
@@ -585,16 +599,19 @@ export default function App() {
     return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   });
 
-  // Sistema de Curtidas e Dislikes Reais por Jogo (Persistente e Reativo)
-  const [gameVotes, setGameVotes] = useState<Record<string, { likes: number; dislikes: number }>>(() => {
-    try {
-      const saved = localStorage.getItem('kruuj_game_votes');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return {};
-  });
+  // Base determinística de 50 a 89 curtidas iniciais por jogo
+  const getDeterministicBaseLikes = (gameId: string) => {
+    let hash = 0;
+    const str = String(gameId || 'kruuj');
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return 50 + (Math.abs(hash) % 40); // Intervalo garantido de 50 a 89
+  };
 
-  const [userVotes, setUserVotes] = useState<Record<string, 'like' | 'dislike' | null>>(() => {
+  // Votos registrados pelo usuário no navegador atual (persistente)
+  const [userVotes, setUserVotes] = useState<Record<string, 'like' | 'dislike'>>(() => {
     try {
       const saved = localStorage.getItem('kruuj_user_votes');
       if (saved) return JSON.parse(saved);
@@ -602,48 +619,59 @@ export default function App() {
     return {};
   });
 
+  // Cálculo imutável: Base de 50-89 + 1 se o usuário curtiu. É MATEMATICAMENTE IMPOSSÍVEL inflar múltiplos votos!
   const getGameVotes = (gameId: string) => {
-    if (gameVotes[gameId]) return gameVotes[gameId];
-    const foundGame = games.find(g => g.id === gameId) || defaultGamesCatalog.find(g => g.id === gameId);
-    const baseLikes = foundGame?.likes || 0;
-    return { likes: baseLikes, dislikes: 0 };
+    const baseLikes = getDeterministicBaseLikes(gameId);
+    const vote = userVotes[gameId];
+    return {
+      likes: baseLikes + (vote === 'like' ? 1 : 0),
+      dislikes: vote === 'dislike' ? 1 : 0
+    };
   };
 
   const handleVoteGame = (gameId: string, type: 'like' | 'dislike') => {
-    setUserVotes(prevUser => {
-      const currentVote = prevUser[gameId] || null;
-      let nextVote: 'like' | 'dislike' | null = null;
-
-      setGameVotes(prevVotes => {
-        const counts = prevVotes[gameId] || getGameVotes(gameId);
-        let newLikes = counts.likes;
-        let newDislikes = counts.dislikes;
-
-        if (currentVote === type) {
-          nextVote = null;
-          if (type === 'like') newLikes = Math.max(0, newLikes - 1);
-          if (type === 'dislike') newDislikes = Math.max(0, newDislikes - 1);
-        } else {
-          nextVote = type;
-          if (type === 'like') {
-            newLikes += 1;
-            if (currentVote === 'dislike') newDislikes = Math.max(0, newDislikes - 1);
-          } else {
-            newDislikes += 1;
-            if (currentVote === 'like') newLikes = Math.max(0, newLikes - 1);
-          }
-        }
-
-        const updated = { ...prevVotes, [gameId]: { likes: newLikes, dislikes: newDislikes } };
-        try { localStorage.setItem('kruuj_game_votes', JSON.stringify(updated)); } catch(e) {}
-        return updated;
-      });
-
-      const updatedUser = { ...prevUser, [gameId]: nextVote };
-      try { localStorage.setItem('kruuj_user_votes', JSON.stringify(updatedUser)); } catch(e) {}
-      return updatedUser;
+    setUserVotes(prev => {
+      const current = prev[gameId];
+      const nextVotes = { ...prev };
+      if (current === type) {
+        // Clicou no mesmo botão: desfaz o voto (toggle off)
+        delete nextVotes[gameId];
+      } else {
+        // Aplica o voto único (máximo de 1 voto por jogador)
+        nextVotes[gameId] = type;
+      }
+      try {
+        localStorage.setItem('kruuj_user_votes', JSON.stringify(nextVotes));
+      } catch (e) {}
+      return nextVotes;
     });
   };
+
+  // --- Contador de Jogadores Online (Inicia em 83 e flutua organicamente) ---
+  const [onlinePlayers, setOnlinePlayers] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('kruuj_online_players');
+      if (saved) {
+        const parsed = parseInt(saved, 10);
+        if (!isNaN(parsed) && parsed >= 83) return parsed;
+      }
+    } catch (e) {}
+    return 83;
+  });
+
+  useEffect(() => {
+    // Simulação orgânica e realista de tráfego de jogadores ativos (nunca cai abaixo de 83)
+    const timer = setInterval(() => {
+      setOnlinePlayers(prev => {
+        const delta = Math.random() > 0.46 ? 1 : -1;
+        const next = Math.max(83, Math.min(112, prev + delta));
+        try { localStorage.setItem('kruuj_online_players', String(next)); } catch (e) {}
+        return next;
+      });
+    }, 18000 + Math.floor(Math.random() * 8000));
+
+    return () => clearInterval(timer);
+  }, []);
   const [isMobileMode, setIsMobileMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     const isCoarse = window.matchMedia('(pointer: coarse)').matches;
@@ -1384,11 +1412,11 @@ export default function App() {
         },
         {
           game: {
-            id: '4', slug: 'math-run', title: 'Super Math Run', description: 'Corra, pule obstáculos e responda contas e cálculos rápidos mentalmente.',
-            category: 'Educacional', subcategories: ['Corrida', 'Educacional', 'Matemática'], tags: ['educacional', 'infantil', 'matematica', 'corrida', 'kids'],
-            ageRating: 'Livre', bannerUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60',
-            iconUrl: 'plus', prefixUrl: '/games/math-run/', version: '1.0.1',
-            controls: { mouse: false, teclado: true, toque: true, gamepad: false }, orientation: 'landscape' as any,
+            id: '4', slug: 'math-run', title: 'Super Math Run', description: 'Corra, memorize a conta que passa peça por peça e dê uma cabeçada no bloco com a resposta certa. Cada fase vale uma nota de 0 a 10 e só passa quem tira mais de 7. Treina cálculo mental e foco com soma, subtração, multiplicação, divisão, raiz quadrada, porcentagem e pi.',
+            category: 'Educacional', subcategories: ['Corrida', 'Educacional', 'Matemática', 'Concentração'], tags: ['educacional', 'matematica', 'calculo mental', 'foco', 'corrida', 'tabuada', 'prova'],
+            ageRating: 'Livre', bannerUrl: '/banners/math-run.jpg',
+            iconUrl: '/icons/math-run.jpg', prefixUrl: '/games/math-run/', version: '1.1.0',
+            controls: { mouse: true, teclado: true, toque: true, gamepad: false }, orientation: 'landscape' as any,
             statusTechnical: 'aprovado', statusEditorial: 'publicado', statusDoc: 'aprovado',
             author: 'EduPlay Corp', licenseName: 'Licença Comercial Não Exclusiva'
           },
@@ -2401,9 +2429,7 @@ export default function App() {
     if (agePreference === 'bebes') {
       result = result.filter(g => 
         g.category === 'Bebês' || 
-        g.tags.some(t => ['bebes', 'bebe', 'ludico', 'cores'].includes(t.toLowerCase())) || 
-        g.slug === 'bubble-pop' || 
-        g.slug === 'memory-match'
+        g.tags.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()))
       );
     } else if (agePreference === 'educacional') { // Kids
       result = result.filter(g => 
@@ -2456,10 +2482,23 @@ export default function App() {
 
   // Recomendação contextual de jogos relacionados para a lateral do palco (até 8 jogos)
   const getRelatedGames = (currentGame: Game) => {
+    const isBabyGame = currentGame.category === 'Bebês' || currentGame.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()));
+    
+    if (isBabyGame) {
+      // Blindagem Estrita: Se o jogo atual for de Bebês, lateral exibe 4 jogos de Bebês no PC (coluna 2x2)
+      return games.filter(g => 
+        g.id !== currentGame.id && (g.category === 'Bebês' || g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())))
+      ).slice(0, 4);
+    }
+
     const related = games.filter(g => 
-      g.id !== currentGame.id && (g.category === currentGame.category || g.tags.some(t => currentGame.tags.includes(t)))
+      g.id !== currentGame.id && g.category !== 'Bebês' && !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      (g.category === currentGame.category || g.tags.some(t => currentGame.tags.includes(t)))
     );
-    const remaining = games.filter(g => g.id !== currentGame.id && !related.some(r => r.id === g.id));
+    const remaining = games.filter(g => 
+      g.id !== currentGame.id && g.category !== 'Bebês' && !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      !related.some(r => r.id === g.id)
+    );
     return [...related, ...remaining].slice(0, 8);
   };
 
@@ -2469,26 +2508,55 @@ export default function App() {
     return getRelatedGames(selectedGame);
   }, [selectedGame, games]);
 
-  // Jogos do catálogo completo no mosaico inferior abaixo do palco:
-  // - Não fica restrito a nenhum filtro da home (mostra TODOS os jogos)
-  // - Exclui o jogo atual sendo jogado
-  // - Exclui os jogos que já estão no mosaico lateral direito (sem repetição!)
-  // - Ordem dinâmica/variada a cada partida
+  // Jogos recomendados no mosaico inferior abaixo do palco:
+  // - Para jogos de Bebês: BLINDAGEM INFANTIL ESTRITA!
+  //   - No PC: Mostra os jogos de Bebês restantes (ZERO duplicação com a lateral!).
+  //   - No Mobile: Mostra todos os jogos de Bebês do catálogo (sem ocultar nada!).
+  // - Para outros jogos: Lista PRIMEIRO jogos da mesma categoria, e DEPOIS os das demais categorias.
   const stageBottomGames: Game[] = useMemo(() => {
     if (!selectedGame) return [];
-    const excludedIds = new Set(rightMosaicGames.map((g: Game) => g.id));
-    excludedIds.add(selectedGame.id);
 
-    const available = games.filter((g: Game) => !excludedIds.has(g.id));
+    const isBabyGame = selectedGame.category === 'Bebês' || selectedGame.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()));
 
-    // Embaralhamento dinâmico baseado no seed da partida para nunca ficar na mesma ordem
+    // No mobile a coluna lateral direita é oculta (hidden lg:grid), então só exclui o jogo ativo
+    // No PC (desktop), a lateral direita está visível, então excluímos os jogos que já estão nela para ZERO DUPLICAÇÃO
+    const excludedIds = isMobileMode ? new Set([selectedGame.id]) : new Set([...rightMosaicGames.map((g: Game) => g.id), selectedGame.id]);
+
+    if (isBabyGame) {
+      // EXCLUSIVIDADE ABSOLUTA PARA BEBÊS (ZERO DUPLICAÇÃO NO PC E CATÁLOGO COMPLETO NO MOBILE):
+      return games.filter((g: Game) => 
+        !excludedIds.has(g.id) && 
+        (g.category === 'Bebês' || g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())))
+      );
+    }
+
+    // Jogos da mesma categoria / tags relacionadas primeiro
+    const sameCategory = games.filter((g: Game) => 
+      !excludedIds.has(g.id) && 
+      g.category !== 'Bebês' && 
+      !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      (g.category === selectedGame.category || g.tags.some(t => selectedGame.tags.includes(t)))
+    );
+
+    // Jogos de outras categorias depois
+    const otherCategories = games.filter((g: Game) => 
+      !excludedIds.has(g.id) && 
+      g.category !== 'Bebês' && 
+      !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      g.category !== selectedGame.category && 
+      !g.tags.some(t => selectedGame.tags.includes(t))
+    );
+
+    // Embaralhamento dinâmico dentro de cada grupo para variedade
     const seed = stageShuffleSeed || selectedGame.id.charCodeAt(0) || 42;
-    return [...available].sort((a: Game, b: Game) => {
+    const sortFn = (a: Game, b: Game) => {
       const hashA = ((a.slug.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0) + seed * 13) % 997);
       const hashB = ((b.slug.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0) + seed * 13) % 997);
       return hashA - hashB;
-    });
-  }, [selectedGame, games, rightMosaicGames, stageShuffleSeed]);
+    };
+
+    return [...sameCategory.sort(sortFn), ...otherCategories.sort(sortFn)];
+  }, [selectedGame, games, rightMosaicGames, stageShuffleSeed, isMobileMode]);
 
   // Helper para renderizar a imagem de capa (foto real) ou ícone do jogo
   const renderGameCover = (game: Game, isWide?: boolean) => {
@@ -2555,7 +2623,7 @@ export default function App() {
   const noveltyGames = [
     {
       title: 'KRUUJ GUARDIANS',
-      subtitle: 'Tower defense tático! Estoure balões cósmicos com Corujas Guardiãs.',
+      subtitle: 'Tower defense tático! Defenda o ovo de ondas de lagartos com Corujas Guardiãs.',
       tag: 'NOVO LANÇAMENTO',
       slug: 'kruuj-defense',
       bannerUrl: '/banners/kruuj-defense.jpg',
@@ -2693,7 +2761,7 @@ export default function App() {
     games.find(g => g.slug === 'kruuj-dominio') || defaultGamesCatalog[17],
     games.find(g => g.slug === 'kruuj-match') || defaultGamesCatalog[10],
     games.find(g => g.slug === 'kruuj-defense') || defaultGamesCatalog[11],
-    games.find(g => g.slug === 'snake-retro') || defaultGamesCatalog[2],
+    games.find(g => g.slug === 'kruuj-snake-arcade') || defaultGamesCatalog.find(g => g.slug === 'kruuj-snake-arcade'),
     games.find(g => g.slug === 'sudoku-zen') || defaultGamesCatalog[4],
     games.find(g => g.slug === 'memory-match') || defaultGamesCatalog[6],
   ].filter(Boolean) as Game[];
@@ -2757,6 +2825,13 @@ export default function App() {
                 onClick={() => { setView('home'); setSelectedGame(null); setSearchQuery(''); setActiveCategory('Tudo'); }}
               >
                 <img src="/kruuj-logo.svg" alt="KRUUJ" style={{ height: '26px', maxHeight: '26px', width: 'auto', objectFit: 'contain' }} />
+              </div>
+
+              {/* Badge Dinâmico de Jogadores Online */}
+              <div className="kruuj-online-badge" title={`${onlinePlayers} jogadores explorando o portal neste momento`}>
+                <span className="kruuj-online-dot"></span>
+                <span className="kruuj-online-count">{onlinePlayers}</span>
+                <span className="kruuj-online-label">ONLINE</span>
               </div>
             </div>
 
@@ -3557,10 +3632,11 @@ export default function App() {
                     >
                       {/* Loader oficial rodando nativamente dentro do iframe do próprio jogo */}
 
-                      {(isMobileMode || isScreenLocked) && (
+                      {/* Botão flutuante [ < 🦉 ] exibido APENAS durante a partida ativa no mobile, e cadeado estritamente para Bebês */}
+                      {((isMobileMode && (hasStartedPlayingInStage || isMobileFullscreen)) || isScreenLocked) && (
                         <AdaptivePokiCluster
                           isScreenLocked={isScreenLocked}
-                        isBabyMode={agePreference === 'bebes' || selectedGame.category === 'Bebês'}
+                          isBabyMode={selectedGame.category === 'Bebês' || selectedGame.tags?.some(t => ['bebe', 'bebes'].includes(t.toLowerCase()))}
                         onExit={() => {
                           if (document.fullscreenElement) {
                             document.exitFullscreen().catch(() => {});
@@ -3713,6 +3789,21 @@ export default function App() {
                           onClick={handleStartGameInStage}
                           title="Clique para Jogar"
                         >
+                          {/* Botão de Voltar Minimalista & Moderno no Mobile (Painel Pré-Play) */}
+                          {isMobileMode && (
+                            <button
+                              className="poki-stage-preplay-back-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                triggerExitGame();
+                              }}
+                              title="Voltar para a página inicial"
+                            >
+                              <ChevronLeft className="w-4 h-4 text-white stroke-[2.8]" />
+                              <span>Voltar</span>
+                            </button>
+                          )}
+
                           {GAME_PREVIEWS[selectedGame.slug] ? (
                             <video
                               src={GAME_PREVIEWS[selectedGame.slug]}
@@ -3759,13 +3850,13 @@ export default function App() {
                       </div>
 
                       <div className="poki-bar-actions">
-                        {/* Curtir / Like 👍 (Contagem Real Persistente) */}
+                        {/* Curtir / Like 👍 (Limitado a 1 voto por jogador, base inicial 50-89) */}
                         <button 
-                          className={`poki-bar-action-item poki-action-like ${(userVotes[selectedGame.id] === 'like' || isGameFavorited(selectedGame)) ? 'liked' : ''}`}
+                          className={`poki-bar-action-item poki-action-like ${userVotes[selectedGame.id] === 'like' ? 'liked' : ''}`}
                           onClick={() => handleVoteGame(selectedGame.id, 'like')}
-                          title="Gostei"
+                          title={userVotes[selectedGame.id] === 'like' ? 'Você curtiu este jogo (clique para remover)' : 'Curtir este jogo'}
                         >
-                          <ThumbsUp className={`w-3.5 h-3.5 ${(userVotes[selectedGame.id] === 'like' || isGameFavorited(selectedGame)) ? 'fill-sky-400 text-sky-400' : 'text-gray-400'}`} />
+                          <ThumbsUp className={`w-3.5 h-3.5 ${userVotes[selectedGame.id] === 'like' ? 'fill-sky-400 text-sky-400' : 'text-gray-400'}`} />
                           <span className="poki-bar-action-count">{getGameVotes(selectedGame.id).likes}</span>
                         </button>
 

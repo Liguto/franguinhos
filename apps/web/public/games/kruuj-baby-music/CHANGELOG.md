@@ -3,6 +3,22 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-16
+### Adicionado
+- Modo Tocar com oito notas, quatro instrumentos, pauta e voz com o nome das notas.
+- Modo Músicas com quatro melodias para seguir.
+- Modo Ninar com duração de 5, 10 ou 15 minutos, chuva e céu que adormece.
+- Área dos adultos e tela cheia no primeiro toque.
+
+### Alterado
+- Novo nome de exibição: KRUUJ Céu de Ninar (identificador mantido).
+- Novo visual de céu noturno com a corujinha dormindo na lua.
+- Removidas as formas flutuantes, o placar de estrelas e as explosões.
+
+### Corrigido
+- Cada toque no celular contava em dobro.
+- O botão Ninar não respondia ao toque.
+
 ## [1.0.0] - 2026-10-20
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.
