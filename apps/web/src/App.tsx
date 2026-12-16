@@ -610,15 +610,8 @@ export default function App() {
     return 50 + (Math.abs(hash) % 40); // Intervalo garantido de 50 a 89
   };
 
-  const [gameVotes, setGameVotes] = useState<Record<string, { likes: number; dislikes: number }>>(() => {
-    try {
-      const saved = localStorage.getItem('kruuj_game_votes');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return {};
-  });
-
-  const [userVotes, setUserVotes] = useState<Record<string, 'like' | 'dislike' | null>>(() => {
+  // Votos registrados pelo usuário no navegador atual (persistente)
+  const [userVotes, setUserVotes] = useState<Record<string, 'like' | 'dislike'>>(() => {
     try {
       const saved = localStorage.getItem('kruuj_user_votes');
       if (saved) return JSON.parse(saved);
@@ -626,48 +619,31 @@ export default function App() {
     return {};
   });
 
+  // Cálculo imutável: Base de 50-89 + 1 se o usuário curtiu. É MATEMATICAMENTE IMPOSSÍVEL inflar múltiplos votos!
   const getGameVotes = (gameId: string) => {
-    if (gameVotes[gameId]) return gameVotes[gameId];
     const baseLikes = getDeterministicBaseLikes(gameId);
-    return { likes: baseLikes, dislikes: 0 };
+    const vote = userVotes[gameId];
+    return {
+      likes: baseLikes + (vote === 'like' ? 1 : 0),
+      dislikes: vote === 'dislike' ? 1 : 0
+    };
   };
 
   const handleVoteGame = (gameId: string, type: 'like' | 'dislike') => {
-    setUserVotes(prevUser => {
-      const currentVote = prevUser[gameId] || null;
-      let nextVote: 'like' | 'dislike' | null = null;
-
-      setGameVotes(prevVotes => {
-        const counts = prevVotes[gameId] || getGameVotes(gameId);
-        const baseLikes = getDeterministicBaseLikes(gameId);
-        let newLikes = counts.likes;
-        let newDislikes = counts.dislikes;
-
-        if (currentVote === type) {
-          // Desfaz o voto (toggle off)
-          nextVote = null;
-          if (type === 'like') newLikes = Math.max(baseLikes, newLikes - 1);
-          if (type === 'dislike') newDislikes = Math.max(0, newDislikes - 1);
-        } else {
-          // Aplica o voto único (máximo de 1 voto por jogador)
-          nextVote = type;
-          if (type === 'like') {
-            newLikes = currentVote === 'dislike' ? baseLikes + 1 : counts.likes + 1;
-            if (currentVote === 'dislike') newDislikes = Math.max(0, newDislikes - 1);
-          } else {
-            newDislikes = counts.dislikes + 1;
-            if (currentVote === 'like') newLikes = Math.max(baseLikes, newLikes - 1);
-          }
-        }
-
-        const updated = { ...prevVotes, [gameId]: { likes: newLikes, dislikes: newDislikes } };
-        try { localStorage.setItem('kruuj_game_votes', JSON.stringify(updated)); } catch(e) {}
-        return updated;
-      });
-
-      const updatedUser = { ...prevUser, [gameId]: nextVote };
-      try { localStorage.setItem('kruuj_user_votes', JSON.stringify(updatedUser)); } catch(e) {}
-      return updatedUser;
+    setUserVotes(prev => {
+      const current = prev[gameId];
+      const nextVotes = { ...prev };
+      if (current === type) {
+        // Clicou no mesmo botão: desfaz o voto (toggle off)
+        delete nextVotes[gameId];
+      } else {
+        // Aplica o voto único (máximo de 1 voto por jogador)
+        nextVotes[gameId] = type;
+      }
+      try {
+        localStorage.setItem('kruuj_user_votes', JSON.stringify(nextVotes));
+      } catch (e) {}
+      return nextVotes;
     });
   };
 
@@ -3812,6 +3788,21 @@ export default function App() {
                           onClick={handleStartGameInStage}
                           title="Clique para Jogar"
                         >
+                          {/* Botão de Voltar Minimalista & Moderno no Mobile (Painel Pré-Play) */}
+                          {isMobileMode && (
+                            <button
+                              className="poki-stage-preplay-back-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                triggerExitGame();
+                              }}
+                              title="Voltar para a página inicial"
+                            >
+                              <ChevronLeft className="w-4 h-4 text-white stroke-[2.8]" />
+                              <span>Voltar</span>
+                            </button>
+                          )}
+
                           {GAME_PREVIEWS[selectedGame.slug] ? (
                             <video
                               src={GAME_PREVIEWS[selectedGame.slug]}
