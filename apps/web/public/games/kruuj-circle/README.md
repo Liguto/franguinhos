@@ -3,7 +3,7 @@
 Escolha uma categoria, ponha 4 participantes no ringue e assista ao duelo até sobrar só um campeão.
 
 - **Slug:** `kruuj-circle`
-- **Versão:** 1.0.0
+- **Versão:** 1.0.1
 - **Orientação recomendada:** retrato no celular; funciona também na paisagem.
 - **Idioma:** português.
 
