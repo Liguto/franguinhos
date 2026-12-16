@@ -2485,10 +2485,10 @@ export default function App() {
     const isBabyGame = currentGame.category === 'Bebês' || currentGame.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()));
     
     if (isBabyGame) {
-      // Blindagem Estrita: Se o jogo atual for de Bebês, lateral exibe EXCLUSIVAMENTE jogos de Bebês!
+      // Blindagem Estrita: Se o jogo atual for de Bebês, lateral exibe 4 jogos de Bebês no PC (coluna 2x2)
       return games.filter(g => 
         g.id !== currentGame.id && (g.category === 'Bebês' || g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())))
-      ).slice(0, 8);
+      ).slice(0, 4);
     }
 
     const related = games.filter(g => 
@@ -2509,24 +2509,26 @@ export default function App() {
   }, [selectedGame, games]);
 
   // Jogos recomendados no mosaico inferior abaixo do palco:
-  // - Para jogos de Bebês: BLINDAGEM INFANTIL ESTRITA! Exibe TODOS os jogos de Bebês do catálogo (sem esconder jogos no mobile!).
+  // - Para jogos de Bebês: BLINDAGEM INFANTIL ESTRITA!
+  //   - No PC: Mostra os jogos de Bebês restantes (ZERO duplicação com a lateral!).
+  //   - No Mobile: Mostra todos os jogos de Bebês do catálogo (sem ocultar nada!).
   // - Para outros jogos: Lista PRIMEIRO jogos da mesma categoria, e DEPOIS os das demais categorias.
   const stageBottomGames: Game[] = useMemo(() => {
     if (!selectedGame) return [];
 
     const isBabyGame = selectedGame.category === 'Bebês' || selectedGame.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()));
 
+    // No mobile a coluna lateral direita é oculta (hidden lg:grid), então só exclui o jogo ativo
+    // No PC (desktop), a lateral direita está visível, então excluímos os jogos que já estão nela para ZERO DUPLICAÇÃO
+    const excludedIds = isMobileMode ? new Set([selectedGame.id]) : new Set([...rightMosaicGames.map((g: Game) => g.id), selectedGame.id]);
+
     if (isBabyGame) {
-      // EXCLUSIVIDADE ABSOLUTA PARA BEBÊS:
-      // Exibe TODOS os demais jogos de Bebês do catálogo (sem ocultar os que estavam no mosaico lateral)
+      // EXCLUSIVIDADE ABSOLUTA PARA BEBÊS (ZERO DUPLICAÇÃO NO PC E CATÁLOGO COMPLETO NO MOBILE):
       return games.filter((g: Game) => 
-        g.id !== selectedGame.id && 
+        !excludedIds.has(g.id) && 
         (g.category === 'Bebês' || g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())))
       );
     }
-
-    // No mobile a coluna lateral direita é oculta (hidden lg:grid), então só exclui o jogo ativo
-    const excludedIds = isMobileMode ? new Set([selectedGame.id]) : new Set([...rightMosaicGames.map((g: Game) => g.id), selectedGame.id]);
 
     // Jogos da mesma categoria / tags relacionadas primeiro
     const sameCategory = games.filter((g: Game) => 
