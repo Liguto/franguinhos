@@ -2703,7 +2703,7 @@ export default function App() {
     games.find(g => g.slug === 'kruuj-dominio') || defaultGamesCatalog[17],
     games.find(g => g.slug === 'kruuj-match') || defaultGamesCatalog[10],
     games.find(g => g.slug === 'kruuj-defense') || defaultGamesCatalog[11],
-    games.find(g => g.slug === 'snake-retro') || defaultGamesCatalog[2],
+    games.find(g => g.slug === 'kruuj-snake-arcade') || defaultGamesCatalog.find(g => g.slug === 'kruuj-snake-arcade'),
     games.find(g => g.slug === 'sudoku-zen') || defaultGamesCatalog[4],
     games.find(g => g.slug === 'memory-match') || defaultGamesCatalog[6],
   ].filter(Boolean) as Game[];
