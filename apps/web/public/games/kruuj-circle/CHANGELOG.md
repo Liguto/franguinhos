@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.0] - 2026-12-16
+- Agora é possível jogar com 2, 3 ou 4 participantes em todos os modos (os arcos da Borda se dividem conforme o número de jogadores).
+- Tela da arena redistribuída de forma homogênea no celular: título, relógio, círculo, cards e botões formam um bloco centralizado com espaçamento igual, e os cards têm a mesma largura do círculo.
+
 ## [1.0.1] - 2026-12-16
 - O placar da série agora aparece no canto de cada card de participante, e a arena volta a ocupar todo o espaço.
 - Layout responsivo revisado em todas as telas: nenhum botão ou elemento fora da tela e sem sobreposição, de 280px a 1920px, em retrato e paisagem.
