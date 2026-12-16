@@ -599,7 +599,17 @@ export default function App() {
     return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   });
 
-  // Sistema de Curtidas e Dislikes Reais por Jogo (Persistente e Reativo)
+  // Base determinística de 50 a 89 curtidas iniciais por jogo
+  const getDeterministicBaseLikes = (gameId: string) => {
+    let hash = 0;
+    const str = String(gameId || 'kruuj');
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return 50 + (Math.abs(hash) % 40); // Intervalo garantido de 50 a 89
+  };
+
   const [gameVotes, setGameVotes] = useState<Record<string, { likes: number; dislikes: number }>>(() => {
     try {
       const saved = localStorage.getItem('kruuj_game_votes');
@@ -618,8 +628,7 @@ export default function App() {
 
   const getGameVotes = (gameId: string) => {
     if (gameVotes[gameId]) return gameVotes[gameId];
-    const foundGame = games.find(g => g.id === gameId) || defaultGamesCatalog.find(g => g.id === gameId);
-    const baseLikes = foundGame?.likes || 0;
+    const baseLikes = getDeterministicBaseLikes(gameId);
     return { likes: baseLikes, dislikes: 0 };
   };
 
@@ -630,21 +639,24 @@ export default function App() {
 
       setGameVotes(prevVotes => {
         const counts = prevVotes[gameId] || getGameVotes(gameId);
+        const baseLikes = getDeterministicBaseLikes(gameId);
         let newLikes = counts.likes;
         let newDislikes = counts.dislikes;
 
         if (currentVote === type) {
+          // Desfaz o voto (toggle off)
           nextVote = null;
-          if (type === 'like') newLikes = Math.max(0, newLikes - 1);
+          if (type === 'like') newLikes = Math.max(baseLikes, newLikes - 1);
           if (type === 'dislike') newDislikes = Math.max(0, newDislikes - 1);
         } else {
+          // Aplica o voto único (máximo de 1 voto por jogador)
           nextVote = type;
           if (type === 'like') {
-            newLikes += 1;
+            newLikes = currentVote === 'dislike' ? baseLikes + 1 : counts.likes + 1;
             if (currentVote === 'dislike') newDislikes = Math.max(0, newDislikes - 1);
           } else {
-            newDislikes += 1;
-            if (currentVote === 'like') newLikes = Math.max(0, newLikes - 1);
+            newDislikes = counts.dislikes + 1;
+            if (currentVote === 'like') newLikes = Math.max(baseLikes, newLikes - 1);
           }
         }
 
@@ -658,6 +670,32 @@ export default function App() {
       return updatedUser;
     });
   };
+
+  // --- Contador de Jogadores Online (Inicia em 83 e flutua organicamente) ---
+  const [onlinePlayers, setOnlinePlayers] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('kruuj_online_players');
+      if (saved) {
+        const parsed = parseInt(saved, 10);
+        if (!isNaN(parsed) && parsed >= 83) return parsed;
+      }
+    } catch (e) {}
+    return 83;
+  });
+
+  useEffect(() => {
+    // Simulação orgânica e realista de tráfego de jogadores ativos (nunca cai abaixo de 83)
+    const timer = setInterval(() => {
+      setOnlinePlayers(prev => {
+        const delta = Math.random() > 0.46 ? 1 : -1;
+        const next = Math.max(83, Math.min(112, prev + delta));
+        try { localStorage.setItem('kruuj_online_players', String(next)); } catch (e) {}
+        return next;
+      });
+    }, 18000 + Math.floor(Math.random() * 8000));
+
+    return () => clearInterval(timer);
+  }, []);
   const [isMobileMode, setIsMobileMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     const isCoarse = window.matchMedia('(pointer: coarse)').matches;
@@ -2772,6 +2810,13 @@ export default function App() {
               >
                 <img src="/kruuj-logo.svg" alt="KRUUJ" style={{ height: '26px', maxHeight: '26px', width: 'auto', objectFit: 'contain' }} />
               </div>
+
+              {/* Badge Dinâmico de Jogadores Online */}
+              <div className="kruuj-online-badge" title={`${onlinePlayers} jogadores explorando o portal neste momento`}>
+                <span className="kruuj-online-dot"></span>
+                <span className="kruuj-online-count">{onlinePlayers}</span>
+                <span className="kruuj-online-label">ONLINE</span>
+              </div>
             </div>
 
             {/* Busca Desktop Centralizada */}
@@ -3774,13 +3819,13 @@ export default function App() {
                       </div>
 
                       <div className="poki-bar-actions">
-                        {/* Curtir / Like 👍 (Contagem Real Persistente) */}
+                        {/* Curtir / Like 👍 (Limitado a 1 voto por jogador, base inicial 50-89) */}
                         <button 
-                          className={`poki-bar-action-item poki-action-like ${(userVotes[selectedGame.id] === 'like' || isGameFavorited(selectedGame)) ? 'liked' : ''}`}
+                          className={`poki-bar-action-item poki-action-like ${userVotes[selectedGame.id] === 'like' ? 'liked' : ''}`}
                           onClick={() => handleVoteGame(selectedGame.id, 'like')}
-                          title="Gostei"
+                          title={userVotes[selectedGame.id] === 'like' ? 'Você curtiu este jogo (clique para remover)' : 'Curtir este jogo'}
                         >
-                          <ThumbsUp className={`w-3.5 h-3.5 ${(userVotes[selectedGame.id] === 'like' || isGameFavorited(selectedGame)) ? 'fill-sky-400 text-sky-400' : 'text-gray-400'}`} />
+                          <ThumbsUp className={`w-3.5 h-3.5 ${userVotes[selectedGame.id] === 'like' ? 'fill-sky-400 text-sky-400' : 'text-gray-400'}`} />
                           <span className="poki-bar-action-count">{getGameVotes(selectedGame.id).likes}</span>
                         </button>
 

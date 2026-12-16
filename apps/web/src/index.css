@@ -3986,10 +3986,9 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
 }
 
 .kruuj-topbar-left {
-  width: 190px;
-  min-width: 190px;
   display: flex;
   align-items: center;
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -4000,6 +3999,66 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
+}
+
+/* Badge Dinâmico de Jogadores Online */
+.kruuj-online-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  border-radius: 9999px;
+  padding: 3px 10px 3px 8px;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: all 0.25s ease;
+  height: 28px;
+}
+
+.kruuj-online-badge:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+}
+
+.kruuj-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  position: relative;
+  flex-shrink: 0;
+  animation: pulse-green 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@keyframes pulse-green {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.kruuj-online-count {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #34d399;
+  letter-spacing: 0.02em;
+  font-family: var(--font-family);
+  line-height: 1;
+}
+
+.kruuj-online-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #a7f3d0;
+  letter-spacing: 0.08em;
+  line-height: 1;
 }
 
 .kruuj-logo-link img {
@@ -6050,9 +6109,23 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   .kruuj-topbar-left {
     width: auto !important;
     min-width: auto !important;
-    max-width: 90px !important;
+    max-width: 170px !important;
     flex-shrink: 0 !important;
-    gap: 8px;
+    gap: 8px !important;
+  }
+
+  .kruuj-online-label {
+    display: none;
+  }
+
+  .kruuj-online-badge {
+    padding: 2px 7px 2px 6px;
+    height: 24px;
+    gap: 4px;
+  }
+
+  .kruuj-online-count {
+    font-size: 0.72rem;
   }
 
   .kruuj-logo-link img {
