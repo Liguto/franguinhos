@@ -344,6 +344,7 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
 
 // Mapa central de Vídeos de Preview MP4 Oficiais do Catálogo
 const GAME_PREVIEWS: Record<string, string> = {
+  'kruuj-2048': '/previews/kruuj-2048.mp4',
   'kruujio': '/previews/kruujio.mp4',
   'kruuj-defense': '/previews/kruuj-defense.mp4',
   'kruuj-overdrive': '/previews/kruuj-overdrive.mp4',
