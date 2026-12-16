@@ -2565,7 +2565,7 @@ export default function App() {
   const noveltyGames = [
     {
       title: 'KRUUJ GUARDIANS',
-      subtitle: 'Tower defense tático! Estoure balões cósmicos com Corujas Guardiãs.',
+      subtitle: 'Tower defense tático! Defenda o ovo de ondas de lagartos com Corujas Guardiãs.',
       tag: 'NOVO LANÇAMENTO',
       slug: 'kruuj-defense',
       bannerUrl: '/banners/kruuj-defense.jpg',
