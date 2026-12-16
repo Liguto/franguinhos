@@ -2509,7 +2509,7 @@ export default function App() {
   }, [selectedGame, games]);
 
   // Jogos recomendados no mosaico inferior abaixo do palco:
-  // - Para jogos de Bebês: BLINDAGEM INFANTIL ESTRITA! Exibe EXCLUSIVAMENTE jogos de Bebês para que nenhuma criança saia da área segura.
+  // - Para jogos de Bebês: BLINDAGEM INFANTIL ESTRITA! Exibe TODOS os jogos de Bebês do catálogo (sem esconder jogos no mobile!).
   // - Para outros jogos: Lista PRIMEIRO jogos da mesma categoria, e DEPOIS os das demais categorias.
   const stageBottomGames: Game[] = useMemo(() => {
     if (!selectedGame) return [];
@@ -2517,17 +2517,16 @@ export default function App() {
     const isBabyGame = selectedGame.category === 'Bebês' || selectedGame.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()));
 
     if (isBabyGame) {
-      // EXCLUSIVIDADE ABSOLUTA: Apenas jogos de Bebês no mosaico inferior!
-      const excludedIds = new Set(rightMosaicGames.map((g: Game) => g.id));
-      excludedIds.add(selectedGame.id);
+      // EXCLUSIVIDADE ABSOLUTA PARA BEBÊS:
+      // Exibe TODOS os demais jogos de Bebês do catálogo (sem ocultar os que estavam no mosaico lateral)
       return games.filter((g: Game) => 
-        !excludedIds.has(g.id) && 
+        g.id !== selectedGame.id && 
         (g.category === 'Bebês' || g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())))
       );
     }
 
-    const excludedIds = new Set(rightMosaicGames.map((g: Game) => g.id));
-    excludedIds.add(selectedGame.id);
+    // No mobile a coluna lateral direita é oculta (hidden lg:grid), então só exclui o jogo ativo
+    const excludedIds = isMobileMode ? new Set([selectedGame.id]) : new Set([...rightMosaicGames.map((g: Game) => g.id), selectedGame.id]);
 
     // Jogos da mesma categoria / tags relacionadas primeiro
     const sameCategory = games.filter((g: Game) => 
@@ -2555,7 +2554,7 @@ export default function App() {
     };
 
     return [...sameCategory.sort(sortFn), ...otherCategories.sort(sortFn)];
-  }, [selectedGame, games, rightMosaicGames, stageShuffleSeed]);
+  }, [selectedGame, games, rightMosaicGames, stageShuffleSeed, isMobileMode]);
 
   // Helper para renderizar a imagem de capa (foto real) ou ícone do jogo
   const renderGameCover = (game: Game, isWide?: boolean) => {
