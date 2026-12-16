@@ -268,7 +268,7 @@ export const REAL_18_GAMES = [
   {
     title: 'KRUUJ GUARDIANS',
     slug: 'kruuj-defense',
-    description: 'Tower defense tático estilo Bloons TD! Posicione Corujas Guardiãs para estourar balões cósmicos com penas, gelo, raio e lasers!',
+    description: 'Tower defense tático! Posicione Corujas Guardiãs, evolua seus poderes e proteja o ovo de ondas de lagartos em 50 fases e 10 trilhas, com raios, fogo, gelo e música épica.',
     category: 'Ação',
     subcategories: 'Tower Defense,Estratégia,Ação,Defesa',
     tags: 'defense,kruuj,torres,estrategia,guardioes,acao,familia',
@@ -276,7 +276,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-defense.jpg',
     iconUrl: '/icons/kruuj-defense.png',
     prefixUrl: '/games/kruuj-defense/',
-    version: '1.0.0',
+    version: '2.0.0',
     mouse: true,
     teclado: false,
     toque: true,
