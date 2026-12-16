@@ -924,7 +924,7 @@ export const REAL_18_GAMES = [
     bannerUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=60',
     iconUrl: 'grid',
     prefixUrl: '/games/kruuj-2048/',
-    version: '1.0.0',
+    version: '1.1.0',
     mouse: true,
     teclado: true,
     toque: true,
