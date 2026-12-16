@@ -1,6 +1,7 @@
 # Changelog
 
 ## [1.0.1] - 2026-12-16
+- O placar da série agora aparece no canto de cada card de participante, e a arena volta a ocupar todo o espaço.
 - Layout responsivo revisado em todas as telas: nenhum botão ou elemento fora da tela e sem sobreposição, de 280px a 1920px, em retrato e paisagem.
 - A altura útil agora acompanha a área realmente visível (corrige o botão Jogar cortado quando o jogo roda dentro da plataforma no celular).
 - Arena ajustada para o placar e o nome do campeão nunca cobrirem o círculo; lista de participantes e categorias sem corte em telas estreitas.

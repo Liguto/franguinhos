@@ -20,6 +20,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,label:focus-within{outline:3px solid var(--orange);outline-offset:2px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#s-arena li .sc{position:absolute;top:5px;right:8px;font-size:16px;font-weight:800;line-height:1;color:var(--sc);font-variant-numeric:tabular-nums}
+#s-arena li.has-s .nm{padding-right:26px}
 </style>
 <style>
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -209,7 +211,7 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;oversc
 #s-arena .arena-wrap{position:absolute;left:var(--ax,0px);top:var(--ay,0px);width:var(--as,260px);height:var(--as,260px)}
 #s-arena canvas{width:100%;height:100%;display:block;border-radius:50%}
 #s-arena ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#s-arena li{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--sc);transition:opacity .3s}
+#s-arena li{position:relative;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--sc);transition:opacity .3s}
 #s-arena li .nm{min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #s-arena li .pips{grid-column:2;display:flex;gap:5px}
 #s-arena li .pips i{width:16px;height:7px;border-radius:4px;background:var(--sc);box-shadow:0 0 8px var(--sc);transition:opacity .2s}
@@ -224,12 +226,6 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;oversc
 #s-arena .win .big{width:56%;aspect-ratio:1;height:auto;box-shadow:0 0 0 2px var(--wc,#fff),0 0 26px var(--wc,#fff)}
 #s-arena .win h3{font-size:max(15px,calc(var(--as,300px)*.09));font-weight:800;max-width:100%;line-height:1.1;overflow-wrap:normal;text-wrap:balance}
 #s-arena .win small{font-weight:800;font-size:max(12px,calc(var(--as,300px)*.062));letter-spacing:.22em;text-transform:uppercase;color:var(--lav)}
-#s-arena .score{position:absolute;right:var(--sr,0px);bottom:var(--sb,0px);z-index:2;min-width:84px;max-width:36%;padding:5px 8px;border-radius:10px;background:rgba(5,11,36,.78);border:1px solid var(--line);font-size:11px;line-height:1.45;pointer-events:none}
-#s-arena .score b{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
-#s-arena .score div{display:flex;align-items:center;gap:6px}
-#s-arena .score i{flex:none;width:8px;height:8px;border-radius:50%}
-#s-arena .score span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#s-arena .score em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
 #s-arena .endrow{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:8px}
 #s-arena .endrow .cta{padding:9px 6px;font-size:14px;min-height:44px;border-radius:999px}
 #s-arena .endrow .ghost{padding:9px 6px;font-size:14px}
@@ -269,7 +265,7 @@ body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;oversc
  <span></span>
 </header>
 <div class="timer"><b id="clock">00:00</b><span id="st">Em andamento</span></div>
-<div class="stage" id="stage"><div class="score" id="score" hidden></div><div class="arena-wrap" id="awrap">
+<div class="stage" id="stage"><div class="arena-wrap" id="awrap">
  <canvas id="cv" aria-label="Arena do duelo"></canvas>
  <div class="win" id="win" hidden>
   <small>Campeão</small>
@@ -697,14 +693,8 @@ var stageEl=$("#stage"),awrapEl=$("#awrap");
 function layoutArena(){
  var sw_=stageEl.clientWidth,sh_=stageEl.clientHeight,sq=Math.floor(Math.min(sw_,sh_));
  if(sq<=0)return;
- var sc_=$("#score"),withScore=!sc_.hidden,sz=sq;
- if(withScore){var bw=sc_.offsetWidth,bh=sc_.offsetHeight;
-  while(sz>60){var dx=sq-bw-sz/2,dy=sq-bh-sz/2,d=(dx>0&&dy>0)?Math.hypot(dx,dy):Math.max(dx,dy);if(d>=sz/2+4)break;sz-=2}
-  sz=Math.floor(sz)}
- var ox=Math.floor((sw_-sq)/2),oy=Math.floor((sh_-sq)/2);
  var st=awrapEl.style;
- st.setProperty("--as",sz+"px");st.setProperty("--ax",ox+"px");st.setProperty("--ay",oy+"px");
- sc_.style.setProperty("--sr",ox+"px");sc_.style.setProperty("--sb",oy+"px");
+ st.setProperty("--as",sq+"px");st.setProperty("--ax",Math.floor((sw_-sq)/2)+"px");st.setProperty("--ay",Math.floor((sh_-sq)/2)+"px");
 }
 function appH(){
  var h=window.innerHeight||document.documentElement.clientHeight;
@@ -789,14 +779,11 @@ function wallPt(a,r){return [Math.cos(a)*r,Math.sin(a)*r]}
 var sdk=function(m){try{var p=window.KruujSDK&&window.KruujSDK[m]();if(p&&p.catch)p.catch(function(){})}catch(e){}};
 var series={};
 function renderScore(){
- var el_=$("#score"),any=false,k;
+ var any=false,k;
  for(k in series)if(series[k]>0)any=true;
- el_.hidden=!any;if(!screens.arena.hidden)fit();if(!any)return;
- el_.innerHTML="<b>Placar</b>";
  g.players.forEach(function(p){
-  var d=document.createElement("div"),i=document.createElement("i"),n=document.createElement("span"),v=document.createElement("em");
-  i.style.background=p.col;n.textContent=p.it[1];v.textContent=series[p.it.key]||0;
-  d.appendChild(i);d.appendChild(n);d.appendChild(v);el_.appendChild(d);
+  if(!p.sc)return;
+  p.sc.hidden=!any;p.sc.textContent=series[p.it.key]||0;p.li.classList.toggle("has-s",any);
  });
 }
 function startGame(again){
@@ -836,7 +823,7 @@ function buildBoard(){
  g.players.forEach(function(p){
   var li=el("li");li.style.setProperty("--sc",p.col);
   var sw=el("div","sw");sw.style.background=face(p.it);sw.style.width=sw.style.height="26px";
-  li.appendChild(sw);li.appendChild(el("span","nm",p.it[1]));
+  li.appendChild(sw);li.appendChild(el("span","nm",p.it[1]));p.sc=el("b","sc");p.sc.hidden=true;li.appendChild(p.sc);
   var pips=el("div","pips");for(var k=0;k<MAXHP;k++)pips.appendChild(el("i"));
   var cnt=el("div","cnt");
   li.appendChild(pips);li.appendChild(cnt);ol.appendChild(li);p.li=li;p.pipsEl=pips;p.cnt=cnt;
