@@ -2453,9 +2453,7 @@ export default function App() {
     if (agePreference === 'bebes') {
       result = result.filter(g => 
         g.category === 'Bebês' || 
-        g.tags.some(t => ['bebes', 'bebe', 'ludico', 'cores'].includes(t.toLowerCase())) || 
-        g.slug === 'bubble-pop' || 
-        g.slug === 'memory-match'
+        g.tags.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()))
       );
     } else if (agePreference === 'educacional') { // Kids
       result = result.filter(g => 
@@ -2508,10 +2506,23 @@ export default function App() {
 
   // Recomendação contextual de jogos relacionados para a lateral do palco (até 8 jogos)
   const getRelatedGames = (currentGame: Game) => {
+    const isBabyGame = currentGame.category === 'Bebês' || currentGame.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()));
+    
+    if (isBabyGame) {
+      // Blindagem Estrita: Se o jogo atual for de Bebês, lateral exibe EXCLUSIVAMENTE jogos de Bebês!
+      return games.filter(g => 
+        g.id !== currentGame.id && (g.category === 'Bebês' || g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())))
+      ).slice(0, 8);
+    }
+
     const related = games.filter(g => 
-      g.id !== currentGame.id && (g.category === currentGame.category || g.tags.some(t => currentGame.tags.includes(t)))
+      g.id !== currentGame.id && g.category !== 'Bebês' && !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      (g.category === currentGame.category || g.tags.some(t => currentGame.tags.includes(t)))
     );
-    const remaining = games.filter(g => g.id !== currentGame.id && !related.some(r => r.id === g.id));
+    const remaining = games.filter(g => 
+      g.id !== currentGame.id && g.category !== 'Bebês' && !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      !related.some(r => r.id === g.id)
+    );
     return [...related, ...remaining].slice(0, 8);
   };
 
@@ -2521,25 +2532,53 @@ export default function App() {
     return getRelatedGames(selectedGame);
   }, [selectedGame, games]);
 
-  // Jogos do catálogo completo no mosaico inferior abaixo do palco:
-  // - Não fica restrito a nenhum filtro da home (mostra TODOS os jogos)
-  // - Exclui o jogo atual sendo jogado
-  // - Exclui os jogos que já estão no mosaico lateral direito (sem repetição!)
-  // - Ordem dinâmica/variada a cada partida
+  // Jogos recomendados no mosaico inferior abaixo do palco:
+  // - Para jogos de Bebês: BLINDAGEM INFANTIL ESTRITA! Exibe EXCLUSIVAMENTE jogos de Bebês para que nenhuma criança saia da área segura.
+  // - Para outros jogos: Lista PRIMEIRO jogos da mesma categoria, e DEPOIS os das demais categorias.
   const stageBottomGames: Game[] = useMemo(() => {
     if (!selectedGame) return [];
+
+    const isBabyGame = selectedGame.category === 'Bebês' || selectedGame.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()));
+
+    if (isBabyGame) {
+      // EXCLUSIVIDADE ABSOLUTA: Apenas jogos de Bebês no mosaico inferior!
+      const excludedIds = new Set(rightMosaicGames.map((g: Game) => g.id));
+      excludedIds.add(selectedGame.id);
+      return games.filter((g: Game) => 
+        !excludedIds.has(g.id) && 
+        (g.category === 'Bebês' || g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())))
+      );
+    }
+
     const excludedIds = new Set(rightMosaicGames.map((g: Game) => g.id));
     excludedIds.add(selectedGame.id);
 
-    const available = games.filter((g: Game) => !excludedIds.has(g.id));
+    // Jogos da mesma categoria / tags relacionadas primeiro
+    const sameCategory = games.filter((g: Game) => 
+      !excludedIds.has(g.id) && 
+      g.category !== 'Bebês' && 
+      !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      (g.category === selectedGame.category || g.tags.some(t => selectedGame.tags.includes(t)))
+    );
 
-    // Embaralhamento dinâmico baseado no seed da partida para nunca ficar na mesma ordem
+    // Jogos de outras categorias depois
+    const otherCategories = games.filter((g: Game) => 
+      !excludedIds.has(g.id) && 
+      g.category !== 'Bebês' && 
+      !g.tags?.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase())) &&
+      g.category !== selectedGame.category && 
+      !g.tags.some(t => selectedGame.tags.includes(t))
+    );
+
+    // Embaralhamento dinâmico dentro de cada grupo para variedade
     const seed = stageShuffleSeed || selectedGame.id.charCodeAt(0) || 42;
-    return [...available].sort((a: Game, b: Game) => {
+    const sortFn = (a: Game, b: Game) => {
       const hashA = ((a.slug.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0) + seed * 13) % 997);
       const hashB = ((b.slug.split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0) + seed * 13) % 997);
       return hashA - hashB;
-    });
+    };
+
+    return [...sameCategory.sort(sortFn), ...otherCategories.sort(sortFn)];
   }, [selectedGame, games, rightMosaicGames, stageShuffleSeed]);
 
   // Helper para renderizar a imagem de capa (foto real) ou ícone do jogo
