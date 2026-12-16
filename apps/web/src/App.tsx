@@ -3571,10 +3571,11 @@ export default function App() {
                     >
                       {/* Loader oficial rodando nativamente dentro do iframe do próprio jogo */}
 
-                      {(isMobileMode || isScreenLocked) && (
+                      {/* Botão flutuante [ < 🦉 ] exibido APENAS durante a partida ativa no mobile, e cadeado estritamente para Bebês */}
+                      {((isMobileMode && (hasStartedPlayingInStage || isMobileFullscreen)) || isScreenLocked) && (
                         <AdaptivePokiCluster
                           isScreenLocked={isScreenLocked}
-                        isBabyMode={agePreference === 'bebes' || selectedGame.category === 'Bebês'}
+                          isBabyMode={selectedGame.category === 'Bebês' || selectedGame.tags?.some(t => ['bebe', 'bebes'].includes(t.toLowerCase()))}
                         onExit={() => {
                           if (document.fullscreenElement) {
                             document.exitFullscreen().catch(() => {});
