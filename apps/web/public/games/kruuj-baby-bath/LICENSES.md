@@ -1,7 +1,8 @@
-# Declaração de Licenças e Direitos Autorais
+# Licenças
 
-## Kruuj Baby Bath
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+- Código, desenhos (SVG) e efeitos sonoros (WebAudio): originais, feitos para a KRUUJ Studio.
+- Melodia de ninar: original, gerada em código.
+- Vozes gravadas (`audio/`): geradas com o modelo Kokoro-82M (licença Apache 2.0), mistura das vozes pf_dora, ef_dora, af_nicole, af_sky e af_heart, com o tom ajustado.
+- Voz de reserva: síntese de fala do aparelho (Web Speech API).
+- Fonte Baloo 2 (Google Fonts): SIL Open Font License.
+- Tela de carregamento, logo e mascote: arquivos oficiais da KRUUJ (`/sdk/v1/kruuj-loader.js`).
