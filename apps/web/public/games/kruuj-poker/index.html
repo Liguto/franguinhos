@@ -182,6 +182,8 @@ body{height:100%;margin:0;position:relative;background:var(--nav);color:#fff;fon
 #act .btn span{font-size:calc(var(--bb)*.17)}
 @media (max-aspect-ratio:1/1){#brd{--cw:calc(var(--W)*.125);top:50%}.chip{font-size:calc(var(--W)*.04)}
 .p2{left:50%;top:38.5%}.p1{left:27%;top:41.5%}.p3{left:73%;top:41.5%}.p0{left:50%;top:59%}#hand{left:57%}#bot #msg{width:33%}}
+/* ===== v1.1.1: retrato - indicadores sem cobrir a Lia e fichas legiveis ===== */
+@media (max-aspect-ratio:1/1){#rnd span{min-width:calc(var(--sw)*.44);height:calc(var(--sw)*.34);font-size:calc(var(--sw)*.16);border-width:2px}#rnd{gap:calc(var(--sw)*.04)}.s2 .bub{left:auto;right:62%}.nm small{font-size:.85em}#brd{--cw:calc(var(--W)*.1)}}
 </style></head><body>
 <div id="menu" class="scr"><div class="f kr"><span id="mo"></span>KRUUJ STUDIO</div><div id="fan"></div><div class="f tt">POKER</div><div class="sub f">Jogue. Descubra. Conecte.</div>
 <div class="mb"><button class="btn g" id="bp">JOGAR</button><button class="btn o" id="bd"></button><button class="btn p" id="bh">COMO JOGAR E REGRAS</button><div class="row"><button class="btn" id="bs">CONFIG.</button><button class="btn" id="bc">CRÉDITOS</button></div></div></div>
@@ -322,7 +324,7 @@ await showdown()}
 async function showdown(){const lv=live();setAct(-1);
 if(lv.length>1){while(B.length<5){B.push(deck.pop());ren();snd('card');await sleep(800)}lv.forEach(p=>{p.rev=true;p.sc=best([...p.hole,...B])});ren();await sleep(1300)}else lv[0].sc=0;
 const L=[...new Set(PL.filter(p=>!p.folded&&p.tot>0).map(p=>p.tot))].sort((a,b)=>a-b),won={};let prev=0;
-for(const l of L){let amt=0;PL.forEach(p=>{amt+=Math.max(0,Math.min(p.tot,l)-prev)});const el=PL.filter(p=>!p.folded&&p.tot>=l),m=Math.max(...el.map(p=>p.sc)),w=el.filter(p=>p.sc===m);w.forEach((p,k)=>{const g=Math.floor(amt/w.length)+(k?0:amt%w.length);p.chips+=g;won[p.i]=(won[p.i]||0)+g});prev=l}
+for(const l of L){let amt=0,nc=0;PL.forEach(p=>{const v=Math.max(0,Math.min(p.tot,l)-prev);amt+=v;if(v)nc++});if(nc<2){PL.find(p=>p.tot>prev).chips+=amt;prev=l;continue}const el=PL.filter(p=>!p.folded&&p.tot>=l),m=Math.max(...el.map(p=>p.sc)),w=el.filter(p=>p.sc===m);w.forEach((p,k)=>{const g=Math.floor(amt/w.length)+(k?0:amt%w.length);p.chips+=g;won[p.i]=(won[p.i]||0)+g});prev=l}
 PL.forEach(p=>{if(p.tot>prev)p.chips+=p.tot-prev});
 const ws=Object.keys(won).map(Number),me=won[0]>0;
 banner(ws.map(i=>NM[i].n).join(' e ')+(ws.length>1?' dividem ':' leva ')+ws.reduce((s,i)=>s+won[i],0),lv.length>1?hname(PL[ws[0]].sc):'Todos desistiram',me?'#4ade80':'#fbbf24',2000);
