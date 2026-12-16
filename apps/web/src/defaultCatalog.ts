@@ -1047,7 +1047,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruuj-circle.jpg',
       iconUrl: '/icons/kruuj-circle.jpg',
       prefixUrl: '/games/kruuj-circle/',
-      version: '1.0.0',
+      version: '1.0.1',
       controls: { mouse: true, teclado: false, toque: true, gamepad: false },
       orientation: 'portrait',
       statusTechnical: 'aprovado',
