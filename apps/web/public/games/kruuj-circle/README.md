@@ -1,15 +1,15 @@
 # Kruuj Circle
 
-Escolha uma categoria, ponha 4 participantes no ringue e assista ao duelo até sobrar só um campeão.
+Escolha uma categoria, ponha de 2 a 4 participantes no ringue e assista ao duelo até sobrar só um campeão.
 
 - **Slug:** `kruuj-circle`
-- **Versão:** 1.0.0
+- **Versão:** 1.1.0
 - **Orientação recomendada:** retrato no celular; funciona também na paisagem.
 - **Idioma:** português.
 
 ## Como jogar
 1. Toque em **Jogar** e escolha a categoria: Países, Times do Brasil, Times do mundo, Jogadores de futebol ou Personagens de anime.
-2. Escolha 4 participantes (ou toque em **Sortear 4**). O ícone de câmera de cada participante permite enviar uma imagem própria, guardada só no aparelho.
+2. Escolha de 2 a 4 participantes (ou toque em **Sortear 4**). O ícone de câmera de cada participante permite enviar uma imagem própria, guardada só no aparelho.
 3. Escolha o modo de disputa e assista ao duelo. É uma simulação: não há controles durante a partida.
 
 ## Modos de disputa
