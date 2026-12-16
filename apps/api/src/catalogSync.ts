@@ -756,7 +756,7 @@ export const REAL_18_GAMES = [
     bannerUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=60',
     iconUrl: 'grid',
     prefixUrl: '/games/kruuj-neon-blocks/',
-    version: '2.0.0',
+    version: '2.0.1',
     mouse: true,
     teclado: true,
     toque: true,
