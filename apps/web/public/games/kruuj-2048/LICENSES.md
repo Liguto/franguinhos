@@ -8,3 +8,4 @@
 | Fonte Outfit | Google Fonts (SIL Open Font License) | OK |
 | Sons e música | Sintetizados em tempo real com WebAudio, sem arquivos | OK |
 | KRUUJ SDK | Portal Kruuj (`/sdk/v1/kruuj-sdk.js`) | OK |
+| Banner, ícone e vídeo | Composição própria (logo e coruja oficiais, fonte Outfit); vídeo gravado do jogo | Mesma pendência das ilustrações da marca |
