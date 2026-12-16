@@ -60,7 +60,6 @@ const GAME_AFFINITY_MAP: Record<string, { senior: number; arcade: number; kids: 
   'kruuj-aim-trainer': { senior: 0, arcade: 10, kids: 0, casual: 2 },
   'kruujio': { senior: 1, arcade: 9, kids: 1, casual: 4 },
   'space-defense': { senior: 1, arcade: 9, kids: 1, casual: 3 },
-  'snake-retro': { senior: 2, arcade: 7, kids: 2, casual: 5 },
   'memory-match': { senior: 5, arcade: 2, kids: 4, casual: 5 },
   'kruuj-gem-quest': { senior: 3, arcade: 4, kids: 2, casual: 8 },
   'kruuj-pizza-empire': { senior: 3, arcade: 6, kids: 3, casual: 9 },

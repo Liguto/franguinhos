@@ -70,27 +70,6 @@ export   const defaultGamesCatalog: Game[] = [
       licenseName: 'Cessão Total de Direitos'
     },
     {
-      id: '3',
-      slug: 'snake-retro',
-      title: 'Snake Retro Arcade',
-      description: 'Jogo da cobrinha neon online grátis para celular e PC! O clássico retro futurista arcade perfeito para passar o tempo. Pegue os blocos de dados sem bater nas paredes.',
-      category: 'Arcade',
-      subcategories: ['Clássico', 'Casual', 'Retrô'],
-      tags: ['cobrinha', 'retro', 'pixel', 'neon', 'casual'],
-      ageRating: 'Livre',
-      bannerUrl: 'https://images.unsplash.com/photo-1627856013091-fed6e4e30025?w=800&auto=format&fit=crop&q=60',
-      iconUrl: 'snake',
-      prefixUrl: '/games/snake-retro/',
-      version: '1.0.0',
-      controls: { mouse: false, teclado: true, toque: true, gamepad: false },
-      orientation: 'both',
-      statusTechnical: 'aprovado',
-      statusEditorial: 'publicado',
-      statusDoc: 'aprovado',
-      author: 'RetroByte Studios',
-      licenseName: 'Licença Comercial Ampla'
-    },
-    {
       id: '4',
       slug: 'bubble-pop',
       title: 'Bubble Boom',
