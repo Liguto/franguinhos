@@ -3,6 +3,13 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+### Corrigido
+- No celular em pé, o rótulo "JOGAR CARTA" não aparece mais cortado.
+- README com controles e categoria corretos.
+### Adicionado
+- Banner, ícone e vídeo de preview próprios.
+
 ## [1.0.0] - 2026-10-20
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.
