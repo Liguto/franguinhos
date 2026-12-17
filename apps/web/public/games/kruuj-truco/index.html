@@ -168,6 +168,8 @@ body{height:100%;margin:0;position:relative;background:var(--nav);color:#fff;fon
 /* ===== v16: menu paisagem, titulo e cartas em conjunto ===== */
 @media (orientation:landscape){#menu.on{grid-template-rows:auto auto auto auto;padding-left:11vw;row-gap:1.6vh}
 #menu #fan{margin-top:1vh;transform:translateX(3.5vw)}}
+/* ===== v1.0.1: retrato - rotulos dos botoes sem corte ===== */
+@media (max-aspect-ratio:1/1){#act .btn span{font-size:calc(var(--bb)*.15);letter-spacing:0;white-space:normal;max-width:100%}}
 </style></head><body>
 <div id="menu" class="scr"><div class="f kr"><span id="mo"></span>KRUUJ STUDIO</div><div id="fan"></div><div class="f tt">TRUCO</div><div class="sub f">Jogue. Descubra. Conecte.</div>
 <div class="mb"><button class="btn g" id="bp">JOGAR</button><button class="btn o" id="bd"></button><button class="btn p" id="bh">COMO JOGAR E REGRAS</button><div class="row"><button class="btn" id="bs">CONFIG.</button><button class="btn" id="bc">CRÉDITOS</button></div></div></div>
