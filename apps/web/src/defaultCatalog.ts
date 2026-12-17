@@ -1034,6 +1034,27 @@ export   const defaultGamesCatalog: Game[] = [
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '48',
+      slug: 'kruuj-aura',
+      title: 'Kruuj Aura',
+      description: 'Escolha seu boneco, dê um nome a ele e dispute 20 campeonatos de dança de rua. Toque no ritmo para formar combos, solte passos de chão e acrobacias e farme aura contra rivais que jogam como gente de verdade. Jogue solo ou em dupla contra outra dupla.',
+      category: 'Arcade',
+      subcategories: ['Ritmo', 'Dança', 'Campeonato', 'Coop', '3D'],
+      tags: ['kruuj', 'aura', 'danca', 'ritmo', 'campeonato', 'coop', 'multidao', 'coruja'],
+      ageRating: 'Livre',
+      bannerUrl: '/banners/kruuj-aura.jpg',
+      iconUrl: '/icons/kruuj-aura.jpg',
+      prefixUrl: '/games/kruuj-aura/',
+      version: '1.0.0',
+      controls: { mouse: true, teclado: true, toque: true, gamepad: false },
+      orientation: 'landscape',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
