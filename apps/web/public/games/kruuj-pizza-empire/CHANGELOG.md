@@ -3,6 +3,19 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-16
+### Adicionado
+- Satisfação do cliente com emojis (espera, refeição e saída) e porcentagem no resumo do dia.
+- Aviso para girar o celular (jogo em modo deitado).
+### Alterado
+- Painel de dia, hora e dinheiro na vertical, à esquerda; menu e tutorial à direita, sem cobrir a pizzaria.
+- Loja em cartões, com botão Fechar na coluna esquerda.
+- Botão E à esquerda no computador; joystick mais à esquerda no celular.
+### Corrigido
+- Botão E funciona com o dedo no direcional.
+- Loja não passa mais da borda direita.
+- O jogo encolhe para a área visível quando o portal deixa parte dele fora da tela.
+
 ## [1.0.0] - 2026-10-22
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.

@@ -2,9 +2,9 @@
 
 ## Ficha Técnica Oficial (KRUUJ-PROC-001)
 - **ID do Jogo:** KJ-kruuj-pizza-empire
-- **Versão:** 1.0.0
+- **Versão:** 1.1.0
 - **Categoria:** Tycoon / Gestão / Casual
-- **Orientação Recomendada:** Ambos (Responsivo com suporte a Portrait e Landscape)
+- **Orientação Recomendada:** Paisagem (no celular em pé, o jogo pede para deitar)
 - **Plataformas Homologadas:** Web Desktop (Chromium, Firefox, Safari) e Web Mobile (Android Chrome, iOS Safari)
 
 ## Controles
