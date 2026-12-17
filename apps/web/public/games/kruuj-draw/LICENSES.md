@@ -1,0 +1,13 @@
+# Licenças
+
+| Item | Origem | Licença |
+|---|---|---|
+| Código do jogo | KRUUJ Studio | Proprietário |
+| Corujas (mascote e avatares) | Arte da KRUUJ | Proprietário |
+| Logo KRUUJ | KRUUJ | Proprietário |
+| Fonte Nunito (embutida) | Vernon Adams, via @fontsource/nunito | SIL Open Font License 1.1 (uso comercial permitido) |
+| Desenhos dos robôs | Criados pela KRUUJ Studio (formas vetoriais no código) | Proprietário |
+| Efeitos sonoros | Gerados no próprio jogo (WebAudio), sem arquivos de terceiros | Proprietário |
+| Lista de palavras | Criada pela KRUUJ Studio | Proprietário |
+
+Pendência: confirmar que a arte da coruja usada nos avatares é 100% da KRUUJ para uso comercial.

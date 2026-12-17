@@ -45,7 +45,6 @@ button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
 #joy{display:none;position:absolute;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.55);touch-action:none}
 #kn{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(200,55,45,.9);border:3px solid #fff;pointer-events:none}
 @media(pointer:coarse){#wrap:not(.menu) #joy{display:block}#eb{width:72px;height:72px;right:18px;bottom:24px}}
-#rot{display:none !important}
 #hm{position:absolute;top:10px;right:10px;z-index:2;min-width:0;padding:9px 14px;background:var(--panel);color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.25)}
 #ov.lt{background:rgba(20,10,6,.1)}.lb{background:var(--line);color:var(--ink);min-width:0}.lb.sel{background:var(--grn);color:#fff}
 .mm input[type=range]{width:150px;padding:0;margin:0;border:0;accent-color:var(--red)}
@@ -99,7 +98,63 @@ body{background:#050b24;font-family:'Outfit','Fredoka',system-ui,sans-serif}
 .lb{background:var(--kn);color:var(--kl)}.lb.sel{background:var(--kp);color:#fff}.card{background:var(--kn)}
 .mm h1{color:#fff;text-shadow:0 2px 0 var(--kp),0 0 24px rgba(131,56,252,.6);font-size:2.1rem}
 .mm .lgo{display:block;width:96px;height:96px;border-radius:50%;margin:0 auto 10px;box-shadow:0 0 0 4px var(--kp),0 0 36px rgba(131,56,252,.6)}
-#rot{background:#050b24}
+/* ===== Layout deitado: coluna esquerda (HUD), pizzaria no meio, coluna direita (menu e tutorial) ===== */
+#wrap{--side:clamp(124px,20vw,240px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+#hud{left:calc(10px + var(--sl));top:10px;flex-direction:column;align-items:stretch;gap:6px;width:108px;box-sizing:border-box;padding:8px;text-align:center}
+#hudOwl{align-self:center}
+#hud>div+div{border-left:0;padding-left:0;border-top:2px solid var(--kn);padding-top:5px}
+#hud b{font-size:1.4rem}
+#rc{position:absolute;top:10px;right:calc(8px + var(--sr));bottom:12px;width:calc(var(--side) - 16px);z-index:2;display:flex;flex-direction:column;align-items:stretch;gap:8px;pointer-events:none}
+#rc>*{pointer-events:auto}
+#rc #hm{position:static;align-self:flex-end}
+#rc #open{position:static;padding:9px 6px}
+#rc #tutb{position:static;transform:none;left:auto;bottom:auto;max-width:none;min-height:0;overflow-y:auto;font-size:.88rem;line-height:1.35;padding:9px 10px}
+#rc #tutb b{display:block}
+#eb{left:calc(35px + var(--sl));right:auto;bottom:18px}
+#wrap.menu #rc{display:none}
+#ov{z-index:5}
+#wrap:not(.menu) #ov{padding-left:calc(128px + var(--sl))}
+#hud{z-index:6}
+/* ---------- lojinha ---------- */
+#wrap.loja #joy,#wrap.loja #eb,#wrap.loja #rc{display:none}
+#wrap.loja #ov{display:block;background:#050b24;border-radius:0;overscroll-behavior:contain;padding:8px calc(8px + var(--sr)) 8px calc(128px + var(--sl))}
+.pn.shop{box-sizing:border-box;width:100%;max-width:920px;margin:0 auto;padding:0 0 8px;border:0;background:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:8px;align-content:start}
+.pn.shop>header,.pn.shop>h3{grid-column:1/-1}
+.pn.shop>header{position:sticky;top:-8px;z-index:1;margin-top:-8px;padding:12px 2px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;background:#050b24;border-bottom:2px solid var(--line)}
+.pn.shop header h2{margin:0;font-size:1.2rem}
+.pn.shop header span{background:var(--kn);border:2px solid var(--kp);border-radius:99px;padding:3px 12px;font-size:.9rem;white-space:nowrap}
+.pn.shop header b{color:var(--ko);font-size:1.05rem}
+.pn.shop .gh3{margin:6px 0 0;font-size:.95rem;color:var(--kl);opacity:1}
+.pn.shop .row{background:#0f1845;border:1px solid var(--line);border-radius:10px;padding:8px;gap:8px}
+.pn.shop .row .ic{width:56px;height:44px}
+.pn.shop .row div{min-width:0;line-height:1.25}
+.pn.shop .row small{font-size:.76rem}
+.pn.shop .row button{min-width:64px;max-width:96px;min-height:40px;padding:6px 8px;line-height:1.15}
+.pn.shop .row button:disabled{font-size:.82rem}
+#go.sair{position:fixed;left:calc(10px + var(--sl));width:108px;margin:0;padding:12px 6px;font-size:1rem;min-width:0}
+@media(pointer:coarse){
+  #joy{left:calc(2px + var(--sl) * .35);bottom:10px;width:min(120px,calc(var(--side) - 20px));height:auto;aspect-ratio:1}
+  #eb{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;left:auto;right:calc((var(--side) - 72px)/2 + var(--sr));bottom:16px}
+  #rc{bottom:96px}
+  /* dentro do portal há um botão de voltar na borda esquerda: o HUD fica abaixo dele */
+  .emb #hud{top:74px}.emb #hudOwl{display:none}
+}
+@media(max-height:450px){
+  #hud{gap:3px;padding:6px}#hud b{font-size:1.15rem}#hud span{font-size:.72rem}#hudOwl{width:28px;height:28px}
+  #rc{gap:6px}#rc #tutb{font-size:.78rem}#rc #hm,#rc #open{font-size:.85rem;padding-top:6px;padding-bottom:6px}
+  .mm{max-width:460px;padding:8px 14px}.mm .lgo{width:54px;height:54px;margin-bottom:4px}.mm h1{font-size:1.5rem}.mm p{margin:2px 0}
+  .mm .bg,.mm .gh{padding:7px;margin-top:6px;font-size:1rem}.mm small{margin-top:4px}.mm .cards{margin:4px 0}
+  .pn.sm{padding:8px 14px}.pn.sm h2{margin:-8px -14px 6px;padding:5px}.sr{padding:0;font-size:.85rem}.gr{margin-top:4px}.gr strong{font-size:2rem}
+  #kl .splash .owl{width:min(28vh,130px)}#kl .splash .logo{width:min(34vh,180px);margin-top:8px}
+  #kl .track{margin-top:30px}#kl .pct{margin-top:22px}#kl .brand{bottom:6px}
+}
+/* aviso para girar o celular */
+#rot{display:none;position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse at 50% 40%,#101a52 0%,#050b24 70%);color:#f1f1f6;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+#rot .ico{font-size:4.5rem;animation:girar 2.2s ease-in-out infinite}
+#rot p{margin:0;font-size:1.25rem;font-weight:600;max-width:300px}
+#rot button{background:linear-gradient(90deg,#8338fc,#289afd);padding:12px 22px;font-size:1.05rem}
+@keyframes girar{0%,15%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media(orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 </style>
 </head>
 <body>
@@ -119,8 +174,8 @@ body{background:#050b24;font-family:'Outfit','Fredoka',system-ui,sans-serif}
   <div class="brand" id="kl-brand">Kruuj Studio</div>
 </div>
 
-<div id="wrap"><canvas id="c" width="800" height="460"></canvas><div id="hud"><img id="hudOwl" alt=""><div><span id="t-day"></span><b id="d"></b></div><div><span id="st"></span><b id="h"></b></div><div class="mn"><span id="t-mon"></span><b id="m"></b></div></div><button id="eb" aria-label="Interagir">E</button><button id="hm" onclick="pauseGame()"></button><button id="open" onclick="openDay()"></button><div id="tip" hidden></div><div id="tutb" hidden></div><div id="joy"><div id="kn"></div></div><div id="ov" hidden></div></div>
-<div id="rot" style="display:none !important;"><p id="rotT"></p></div>
+<div id="wrap"><canvas id="c" width="800" height="460"></canvas><div id="hud"><img id="hudOwl" alt=""><div><span id="t-day"></span><b id="d"></b></div><div><span id="st"></span><b id="h"></b></div><div class="mn"><span id="t-mon"></span><b id="m"></b></div></div><button id="eb" aria-label="Interagir">E</button><div id="tip" hidden></div><div id="rc"><button id="hm" onclick="pauseGame()"></button><button id="open" onclick="openDay()"></button><div id="tutb" hidden></div></div><div id="joy"><div id="kn"></div></div><div id="ov" hidden></div></div>
+<div id="rot"><div class="ico" aria-hidden="true">📱</div><p id="rotT"></p><button id="rotB" type="button"></button></div>
 
 <script>
 const KruujLoader=(()=>{
@@ -171,7 +226,7 @@ const WS=[420,540,660,780,900,1020],HS=[440,500,560,620,680,740],DAY=100,WAGE={w
 const RNG={deliver:75,pickup:62,load:62,order:70,dough:50,mach:50,bclean:38,trash:50,pc:60,ctable:75,cfloor:38};
 const S={train:{waiter:0,cleaner:0,attendant:0,cook:0},out:0,big:0,mach:{soda:0,ice:0,coffee:0},rooms:{bath:0,office:0,play:0},ovSpd:0,boots:0,name:'',skin:'m',dec:{floor:0,wall:0,cloth:0,plant:0,light:0},money:0,day:1,rep:3,tables:2,ovens:1,room:0,menu:0,mkt:0,hired:{waiter:0,attendant:0,cleaner:0,cook:0,mascot:0}};
 let ph='menu',t=0,earn=0,served=0,lost=0,spawn=2,closeT=0,dirtT=5,tick=0,OB=[],BL=[],VW={s:1,x:0,y:0};
-let tips=0,cSum=0,cN=0,menuOn=false,paused=false;const PT={x:65,y:55};
+let sats=0,satN=0,tips=0,cSum=0,cN=0,menuOn=false,paused=false;const PT={x:65,y:55};
 let bdirt=[],kids=[],DB=[],furn=[],machs=[],tables=[],ovens=[],custs=[],dirt=[],fx=[],agents=[];
 const P={x:110,y:400,carry:null,tx:null,ty:null,f:1},keys={};
 const W=()=>WS[S.room],price=()=>18+7*S.menu,OX=()=>0,SPD=()=>150*(1+.1*S.boots),maxOv=()=>Math.min(6,Math.floor((W()-300)/60)+1),COARSE=matchMedia('(pointer:coarse)').matches,cam={x:0,y:0,i:0};
@@ -222,8 +277,26 @@ function leave(c,angry){if(c.wr&&BTH[c.wr].occ===c)BTH[c.wr].occ=null;c.fr=0;c.s
   if(c.table&&c.table.cust===c)c.table.cust=null;
   if(P.carry===c)P.carry=null;agents.forEach(a=>{if(a.carry===c)a.carry=null});
   c.st='leave';
-  if(angry){sfx('angry');lost++;S.rep=Math.max(1,S.rep-.15);fx.push({x:c.x,y:c.y-30,t:1.4,s:'😠'})}
+  if(angry){c.mood='😡';sats+=0;satN++;sfx('angry');lost++;S.rep=Math.max(1,S.rep-.15)}
 }
+/* ---------- satisfação do cliente ---------- */
+const WAITING=['queue','wait','want','lounge'];
+const satOf=c=>Math.max(0,Math.min(1,.65*(c.pat/c.max)+.35*clean()+.02*decLv()));
+function moodOf(c){
+  if(c.st=='leave')return c.mood||null;
+  if(c.st=='eat'||c.st=='sip'){if(clean()<.35)return'🤢';const v=c.sat??1;
+    if(v>=.75)return Math.sin(tick*3+c.x)>0?'😍':'😋';return v>=.55?'😋':v>=.4?'🙂':'😕'}
+  if(!WAITING.includes(c.st))return null;
+  const r=c.pat/c.max;return r>.65?'🙂':r>.4?'😐':r>.2?'😠':'🤬'}
+function moodD(c){const m=moodOf(c);if(!m)return;
+  const mad=m=='🤬'||m=='😡',x=c.x+(c.st=='want'?25:18)+(mad?Math.sin(tick*28)*1.8:0),y=c.y-(c.st=='want'?36:46)+Math.sin(tick*3+c.x)*1.2;
+  g.save();g.textAlign='center';g.textBaseline='middle';
+  ci(x,y,11,mad?'#ffd9d4':'#fff');g.strokeStyle=mad?'#c8372d':'#2b1d16';g.lineWidth=1.5;g.beginPath();g.arc(x,y,11,0,7);g.stroke();
+  g.fillStyle='#000';g.font='15px sans-serif';g.fillText(m,x,y+1);
+  if(mad){g.font='12px sans-serif';g.fillText('💢',x+11,y-10)}
+  if(m=='😍'){const u=(tick*.8+c.x*.01)%1;g.globalAlpha=1-u;g.font='11px sans-serif';g.fillText('❤️',x+10,y-8-u*16)}
+  g.restore()}
+function rate(c){const v=c.sat??satOf(c);sats+=v;satN++;c.mood=v>=.75?'😍':v>=.55?'😄':v>=.4?'🙂':'😕'}
 function upC(c,dt){
   if(c.st=='enter'||c.st=='queue'){
     const i=queue().indexOf(c);
@@ -233,7 +306,7 @@ function upC(c,dt){
   else if(c.st=='wait'){c.pat-=dt*(S.tut===2?0:1);if(c.pat<=0)leave(c,true)}
   else if(c.st=='eat'){c.eat-=dt;if(c.eat<=0){
     const tip=Math.round(price()*.4*(c.pat/c.max)*(.4+.6*clean())*(1+.05*decLv())),tot=Math.round(price()*(c.up||1))+tip;
-    sfx('coin');earn+=tot;tips+=tip;S.money+=tot;served++;S.rep=Math.min(5,S.rep+.06);
+    sfx('coin');earn+=tot;tips+=tip;S.money+=tot;served++;rate(c);S.rep=Math.min(5,S.rep+.06);
     fx.push({x:c.table.x,y:c.table.y-20,t:1.6,s:'+$'+tot});afterEat(c)}}
   else if(c.st=='lounge'){const i=custs.filter(q=>q.st=='lounge').sort((a,b)=>a.lid-b.lid).indexOf(c);if(go(c,22,205+i*30,70,dt)){c.sl=1;c.f=1}else c.sl=0;c.pat-=dt*(S.tut===2?0:1);if(c.pat<=0)leave(c,true)}
   else if(c.st=='want'){c.pat-=dt;if(c.pat<=0){S.rep=Math.max(1,S.rep-.05);fx.push({x:c.x,y:c.y-30,t:1.2,s:'😕'});finish(c)}}
@@ -257,7 +330,7 @@ function valid(ty,o,w){switch(ty){
   case'cfloor':return dirt.includes(o)}}
 const cp=(ty,o)=>ty=='order'?{x:WX[Math.max(0,queue().indexOf(o))],y:96}:ty=='dough'?{x:W()-60,y:90}:ty=='trash'?{x:89,y:88}:ty=='pc'?pcPos():ty=='mach'?{x:o.x+17,y:172}:ty=='pickup'||ty=='load'?{x:o.x+24,y:o.y+54}:ty=='cfloor'||ty=='bclean'?o:{x:o.px,y:o.py};
 function act(ty,o,w){if(w===P)sfx(ty=='ctable'||ty=='cfloor'||ty=='bclean'?'clean':ty=='pc'?'click':ty=='mach'?'pickup':ty);
-  if(ty=='deliver'){const c=o.cust;if(w.carry=='pizza'){c.st='eat';c.eat=5}else{c.st='sip';c.eat=3;c.item=w.carry}w.carry=null}
+  if(ty=='deliver'){const c=o.cust;if(w.carry=='pizza'){c.sat=satOf(c);c.st='eat';c.eat=5}else{c.st='sip';c.eat=3;c.item=w.carry}w.carry=null}
   else if(ty=='mach')w.carry=o.type;
   else if(ty=='pickup'){o.st=0;w.carry='pizza'}
   else if(ty=='load'){o.st=1;o.p=0;w.carry=null}
@@ -327,24 +400,24 @@ function endDay(){
   if(window.KruujSDK)KruujSDK.gameplayStop();
   const wages=Object.keys(S.hired).reduce((s,k)=>s+S.hired[k]*WAGE[k],0);S.money-=wages;
   const sat=served/Math.max(1,served+lost),cl=cN?cSum/cN:1,score=Math.min(100,Math.round(sat*70+cl*30)+Math.round(decLv()*.7));
-  const sum={day:S.day,earn,tips,served,lost,wages,score,amb:Math.round(decLv()/3),net:earn-wages};
+  const sum={day:S.day,earn,tips,served,lost,wages,score,amb:Math.round(decLv()/3),sat:satN?Math.round(100*sats/satN):null,net:earn-wages};
   S.day++;ph='summary';agents=[];custs=[];fx=[];kids=[];BTH.m.occ=BTH.f.occ=null;tables.forEach(x=>x.cust=null);ovens.forEach(o=>{o.st=0;o.cust=null});
   P.carry=null;P.x=110;P.y=400;P.tx=null;P.pa=null;$('open').hidden=true;save();sfx('fan');showSummary(sum)}
 function openDay(){
   if(window.KruujSDK)KruujSDK.gameplayStart();
-  closeMenu();ph='open';t=0;earn=served=lost=tips=cSum=cN=0;spawn=2;dirtT=20;if(S.tut==1){S.tut=2;spawnC()}else if(S.tut==12){S.tut=99;save()}$('open').hidden=true;$('tip').hidden=true;agents=[];
+  closeMenu();ph='open';t=0;earn=served=lost=tips=cSum=cN=sats=satN=0;spawn=2;dirtT=20;if(S.tut==1){S.tut=2;spawnC()}else if(S.tut==12){S.tut=99;save()}$('open').hidden=true;$('tip').hidden=true;agents=[];
   for(const k in S.hired)for(let i=0;i<S.hired[k];i++){const ix=k=='cook'?200+i*34:k=='attendant'?WX[1+i]:k=='mascot'?(i?125:30):null,iy=k=='cook'?98:k=='attendant'?98:k=='mascot'?H()+55:null;
     agents.push({x:ix??75+i*12,y:iy??H()-10,ix,iy,f:1,role:k,carry:null,task:null,sk:['#f2c9a0','#d9a578','#c58c5e','#a9744a'][(i*2+k.length)%4],
       sx:k=='attendant'?'f':(i+(k=='cleaner'?1:0))%2?'m':'f',hs:k=='cleaner'&&i%2==0?1:0,hc:['#2b1d16','#6b4226','#c9a24a','#a33b2a'][(i+k.length)%4]})}}
 const SET={lang:'pt',mv:.5,sv:.7};
-const L={pt:{title:'KRUUJ Pizza Empire',sub:'Tycoon de pizzaria: cozinhe, atenda e faça o seu negócio crescer.',newg:'Novo jogo',cont:'Continuar',settings:'Configurações',day:'Dia',money:'Dinheiro',sOpen:'Aberta',sClosing:'Fechando',sClosed:'Fechada',openb:'Abrir pizzaria',menu:'Menu',paused:'Pausado',resume:'Continuar jogo',tomenu:'Voltar ao menu principal',warn:'O progresso do dia atual será perdido.',lang:'Idioma',music:'Música',sfx:'Efeitos sonoros',back:'Voltar',choose:'Escolha seu personagem',male:'Masculino',female:'Feminino',nameT:'Dê um nome à sua pizzaria',nameS:'Ele aparece na placa da fachada.',nameP:'Ex.: Pizzaria da Nonna',go:'Abrir as portas',defn:'Pizzaria',how:'Como jogar',tip1:'WASD/setas ou toque para andar · E/Espaço ou botão E interagem.',tip2:'Antes de abrir: limpe a pizzaria e use o 💻 computador para comprar melhorias.',tip3:'Aberta: pegue a massa na bancada da cozinha → coloque no forno → pegue a pizza pronta → entregue a um cliente esperando. Anote pedidos atrás do balcão. Pegou algo sem querer? Descarte na lixeira 🗑️ ao lado da porta da cozinha.',ok:'Entendi',pcT:'💻 Melhorias da pizzaria',cash:'Dinheiro:',close:'Fechar (Esc)',mx:'Máximo',needroom:'Expanda o salão',hired:'Contratado',
+const L={pt:{exit:'✕ Fechar',rot:'Deite o celular para jogar',rotB:'Girar a tela',satL:'Satisfação',title:'KRUUJ Pizza Empire',sub:'Tycoon de pizzaria: cozinhe, atenda e faça o seu negócio crescer.',newg:'Novo jogo',cont:'Continuar',settings:'Configurações',day:'Dia',money:'Dinheiro',sOpen:'Aberta',sClosing:'Fechando',sClosed:'Fechada',openb:'Abrir pizzaria',menu:'Menu',paused:'Pausado',resume:'Continuar jogo',tomenu:'Voltar ao menu principal',warn:'O progresso do dia atual será perdido.',lang:'Idioma',music:'Música',sfx:'Efeitos sonoros',back:'Voltar',choose:'Escolha seu personagem',male:'Masculino',female:'Feminino',nameT:'Dê um nome à sua pizzaria',nameS:'Ele aparece na placa da fachada.',nameP:'Ex.: Pizzaria da Nonna',go:'Abrir as portas',defn:'Pizzaria',how:'Como jogar',tip1:'WASD/setas ou toque para andar · E/Espaço ou botão E interagem.',tip2:'Antes de abrir: limpe a pizzaria e use o 💻 computador para comprar melhorias.',tip3:'Aberta: pegue a massa na bancada da cozinha → coloque no forno → pegue a pizza pronta → entregue a um cliente esperando. Anote pedidos atrás do balcão. Pegou algo sem querer? Descarte na lixeira 🗑️ ao lado da porta da cozinha.',ok:'Entendi',pcT:'💻 Melhorias da pizzaria',cash:'Dinheiro:',close:'Fechar (Esc)',mx:'Máximo',needroom:'Expanda o salão',hired:'Contratado',
  tbl:'Mesa extra',tblD:'+1 mesa para clientes sentarem',ovn:'Forno extra',ovnD:'Mais um forno na cozinha',rm:'Expandir salão',rmD:'Aumenta o salão para o lado e para baixo: mais mesas e espaço',mn:'Cardápio gourmet',mnD:'+$7 por pizza vendida',mk:'Marketing local',mkD:'+20% de clientes chegando',wt:'Contratar garçom',wtD:'Pega as pizzas nos fornos e serve as mesas. $25/dia cada',cl:'Contratar faxineiro',clD:'Limpa mesas e chão. $18/dia cada',ck:'Contratar pizzaiolo',ckD:'Põe massa nos fornos sozinho; o 1º também deixa os fornos 60% mais rápidos. $30/dia cada',
- done:'concluído',sold:'Pizzas vendidas',rev:'Faturamento',tipsL:'Gorjetas',lostL:'Clientes perdidos',wagesL:'Salários',profit:'Lucro do dia',grade:'Nota do dia',massa:'MASSA',cozinha:'COZINHA',balcao:'BALCÃO',at:'Contratar atendente',atD:'Abre uma janela de atendimento, anota pedidos sozinho e faz vendas adicionais (+5% por pedido). $20/dia',amb:'Ambiente',ldTag:'Prepare os fones, a coruja já está chegando.',ld1:'Dica: limpe as mesas para ganhar mais gorjeta.',ld2:'Dica: contrate atendentes para a fila andar mais rápido.',ld3:'Dica: melhore a decoração para atrair mais clientes.',needyard:'Requer área externa',ms:'Contratar mascote',msD:'Homem-pizza dançando na calçada: +20% de clientes cada. Requer área externa. $30/dia',tW:'Treinar garçons',tWD:'+15% de velocidade dos garçons por nível',tA:'Treinar atendentes',tAD:'Atendem mais rápido e vendem mais: +5% no valor de cada pedido por nível',tC:'Treinar faxineiros',tCD:'+15% de velocidade dos faxineiros por nível',tK:'Treinar pizzaiolos',tKD:'Mais rápidos, e os fornos esquentam mais',gRooms:'Salas',gMach:'Máquinas',mgr:'GERENTE',bg:'Mesa grande',bgD:'4 lugares: novos clientes podem se juntar à mesa. Ocupa uma coluna',wc:'Banheiros',wcD:'Masculino e feminino, separados. Clientes usam e precisam de limpeza. Você só entra se estiver livre',gOut:'Área externa',ot:'Mesas externas',otD:'Mesas com guarda-sol na calçada: mais lugares para sentar',pg:'Playground',pgD:'Crianças brincam e rendem gorjeta. Cada nível traz brinquedos novos e mais clientes',of:'Sala do gerente',ofD:'O computador de melhorias passa para esta sala',mS:'Máquina de refrigerante',mSD:'Clientes pedem refrigerante ($6). Pegue e leve à mesa',mI:'Máquina de sorvete',mID:'Clientes pedem sorvete ($9). Pegue e leve à mesa',mC:'Cafeteira',mCD:'Clientes pedem café ($7). Requer salão maior',gRoom:'Salão',gKit:'Cozinha',gBiz:'Negócio',gStaff:'Equipe',gDec:'Decoração',lvl:'Nv',ovSp:'Fornos mais rápidos',ovSpD:'+20% de velocidade nos fornos',bt:'Tênis de corrida',btD:'+10% de velocidade de movimento',owned:'Comprado',dFl:'Piso novo',dFlD:'Troca o piso quebrado por azulejos novos. Ambiente +1',dWl:'Pintura e tijolinhos',dWlD:'Reforma as paredes descascadas. Ambiente +1',dCl:'Toalhas xadrez',dClD:'Mesas mais aconchegantes. Ambiente +1',dPl:'Plantas, quadros e tapete',dPlD:'Deixa o salão mais charmoso. Ambiente +1',dLt:'Iluminação e letreiro',dLtD:'Luz quente e letreiro brilhante. Ambiente +1',tutT:'Tutorial',rot:'Gire o celular para jogar na horizontal',gift:'Um investidor deixou $120 para você começar a melhorar a pizzaria!',tend1:'Parabéns! Agora o dia 1 é todo seu. Boa sorte!',t0:'Limpe a pizzaria: chegue perto da sujeira ou da mesa suja e aperte E (ou o botão E).',t1:'Tudo limpo! Agora toque em "Abrir pizzaria".',t2:'Chegou um cliente! Vá para trás do balcão, pela porta da cozinha, e aperte E para anotar o pedido.',t3:'Agora pegue uma massa na bancada MASSA da cozinha (E).',t4:'Leve a massa até um forno e aperte E para assar.',t5:'A pizza está assando… aguarde.',t55:'Pizza pronta! Pegue no forno (E).',t6:'Entregue a pizza ao cliente na mesa (E).',t7:'Ele está comendo… quando terminar, paga e vai embora.',t10:'Dia 2: vá até o computador (a mesa piscando) e aperte E.',t11:'Aqui você compra melhorias: mesas, fornos, funcionários e mais. Compre qualquer uma para continuar.',t12:'Ótima compra! Feche o menu e toque em "Abrir pizzaria" quando estiver pronto.',},
- en:{title:'KRUUJ Pizza Empire',sub:'Pizzeria tycoon: cook, serve and grow your business.',newg:'New game',cont:'Continue',settings:'Settings',day:'Day',money:'Money',sOpen:'Open',sClosing:'Closing',sClosed:'Closed',openb:'Open the pizzeria',menu:'Menu',paused:'Paused',resume:'Resume game',tomenu:'Back to main menu',warn:'Progress from the current day will be lost.',lang:'Language',music:'Music',sfx:'Sound effects',back:'Back',choose:'Choose your character',male:'Male',female:'Female',nameT:'Name your pizzeria',nameS:'It shows on the storefront sign.',nameP:"E.g. Nonna's Pizzeria",go:'Open the doors',defn:'Pizzeria',how:'How to play',tip1:'WASD/arrows or tap to move · E/Space or the E button to interact.',tip2:'Before opening: clean up and use the 💻 computer to buy upgrades.',tip3:'Open: grab dough from the kitchen counter → put it in the oven → pick up the finished pizza → serve a waiting customer. Take orders from behind the counter. Grabbed something by mistake? Drop it in the trash 🗑️ next to the kitchen door.',ok:'Got it',pcT:'💻 Pizzeria upgrades',cash:'Money:',close:'Close (Esc)',mx:'Maxed',needroom:'Expand the room',hired:'Hired',
+ done:'concluído',sold:'Pizzas vendidas',rev:'Faturamento',tipsL:'Gorjetas',lostL:'Clientes perdidos',wagesL:'Salários',profit:'Lucro do dia',grade:'Nota do dia',massa:'MASSA',cozinha:'COZINHA',balcao:'BALCÃO',at:'Contratar atendente',atD:'Abre uma janela de atendimento, anota pedidos sozinho e faz vendas adicionais (+5% por pedido). $20/dia',amb:'Ambiente',ldTag:'Prepare os fones, a coruja já está chegando.',ld1:'Dica: limpe as mesas para ganhar mais gorjeta.',ld2:'Dica: contrate atendentes para a fila andar mais rápido.',ld3:'Dica: melhore a decoração para atrair mais clientes.',needyard:'Requer área externa',ms:'Contratar mascote',msD:'Homem-pizza dançando na calçada: +20% de clientes cada. Requer área externa. $30/dia',tW:'Treinar garçons',tWD:'+15% de velocidade dos garçons por nível',tA:'Treinar atendentes',tAD:'Atendem mais rápido e vendem mais: +5% no valor de cada pedido por nível',tC:'Treinar faxineiros',tCD:'+15% de velocidade dos faxineiros por nível',tK:'Treinar pizzaiolos',tKD:'Mais rápidos, e os fornos esquentam mais',gRooms:'Salas',gMach:'Máquinas',mgr:'GERENTE',bg:'Mesa grande',bgD:'4 lugares: novos clientes podem se juntar à mesa. Ocupa uma coluna',wc:'Banheiros',wcD:'Masculino e feminino, separados. Clientes usam e precisam de limpeza. Você só entra se estiver livre',gOut:'Área externa',ot:'Mesas externas',otD:'Mesas com guarda-sol na calçada: mais lugares para sentar',pg:'Playground',pgD:'Crianças brincam e rendem gorjeta. Cada nível traz brinquedos novos e mais clientes',of:'Sala do gerente',ofD:'O computador de melhorias passa para esta sala',mS:'Máquina de refrigerante',mSD:'Clientes pedem refrigerante ($6). Pegue e leve à mesa',mI:'Máquina de sorvete',mID:'Clientes pedem sorvete ($9). Pegue e leve à mesa',mC:'Cafeteira',mCD:'Clientes pedem café ($7). Requer salão maior',gRoom:'Salão',gKit:'Cozinha',gBiz:'Negócio',gStaff:'Equipe',gDec:'Decoração',lvl:'Nv',ovSp:'Fornos mais rápidos',ovSpD:'+20% de velocidade nos fornos',bt:'Tênis de corrida',btD:'+10% de velocidade de movimento',owned:'Comprado',dFl:'Piso novo',dFlD:'Troca o piso quebrado por azulejos novos. Ambiente +1',dWl:'Pintura e tijolinhos',dWlD:'Reforma as paredes descascadas. Ambiente +1',dCl:'Toalhas xadrez',dClD:'Mesas mais aconchegantes. Ambiente +1',dPl:'Plantas, quadros e tapete',dPlD:'Deixa o salão mais charmoso. Ambiente +1',dLt:'Iluminação e letreiro',dLtD:'Luz quente e letreiro brilhante. Ambiente +1',tutT:'Tutorial',gift:'Um investidor deixou $120 para você começar a melhorar a pizzaria!',tend1:'Parabéns! Agora o dia 1 é todo seu. Boa sorte!',t0:'Limpe a pizzaria: chegue perto da sujeira ou da mesa suja e aperte E (ou o botão E).',t1:'Tudo limpo! Agora toque em "Abrir pizzaria".',t2:'Chegou um cliente! Vá para trás do balcão, pela porta da cozinha, e aperte E para anotar o pedido.',t3:'Agora pegue uma massa na bancada MASSA da cozinha (E).',t4:'Leve a massa até um forno e aperte E para assar.',t5:'A pizza está assando… aguarde.',t55:'Pizza pronta! Pegue no forno (E).',t6:'Entregue a pizza ao cliente na mesa (E).',t7:'Ele está comendo… quando terminar, paga e vai embora.',t10:'Dia 2: vá até o computador (a mesa piscando) e aperte E.',t11:'Aqui você compra melhorias: mesas, fornos, funcionários e mais. Compre qualquer uma para continuar.',t12:'Ótima compra! Feche o menu e toque em "Abrir pizzaria" quando estiver pronto.',},
+ en:{exit:'✕ Close',rot:'Turn your phone sideways to play',rotB:'Rotate screen',satL:'Satisfaction',title:'KRUUJ Pizza Empire',sub:'Pizzeria tycoon: cook, serve and grow your business.',newg:'New game',cont:'Continue',settings:'Settings',day:'Day',money:'Money',sOpen:'Open',sClosing:'Closing',sClosed:'Closed',openb:'Open the pizzeria',menu:'Menu',paused:'Paused',resume:'Resume game',tomenu:'Back to main menu',warn:'Progress from the current day will be lost.',lang:'Language',music:'Music',sfx:'Sound effects',back:'Back',choose:'Choose your character',male:'Male',female:'Female',nameT:'Name your pizzeria',nameS:'It shows on the storefront sign.',nameP:"E.g. Nonna's Pizzeria",go:'Open the doors',defn:'Pizzeria',how:'How to play',tip1:'WASD/arrows or tap to move · E/Space or the E button to interact.',tip2:'Before opening: clean up and use the 💻 computer to buy upgrades.',tip3:'Open: grab dough from the kitchen counter → put it in the oven → pick up the finished pizza → serve a waiting customer. Take orders from behind the counter. Grabbed something by mistake? Drop it in the trash 🗑️ next to the kitchen door.',ok:'Got it',pcT:'💻 Pizzeria upgrades',cash:'Money:',close:'Close (Esc)',mx:'Maxed',needroom:'Expand the room',hired:'Hired',
  tbl:'Extra table',tblD:'+1 table for customers to sit',ovn:'Extra oven',ovnD:'One more oven in the kitchen',rm:'Expand dining room',rmD:'Grows the room sideways and downward: more tables and space',mn:'Gourmet menu',mnD:'+$7 per pizza sold',mk:'Local marketing',mkD:'+20% more customers',wt:'Hire waiter',wtD:'Picks up pizzas from the ovens and serves tables. $25/day each',cl:'Hire cleaner',clD:'Cleans tables and floor. $18/day each',ck:'Hire pizza chef',ckD:'Loads dough into ovens by itself; the 1st also makes ovens 60% faster. $30/day each',
- done:'complete',sold:'Pizzas sold',rev:'Revenue',tipsL:'Tips',lostL:'Customers lost',wagesL:'Wages',profit:'Daily profit',grade:'Day rating',massa:'DOUGH',cozinha:'KITCHEN',balcao:'COUNTER',at:'Hire counter attendant',atD:'Opens a service window, takes orders itself and upsells (+5% per order). $20/day',amb:'Ambience',ldTag:'Get your headphones ready, the owl is on its way.',ld1:'Tip: clean the tables to earn bigger tips.',ld2:'Tip: hire attendants to keep the line moving.',ld3:'Tip: upgrade the decor to attract more customers.',needyard:'Needs outdoor area',ms:'Hire mascot',msD:'Pizza man dancing outside: +20% customers each. Needs outdoor area. $30/day',tW:'Train waiters',tWD:'+15% waiter speed per level',tA:'Train attendants',tAD:'Faster service and more upsells: +5% per order value each level',tC:'Train cleaners',tCD:'+15% cleaner speed per level',tK:'Train pizza chefs',tKD:'Faster, and ovens heat up more',gRooms:'Rooms',gMach:'Machines',mgr:'MANAGER',bg:'Big table',bgD:'Seats 4: new customers can join the table. Takes a full column',wc:'Restrooms',wcD:'Separate men and women. Customers use them and they need cleaning. You can only enter when free',gOut:'Outdoor',ot:'Outdoor tables',otD:'Patio tables with parasols: more places to sit',pg:'Playground',pgD:'Kids play and tip. Each level adds new toys and more customers',of:"Manager's office",ofD:'The upgrades computer moves into this room',mS:'Soda machine',mSD:'Customers order soda ($6). Grab it and serve the table',mI:'Ice cream machine',mID:'Customers order ice cream ($9). Grab it and serve the table',mC:'Coffee machine',mCD:'Customers order coffee ($7). Needs a bigger room',gRoom:'Dining room',gKit:'Kitchen',gBiz:'Business',gStaff:'Staff',gDec:'Decor',lvl:'Lv',ovSp:'Faster ovens',ovSpD:'+20% oven speed',bt:'Running shoes',btD:'+10% movement speed',owned:'Owned',dFl:'New flooring',dFlD:'Replaces the broken floor with new tiles. Ambience +1',dWl:'Paint & brickwork',dWlD:'Fixes the peeling walls. Ambience +1',dCl:'Checkered tablecloths',dClD:'Cozier tables. Ambience +1',dPl:'Plants, pictures and rug',dPlD:'Makes the room more charming. Ambience +1',dLt:'Lighting & neon sign',dLtD:'Warm light and a glowing sign. Ambience +1',tutT:'Tutorial',rot:'Rotate your phone to play in landscape',gift:'An investor left you $120 to start upgrading your pizzeria!',tend1:'Well done! Day 1 is all yours now. Good luck!',t0:'Clean up: get close to the mess or the dirty table and press E (or the E button).',t1:'All clean! Now tap "Open the pizzeria".',t2:'A customer arrived! Go behind the counter through the kitchen door and press E to take the order.',t3:'Now grab dough from the DOUGH counter in the kitchen (E).',t4:'Take the dough to an oven and press E to bake.',t5:'The pizza is baking… wait.',t55:'Pizza ready! Pick it up from the oven (E).',t6:'Serve the pizza to the customer at the table (E).',t7:'They are eating… when done, they pay and leave.',t10:'Day 2: go to the computer (the glowing desk) and press E.',t11:'Buy upgrades here: tables, ovens, staff and more. Buy any one to continue.',t12:'Nice purchase! Close the menu and tap "Open the pizzeria" when ready.',}};
+ done:'complete',sold:'Pizzas sold',rev:'Revenue',tipsL:'Tips',lostL:'Customers lost',wagesL:'Wages',profit:'Daily profit',grade:'Day rating',massa:'DOUGH',cozinha:'KITCHEN',balcao:'COUNTER',at:'Hire counter attendant',atD:'Opens a service window, takes orders itself and upsells (+5% per order). $20/day',amb:'Ambience',ldTag:'Get your headphones ready, the owl is on its way.',ld1:'Tip: clean the tables to earn bigger tips.',ld2:'Tip: hire attendants to keep the line moving.',ld3:'Tip: upgrade the decor to attract more customers.',needyard:'Needs outdoor area',ms:'Hire mascot',msD:'Pizza man dancing outside: +20% customers each. Needs outdoor area. $30/day',tW:'Train waiters',tWD:'+15% waiter speed per level',tA:'Train attendants',tAD:'Faster service and more upsells: +5% per order value each level',tC:'Train cleaners',tCD:'+15% cleaner speed per level',tK:'Train pizza chefs',tKD:'Faster, and ovens heat up more',gRooms:'Rooms',gMach:'Machines',mgr:'MANAGER',bg:'Big table',bgD:'Seats 4: new customers can join the table. Takes a full column',wc:'Restrooms',wcD:'Separate men and women. Customers use them and they need cleaning. You can only enter when free',gOut:'Outdoor',ot:'Outdoor tables',otD:'Patio tables with parasols: more places to sit',pg:'Playground',pgD:'Kids play and tip. Each level adds new toys and more customers',of:"Manager's office",ofD:'The upgrades computer moves into this room',mS:'Soda machine',mSD:'Customers order soda ($6). Grab it and serve the table',mI:'Ice cream machine',mID:'Customers order ice cream ($9). Grab it and serve the table',mC:'Coffee machine',mCD:'Customers order coffee ($7). Needs a bigger room',gRoom:'Dining room',gKit:'Kitchen',gBiz:'Business',gStaff:'Staff',gDec:'Decor',lvl:'Lv',ovSp:'Faster ovens',ovSpD:'+20% oven speed',bt:'Running shoes',btD:'+10% movement speed',owned:'Owned',dFl:'New flooring',dFlD:'Replaces the broken floor with new tiles. Ambience +1',dWl:'Paint & brickwork',dWlD:'Fixes the peeling walls. Ambience +1',dCl:'Checkered tablecloths',dClD:'Cozier tables. Ambience +1',dPl:'Plants, pictures and rug',dPlD:'Makes the room more charming. Ambience +1',dLt:'Lighting & neon sign',dLtD:'Warm light and a glowing sign. Ambience +1',tutT:'Tutorial',gift:'An investor left you $120 to start upgrading your pizzeria!',tend1:'Well done! Day 1 is all yours now. Good luck!',t0:'Clean up: get close to the mess or the dirty table and press E (or the E button).',t1:'All clean! Now tap "Open the pizzeria".',t2:'A customer arrived! Go behind the counter through the kitchen door and press E to take the order.',t3:'Now grab dough from the DOUGH counter in the kitchen (E).',t4:'Take the dough to an oven and press E to bake.',t5:'The pizza is baking… wait.',t55:'Pizza ready! Pick it up from the oven (E).',t6:'Serve the pizza to the customer at the table (E).',t7:'They are eating… when done, they pay and leave.',t10:'Day 2: go to the computer (the glowing desk) and press E.',t11:'Buy upgrades here: tables, ovens, staff and more. Buy any one to continue.',t12:'Nice purchase! Close the menu and tap "Open the pizzeria" when ready.',}};
 const tr=k=>(L[SET.lang]||L.pt)[k]??L.pt[k]??k;
-function ov(h){const o=$('ov');o.hidden=false;o.classList.toggle('lt',ph=='menu');o.innerHTML=h}
+function ov(h){$('wrap').classList.remove('loja');const o=$('ov');o.hidden=false;o.classList.toggle('lt',ph=='menu');o.innerHTML=h}
 const lvl=(n,d,g,get,set,costs,ex)=>Object.assign({n,d,g,lv:get,mx:costs.length,c:()=>costs[get()],ok:()=>get()>=costs.length?'mx':'',b:()=>set(get()+1)},ex);
 const UP=[
  lvl('rm','rmD','gRoom',()=>S.room,v=>S.room=v,[350,800,1500,2400,3600]),
@@ -378,17 +451,19 @@ const UP=[
  lvl('dLt','dLtD','gDec',()=>S.dec.light,v=>S.dec.light=v,[250,500,1000])];
 function buy(i){const u=UP[i];if(u.ok()||S.money<u.c())return;S.money-=u.c();sfx('buy');u.b();rebuild();if(S.tut==11)S.tut=12;save();renderMenu()}
 function openMenu(){if(S.tut==10)S.tut=11;menuOn=true;P.tx=null;P.pa=null;renderMenu()}
-function closeMenu(){menuOn=false;paused=false;$('ov').hidden=true}
+function closeMenu(){$('wrap').classList.remove('loja');menuOn=false;paused=false;$('ov').hidden=true}
 function renderMenu(){
-  const sc0=$('ov').scrollTop;let gp='',h=`<div class="pn"><h2>${tr('pcT')}</h2><p>${tr('cash')} <b>$${Math.round(S.money)}</b></p>`;
+  const sc0=$('ov').scrollTop;let gp='',h=`<div class="pn shop"><header><h2>${tr('pcT')}</h2><span>${tr('cash')} <b>$${Math.round(S.money)}</b></span></header>`;
   UP.forEach((u,i)=>{if(u.g!=gp){gp=u.g;h+=`<h3 class="gh3">${tr(gp)}</h3>`}
     const r=u.ok(),cs=r?'':u.c();
     h+=`<div class="row"><canvas class="ic" id="ic${i}" width="144" height="112"></canvas><div><b>${tr(u.n)}</b><small>${tr(u.d)} · ${tr('lvl')} ${u.lv()}/${u.mx}</small></div><button ${r||S.money<cs?'disabled':''} onclick="buy(${i})">${r?tr(r):'$'+cs}</button></div>`});
-  ov(h+`<button id="go" onclick="closeMenu()">${tr('close')}</button></div>`);
+  ov(h+`</div><button id="go" class="sair" onclick="closeMenu()">${COARSE?tr('exit'):tr('close')}</button>`);
+  $('wrap').classList.add('loja');joy.x=joy.y=0;$('kn').style.transform='translate(0,0)';
+  const sair=()=>{const b=$('go');if(b&&b.classList.contains('sair'))b.style.top=($('hud').offsetTop+$('hud').offsetHeight+10)+'px'};sair();requestAnimationFrame(()=>requestAnimationFrame(sair));
   UP.forEach((u,i)=>{const c=$('ic'+i);if(c)pv(c,PV[u.n])});$('ov').scrollTop=sc0}
 function showSummary(s){
   const gr=s.score>=90?'S':s.score>=80?'A':s.score>=65?'B':s.score>=50?'C':'D',st=Math.max(1,Math.round(s.score/20)),m=v=>(v<0?'-$'+(-v):'$'+v);
-  const rows=[['🍕 '+tr('sold'),s.served],['💵 '+tr('rev'),m(s.earn)],['🪙 '+tr('tipsL'),m(s.tips)],['🎨 '+tr('amb'),'★'.repeat(s.amb)+'☆'.repeat(5-s.amb)],['😠 '+tr('lostL'),s.lost],['🧾 '+tr('wagesL'),'-'+m(s.wages)],['💰 '+tr('profit'),m(s.net)]];
+  const rows=[['🍕 '+tr('sold'),s.served],['💵 '+tr('rev'),m(s.earn)],['🪙 '+tr('tipsL'),m(s.tips)],['🎨 '+tr('amb'),'★'.repeat(s.amb)+'☆'.repeat(5-s.amb)],['😊 '+tr('satL'),s.sat==null?'–':(s.sat>=75?'😍 ':s.sat>=55?'😄 ':s.sat>=40?'🙂 ':'😠 ')+s.sat+'%'],['😠 '+tr('lostL'),s.lost],['🧾 '+tr('wagesL'),'-'+m(s.wages)],['💰 '+tr('profit'),m(s.net)]];
   ov(`<div class="pn sm"><h2>${tr('day')} ${s.day} ${tr('done')}</h2>`+rows.map((r,i)=>`<div class="sr" style="animation-delay:${.35*i+.2}s"><span>${r[0]}</span><i></i><b>${r[1]}</b></div>`).join('')+
    `<div class="gr" style="animation-delay:${.35*rows.length+.5}s"><div>${tr('grade')}</div><strong>${gr}</strong><div>${'★'.repeat(st)}${'☆'.repeat(5-st)}</div></div><button id="go" class="nx" style="animation-delay:${.35*rows.length+1.2}s" onclick="nextDay()">${tr('cont')}</button></div>`)}
 function nextDay(){ph='prep';t=0;$('ov').hidden=true;fixTut()}
@@ -541,9 +616,9 @@ function draw(){
   const w=W(),r0=cv.getBoundingClientRect(),dp=Math.min(2,window.devicePixelRatio||1),cw=r0.width,ch=r0.height;
   if(cv.width!=Math.round(cw*dp)||cv.height!=Math.round(ch*dp)){cv.width=Math.round(cw*dp);cv.height=Math.round(ch*dp)}
   g.setTransform(dp,0,0,dp,0,0);if(ph=='menu'){menuBg(cw,ch);return}g.fillStyle='#5c9a47';g.fillRect(0,0,cw,ch);
-  const sc=Math.min(cw/450,ch/470)*(COARSE?1.35:1),vw=cw/sc,vh=ch/sc,tx=WW()>vw?Math.max(vw/2,Math.min(WW()-vw/2,P.x)):WW()/2,ty=vh<WH()?Math.max(vh/2,Math.min(WH()-vh/2,P.y)):WH()/2;
+  const side=Math.max(124,Math.min(240,cw*.2)),fw=cw-2*side,sc=COARSE?Math.min(fw/435,ch/470*1.35):Math.min(fw/450,ch/470),vw=fw/sc,vh=ch/sc,tx=WW()>vw?Math.max(vw/2,Math.min(WW()-vw/2,P.x)):WW()/2,ty=vh<WH()?Math.max(vh/2,Math.min(WH()-vh/2,P.y)):WH()/2;
   if(!cam.i){cam.x=tx;cam.y=ty;cam.i=1}else{cam.x+=(tx-cam.x)*.15;cam.y+=(ty-cam.y)*.15}
-  VW={s:sc,x:cw/2-cam.x*sc,y:ch/2-cam.y*sc};g.setTransform(dp*sc,0,0,dp*sc,dp*VW.x,dp*VW.y);
+  VW={s:sc,x:side+fw/2-cam.x*sc,y:ch/2-cam.y*sc};g.save();if(WW()>vw+1){g.beginPath();g.rect(side,0,fw,ch);g.clip()}g.setTransform(dp*sc,0,0,dp*sc,dp*VW.x,dp*VW.y);
   if(!yard())rr(-800,H()+12,4000,16,'#b9b3a6');
   g.save();room();
   dirt.forEach(dirtD);
@@ -557,9 +632,9 @@ function draw(){
   dr.push([P.y,()=>{person(P,'#c8372d','cap','apron');carryD(P);
     const c=cands(P)[0];if(c){const p=cp(c.ty,c.o);g.strokeStyle='#f2b632';g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,16+Math.sin(tick*8)*2,0,7);g.stroke();
       rr(P.x-10,P.y-48,20,18,'#fff');g.fillStyle='#2b1d16';g.font='600 13px Fredoka,sans-serif';g.textAlign='center';g.fillText('E',P.x,P.y-35)}}]);
-  dr.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());bathCover();tutMark();lightD();
+  dr.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());bathCover();tutMark();lightD();custs.forEach(moodD);
   fx.forEach(f=>{g.globalAlpha=Math.min(1,f.t);g.font='600 16px Fredoka,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='#2b1d16';g.lineWidth=3;g.strokeText(f.s,f.x,f.y);g.fillText(f.s,f.x,f.y);g.globalAlpha=1});
-  g.restore();
+  g.restore();g.restore();
   
   const hh=8+10*t/DAY,h=Math.floor(hh);
   $('m').textContent='$'+Math.round(S.money);$('d').textContent=S.day;
@@ -604,7 +679,7 @@ function lampD(f){const L=S.dec.light,pts=f.big?[[f.x,f.y-40],[f.x,f.y+30]]:[[f.
     if(L==1){g.fillStyle='#f2b632';g.beginPath();g.moveTo(x-9,ly+9);g.lineTo(x-4,ly);g.lineTo(x+4,ly);g.lineTo(x+9,ly+9);g.closePath();g.fill();g.strokeStyle='#8a5a1a';g.lineWidth=1.2;g.stroke();ci(x,ly+10,2.5,'#fff4c8')}
     else{g.fillStyle='rgba(255,230,160,.2)';g.beginPath();g.arc(x,ly+5,12,0,7);g.fill();ci(x,ly+5,7,'#fff4c8');g.strokeStyle=L==3?'#e9c27a':'#b9a878';g.lineWidth=1.5;g.beginPath();g.arc(x,ly+5,7,0,7);g.stroke();rb(x-3,ly-3,6,4,1,L==3?'#e9c27a':'#8a7a5a')}})}
 function applyLang(){document.documentElement.lang=SET.lang=='en'?'en':'pt-BR';document.title=tr('title');
-  const rEl=$('rotT');if(rEl)rEl.textContent=tr('rot');$('t-day').textContent=tr('day');$('t-mon').textContent=tr('money');$('open').textContent='🍕 '+tr('openb');$('hm').textContent='☰ '+tr('menu');}
+  $('rotT').textContent=tr('rot');$('rotB').textContent=tr('rotB');$('t-day').textContent=tr('day');$('t-mon').textContent=tr('money');$('open').textContent='🍕 '+tr('openb');$('hm').textContent='☰ '+tr('menu');}
 function startGame(isNew){ph='prep';t=0;menuOn=false;paused=false;tutMsg={until:0};cam.i=0;fixTut();rebuild();if(S.tut===0)setupTut();P.x=110;P.y=400;P.sx=S.skin;P.mu=S.skin=='m';P.pl=1;
   $('wrap').classList.remove('menu');$('ov').hidden=true;$('open').hidden=false;$('tip').hidden=true;save()}
 function showMenu(){ph='menu';menuOn=false;paused=false;$('wrap').classList.add('menu');const d=readSave();
@@ -906,10 +981,23 @@ addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy.x=joy.y=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(ph=='open'||ph=='closing'))pauseGame()});
-$('eb').onclick=doE;
+/* o E responde ao toque na hora, mesmo com outro dedo no direcional ("click" não dispara no 2º dedo) */
+$('eb').addEventListener('pointerdown',e=>{e.preventDefault();if(e.button===0)doE()});
+$('eb').addEventListener('click',e=>{if(e.detail===0)doE()});
+$('eb').addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(ph=='summary'||ph=='menu'||menuOn||matchMedia('(pointer:coarse)').matches)return;const r=cv.getBoundingClientRect();
   P.pa=null;P.tx=Math.max(14,Math.min(WW()-14,((e.clientX-r.left)-VW.x)/VW.s-OX()));P.ty=Math.max(46,Math.min(yard()?H()+185:H()-4,((e.clientY-r.top)-VW.y)/VW.s));if(hit(P.tx,P.ty,8))P.tx=null});
 rebuild();
+if(window.parent!==window)document.documentElement.classList.add('emb');
+$('rotB').onclick=async()=>{
+  try{window.parent.postMessage({type:'request_landscape'},'*')}catch(e){}
+  try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)await d.requestFullscreen()}catch(e){}
+  try{await screen.orientation.lock('landscape')}catch(e){}};
+/* se o portal deixar parte do jogo fora da tela do celular, encolhe o jogo para a área visível */
+if(COARSE&&window.parent!==window&&window.IntersectionObserver){
+  new IntersectionObserver(es=>{const e=es[es.length-1],full=e.boundingClientRect.height,vis=e.intersectionRect.height,top=e.intersectionRect.top-e.boundingClientRect.top;
+    document.body.style.height=(top<2&&vis>=full*.7&&vis<full-2)?Math.floor(vis)+'px':''},
+    {threshold:Array.from({length:101},(_,i)=>i/100)}).observe(document.documentElement)}
 const OWLSRC=document.querySelector('#kl .owl').src;$('kl-rider').src=OWLSRC;$('hudOwl').src=OWLSRC;
 loadSet();
 KruujLoader.start({gameName:'KRUUJ Pizza Empire',tagline:tr('ldTag'),tips:[tr('ld1'),tr('ld2'),tr('ld3')],onComplete(){

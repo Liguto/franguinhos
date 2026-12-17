@@ -366,9 +366,15 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-kombat': '/previews/kruuj-kombat.mp4',
   'kruuj-words': '/previews/kruuj-words.mp4',
   'kruuj-circle': '/previews/kruuj-circle.mp4',
+  'kruuj-aura': '/previews/kruuj-aura.mp4',
+  'kruuj-draw': '/previews/kruuj-draw.mp4',
   'kruuj-hill-drive': '/previews/kruuj-hill-drive.mp4',
+  'kruuj-baby-animals': '/previews/kruuj-baby-animals.mp4',
   'kruuj-baby-bath': '/previews/kruuj-baby-bath.mp4',
   'kruuj-gem-quest': '/previews/kruuj-gem-quest.mp4',
+  'kruuj-neon-blocks': '/previews/kruuj-neon-blocks.mp4',
+  'kruuj-poker': '/previews/kruuj-poker.mp4',
+  'kruuj-truco': '/previews/kruuj-truco.mp4'
 };
 
 interface PokiGameCardProps {
