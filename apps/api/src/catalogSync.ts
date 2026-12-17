@@ -1104,6 +1104,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-065'
+  },
+  {
+    title: 'Kruuj Draw',
+    slug: 'kruuj-draw',
+    description: 'Desenhe e adivinhe com a coruja da Kruuj! Em cada rodada um jogador escolhe uma palavra e desenha; os outros tentam acertar o mais rápido possível para ganhar mais pontos. Jogue solo contra robôs que desenham e adivinham, com reações, dicas e pódio no final.',
+    category: 'Casual',
+    subcategories: 'Desenho,Palavras,Adivinhação,Social',
+    tags: 'kruuj,draw,desenho,adivinhar,palavras,coruja,robos,familia',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-draw.jpg',
+    iconUrl: '/icons/kruuj-draw.jpg',
+    prefixUrl: '/games/kruuj-draw/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-066'
   }
 ];
 

@@ -367,6 +367,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-words': '/previews/kruuj-words.mp4',
   'kruuj-circle': '/previews/kruuj-circle.mp4',
   'kruuj-aura': '/previews/kruuj-aura.mp4',
+  'kruuj-draw': '/previews/kruuj-draw.mp4',
   'kruuj-hill-drive': '/previews/kruuj-hill-drive.mp4',
   'kruuj-baby-animals': '/previews/kruuj-baby-animals.mp4',
   'kruuj-baby-bath': '/previews/kruuj-baby-bath.mp4',
