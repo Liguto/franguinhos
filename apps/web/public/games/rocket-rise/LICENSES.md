@@ -1,7 +1,9 @@
 # Declaração de Licenças e Direitos Autorais
 
 ## Rocket Rise
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
+- **Autoria:** KRUUJ Studio
 - **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+- **Mascote (coruja) e logotipo:** identidade visual da KRUUJ Studio
+- **Música e efeitos sonoros:** sintetizados em tempo real pelo código do jogo (Web Audio API), sem arquivos de áudio de terceiros
+- **Gráficos do jogo:** desenhados por código, sem imagens de terceiros
+- **Fonte tipográfica:** Outfit (Google Fonts), SIL Open Font License 1.1
