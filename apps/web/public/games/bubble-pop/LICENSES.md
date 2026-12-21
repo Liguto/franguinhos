@@ -2,8 +2,7 @@
 
 ## Bubble Boom
 - **Autoria:** KRUUJ Studio
-- **Código-fonte:** Proprietário KRUUJ (canvas 2D e WebAudio, sem bibliotecas externas)
-- **Áudio:** sons sintetizados em tempo real com WebAudio (sem arquivos de áudio)
-- **Imagem da coruja (`coruja.png`):** mascote oficial da Kruuj (arquivo `kruuj-mascote-transp.png`), ampliado e otimizado
-- **Fontes:** Baloo 2 (SIL Open Font License) nas artes de divulgação; o jogo usa fontes do sistema
-- **Artes de divulgação (banner, ícone, preview):** criadas para a Kruuj
+- **Código-fonte e arte:** Proprietário KRUUJ. Toda a arte do jogo (bebê, maquininha, varinha e cenários) é desenhada em SVG no próprio código, sem imagens externas.
+- **Áudio:** sons sintetizados em tempo real com WebAudio. A voz das letras usa a síntese de voz do navegador (Web Speech API), sem arquivos de áudio.
+- **Fontes:** Baloo 2 (Google Fonts, SIL Open Font License), com fontes do sistema como alternativa.
+- **Artes de divulgação (banner, ícone, preview):** criadas para a Kruuj com a mesma arte do jogo.

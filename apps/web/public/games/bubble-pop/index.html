@@ -5,27 +5,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Bubble Boom</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#070d2a;touch-action:none;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif}
-#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
-#mute{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:52px;height:52px;border-radius:50%;border:3px solid #fda41d;background:#1a214ccc;color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:5;touch-action:manipulation}
-#mute:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html,body{width:100%;height:100%;overflow:hidden;background:#ffeedd;touch-action:none;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.rb{position:fixed;top:max(12px,env(safe-area-inset-top));width:54px;height:54px;border-radius:50%;border:4px solid #fff;background:linear-gradient(180deg,#c9a7ff,#9b6cf0);color:#fff;cursor:pointer;z-index:6;touch-action:manipulation;display:grid;place-items:center;box-shadow:0 4px 0 #7b4fd1,0 8px 16px #0003}
+.rb:active{transform:translateY(2px);box-shadow:0 2px 0 #7b4fd1}
+.rb:focus-visible{outline:4px solid #ffb02e;outline-offset:3px}
+.rb svg{width:28px;height:28px;display:block}
+#mute{right:max(12px,env(safe-area-inset-right))}
+#home{right:calc(max(12px,env(safe-area-inset-right)) + 66px);display:none}
+#menu{position:fixed;inset:0;z-index:4;display:none;grid-template-rows:auto 1fr;justify-items:center;padding:max(70px,env(safe-area-inset-top)) 14px 18px;pointer-events:none}
+#title{font-weight:800;font-size:clamp(2.4rem,9vw,4.4rem);line-height:1;color:#fff;text-shadow:0 4px 0 #8c5fe0,0 8px 0 #6b43b8,0 12px 22px #0003;letter-spacing:.01em;text-align:center}
+#title b{color:#ffcf4a}
+#cards{align-self:center;align-items:flex-start;display:flex;flex-wrap:wrap;gap:clamp(10px,2.4vw,20px);justify-content:center;max-width:980px;pointer-events:none}
+.card{pointer-events:auto;width:var(--cw,150px);border:5px solid #fff;border-radius:30px;padding:10px 8px 8px;cursor:pointer;color:#5b3b7a;font:800 clamp(1rem,3.6vw,1.45rem)/1.1 "Baloo 2","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 #0002,0 12px 22px #0003;touch-action:manipulation}
+.card:active{transform:translateY(3px);box-shadow:0 3px 0 #0002}
+.card:focus-visible{outline:4px solid #ffb02e;outline-offset:3px}
+.card .ic{width:100%;aspect-ratio:1;position:relative;overflow:hidden}
+.card .ic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.c1{background:linear-gradient(180deg,#ffd9ec,#ffb3d6)}.c2{background:linear-gradient(180deg,#d6f0ff,#a8dcff)}.c3{background:linear-gradient(180deg,#e6dcff,#c8b5ff)}.c4{background:linear-gradient(180deg,#fff0b8,#ffd66b)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="Brinquedo de bolhas de sabão"></canvas>
-<button id="mute" aria-label="Som" aria-pressed="false">🔊</button>
+<div id="menu"><div id="title">Bubble <b>Boom</b></div><div id="cards"></div></div>
+<button id="home" class="rb" aria-label="Menu"><svg viewBox="0 0 24 24" fill="#fff" stroke="#7b4fd1" stroke-width="1.5" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+<button id="mute" class="rb" aria-label="Som" aria-pressed="false"></button>
 
 <script>
-/* ===== Bubble Boom: brinquedo de bolhas de sabão =====
-   Varinha (arraste), coruja (toque) e maquininha (botão). Sem pontos, sem fim, sem erro. */
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-let W = 0, H = 0, DPR = 1, U = 1;            // U = unidade de layout (menor lado)
+/* ===== Bubble Boom 3.0: 4 brincadeiras de bolhas de sabão =====
+   Maquininha, Bebê soprando, Varinha e Letrinhas. Sem pontos, sem tempo, sem erro. */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, U = 1;
 const MAXB = 70;
+const Q = new URLSearchParams(location.search);
+const LANG = ['pt', 'en', 'es'].includes((Q.get('lang') || 'pt').slice(0, 2).toLowerCase()) ? (Q.get('lang') || 'pt').slice(0, 2).toLowerCase() : 'pt';
+const VLANG = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' }[LANG];
+const T = {
+  pt: { m: 'Maquininha', b: 'Bebê', w: 'Varinha', a: 'Letrinhas', hm: 'Toque no botão!', hb: 'Toque no bebê!', hw: 'Arraste o dedo!', ha: 'Estoure as letras!' },
+  en: { m: 'Machine', b: 'Baby', w: 'Wand', a: 'Letters', hm: 'Tap the button!', hb: 'Tap the baby!', hw: 'Drag your finger!', ha: 'Pop the letters!' },
+  es: { m: 'Máquina', b: 'Bebé', w: 'Varita', a: 'Letras', hm: '¡Toca el botón!', hb: '¡Toca al bebé!', hw: '¡Arrastra el dedo!', ha: '¡Revienta las letras!' }
+}[LANG];
 
-/* ---------- Som (WebAudio, tudo sintetizado) ---------- */
+/* ---------- Som e voz ---------- */
 let AC = null, master = null, muted = false;
 function audio() {
   if (!AC) {
@@ -43,8 +68,7 @@ let noiseBuf = null;
 function noise() {
   if (noiseBuf) return noiseBuf;
   noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.6, AC.sampleRate);
-  const d = noiseBuf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return noiseBuf;
 }
 let lastPop = 0;
@@ -76,6 +100,10 @@ function sTone(a, b, dur, vol) {
   g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.05);
   o.connect(g); g.connect(master); o.start(now); o.stop(now + dur + 0.08);
 }
+function speak(t) {
+  if (muted || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = VLANG; u.rate = 0.85; u.pitch = 1.25; speechSynthesis.speak(u); } catch (e) {}
+}
 
 /* ---------- SDK ---------- */
 let gpOn = false;
@@ -85,44 +113,215 @@ function gp(on) {
   try { on ? k.gameplayStart() : k.gameplayStop(); } catch (e) {}
 }
 
+/* ================= ARTE (SVG vetorial, estilo cartoon pastel) ================= */
+const NS = 'xmlns="http://www.w3.org/2000/svg"';
+function toImg(svg) { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return i; }
+
+function babySVG(blow) {
+  const skin = '#ffdcc2', sk2 = '#eeaa88', hair = '#f4cf7c', hair2 = '#dfae52', suit = '#8fd6f5', suit2 = '#5fb5e0';
+  const eyes = blow
+    ? `<path d="M116 208Q150 170 184 208" fill="none" stroke="#6a4033" stroke-width="10" stroke-linecap="round"/><path d="M216 208Q250 170 284 208" fill="none" stroke="#6a4033" stroke-width="10" stroke-linecap="round"/>`
+    : [150, 250].map(x => `<ellipse cx="${x}" cy="208" rx="31" ry="37" fill="#fff" stroke="#e8c2aa" stroke-width="3"/><circle cx="${x + 3}" cy="213" r="24" fill="#34c3a2"/><circle cx="${x + 3}" cy="213" r="24" fill="none" stroke="#1f8f77" stroke-width="3"/><circle cx="${x + 3}" cy="214" r="12" fill="#1b4a44"/><circle cx="${x + 12}" cy="203" r="8" fill="#fff"/><circle cx="${x - 5}" cy="226" r="4" fill="#fff"/><path d="M${x - 24} 164Q${x} 152 ${x + 24} 164" stroke="#d9a95a" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('');
+  const mouth = blow
+    ? `<ellipse cx="200" cy="274" rx="14" ry="17" fill="#b9504d"/><ellipse cx="200" cy="281" rx="8" ry="7" fill="#ea8d89"/>`
+    : `<path d="M176 268Q200 294 224 268" fill="none" stroke="#c4605a" stroke-width="8" stroke-linecap="round"/>`;
+  const puff = blow ? `<ellipse cx="108" cy="258" rx="40" ry="34" fill="${skin}" stroke="${sk2}" stroke-width="4"/><ellipse cx="292" cy="258" rx="40" ry="34" fill="${skin}" stroke="${sk2}" stroke-width="4"/>` : '';
+  return `<svg ${NS} width="800" height="1120" viewBox="0 0 400 560"><defs>
+<radialGradient id="hd" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="${skin}"/></radialGradient>
+<linearGradient id="su" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6e0f8"/><stop offset="1" stop-color="${suit}"/></linearGradient></defs>
+<ellipse cx="200" cy="546" rx="130" ry="13" fill="#0002"/>
+<rect x="116" y="452" width="76" height="70" rx="30" fill="url(#su)" stroke="${suit2}" stroke-width="4"/><rect x="208" y="452" width="76" height="70" rx="30" fill="url(#su)" stroke="${suit2}" stroke-width="4"/>
+<ellipse cx="150" cy="531" rx="42" ry="20" fill="#fff" stroke="#e1d6ee" stroke-width="3"/><ellipse cx="250" cy="531" rx="42" ry="20" fill="#fff" stroke="#e1d6ee" stroke-width="3"/>
+<path d="M112 318Q200 296 288 318Q318 390 300 478Q200 508 100 478Q82 390 112 318Z" fill="url(#su)" stroke="${suit2}" stroke-width="4"/>
+<path d="M200 372l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="#fff" opacity=".9"/>
+<g transform="rotate(14 108 372)"><rect x="82" y="330" width="52" height="116" rx="26" fill="url(#su)" stroke="${suit2}" stroke-width="4"/><circle cx="108" cy="452" r="24" fill="${skin}" stroke="${sk2}" stroke-width="3"/></g>
+<circle cx="62" cy="208" r="30" fill="${skin}" stroke="${sk2}" stroke-width="4"/><circle cx="62" cy="208" r="14" fill="#ffc4a8"/><circle cx="338" cy="208" r="30" fill="${skin}" stroke="${sk2}" stroke-width="4"/><circle cx="338" cy="208" r="14" fill="#ffc4a8"/>
+<ellipse cx="200" cy="198" rx="142" ry="128" fill="url(#hd)" stroke="${sk2}" stroke-width="4"/>
+${puff}
+<path d="M62 160Q52 64 200 64Q348 64 338 160Q304 108 252 112Q214 144 172 112Q108 104 62 160Z" fill="${hair}" stroke="${hair2}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M200 68Q182 22 222 22Q254 26 240 52Q226 66 208 54" fill="none" stroke="${hair2}" stroke-width="13" stroke-linecap="round"/><path d="M200 68Q182 22 222 22Q254 26 240 52Q226 66 208 54" fill="none" stroke="${hair}" stroke-width="6" stroke-linecap="round"/>
+${eyes}
+<ellipse cx="102" cy="256" rx="26" ry="16" fill="#ff8f9c" opacity=".5"/><ellipse cx="298" cy="256" rx="26" ry="16" fill="#ff8f9c" opacity=".5"/>
+<ellipse cx="200" cy="244" rx="8" ry="6" fill="#f0a78a"/>
+${mouth}
+<g transform="rotate(-24 300 376)"><rect x="274" y="334" width="52" height="116" rx="26" fill="url(#su)" stroke="${suit2}" stroke-width="4"/></g>
+<line x1="322" y1="326" x2="336" y2="288" stroke="#ff9fcb" stroke-width="11" stroke-linecap="round"/>
+<circle cx="338" cy="256" r="40" fill="#cfeeff" fill-opacity=".45" stroke="#ff7fb8" stroke-width="10"/><path d="M314 238a30 30 0 0 1 24-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+<circle cx="322" cy="326" r="25" fill="${skin}" stroke="${sk2}" stroke-width="3"/>
+</svg>`;
+}
+function machineSVG() {
+  return `<svg ${NS} width="880" height="840" viewBox="0 0 440 420"><defs>
+<linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2e0"/><stop offset="1" stop-color="#ff8fc4"/></linearGradient>
+<linearGradient id="tk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf8ff"/><stop offset="1" stop-color="#c6e9ff"/></linearGradient></defs>
+<ellipse cx="220" cy="398" rx="196" ry="16" fill="#0002"/>
+<rect x="298" y="96" width="44" height="84" rx="16" fill="#c9b8ff" stroke="#9a85e6" stroke-width="5"/>
+<circle cx="320" cy="68" r="56" fill="#cfeeff" fill-opacity=".4" stroke="#ffc84a" stroke-width="15"/><path d="M284 44a40 40 0 0 1 34-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<circle cx="94" cy="372" r="22" fill="#8f7ae0" stroke="#6b56c4" stroke-width="5"/><circle cx="346" cy="372" r="22" fill="#8f7ae0" stroke="#6b56c4" stroke-width="5"/>
+<rect x="30" y="160" width="380" height="216" rx="64" fill="url(#mb)" stroke="#e0679f" stroke-width="6"/>
+<rect x="60" y="188" width="118" height="128" rx="28" fill="url(#tk)" stroke="#7fb8e6" stroke-width="5"/>
+<path d="M66 250q15-12 30 0t30 0 30 0 22-4v56a24 24 0 0 1-24 24H90a24 24 0 0 1-24-24z" fill="#8fd0ff" opacity=".85"/><circle cx="92" cy="278" r="7" fill="#fff" opacity=".8"/><circle cx="130" cy="296" r="5" fill="#fff" opacity=".8"/><circle cx="108" cy="262" r="4" fill="#fff" opacity=".8"/>
+<ellipse cx="222" cy="232" rx="13" ry="15" fill="#fff"/><ellipse cx="262" cy="232" rx="13" ry="15" fill="#fff"/><circle cx="225" cy="235" r="8" fill="#3a2a5e"/><circle cx="265" cy="235" r="8" fill="#3a2a5e"/><circle cx="228" cy="231" r="3" fill="#fff"/><circle cx="268" cy="231" r="3" fill="#fff"/>
+<path d="M224 262Q243 282 262 262" fill="none" stroke="#c4496f" stroke-width="7" stroke-linecap="round"/><ellipse cx="200" cy="262" rx="14" ry="8" fill="#ff6f98" opacity=".5"/><ellipse cx="286" cy="262" rx="14" ry="8" fill="#ff6f98" opacity=".5"/>
+<path d="M200 322h50M200 338h50" stroke="#e0679f" stroke-width="6" stroke-linecap="round"/>
+<circle cx="340" cy="304" r="42" fill="#ffb43a" stroke="#c47a10" stroke-width="6"/><path d="M328 286l28 18-28 18z" fill="#fff"/>
+</svg>`;
+}
+function wandSVG() {
+  return `<svg ${NS} width="320" height="840" viewBox="0 0 160 420"><defs>
+<linearGradient id="wg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9fcb"/><stop offset="1" stop-color="#ffc766"/></linearGradient></defs>
+<circle cx="80" cy="78" r="56" fill="#cfeeff" fill-opacity=".4" stroke="#ff7fb8" stroke-width="15"/><path d="M42 58a42 42 0 0 1 32-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<rect x="64" y="134" width="32" height="250" rx="16" fill="url(#wg)" stroke="#e0679f" stroke-width="5"/>
+<path d="M66 170l28 14M66 214l28 14M66 258l28 14M66 302l28 14M66 346l28 14" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<circle cx="80" cy="392" r="20" fill="#ffc84a" stroke="#c47a10" stroke-width="5"/></svg>`;
+}
+function abcSVG() {
+  return `<svg ${NS} viewBox="0 0 200 200"><defs><radialGradient id="ab" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".7" stop-color="#cfeeff" stop-opacity=".5"/><stop offset="1" stop-color="#ffb3e0" stop-opacity=".9"/></radialGradient></defs>
+<circle cx="100" cy="104" r="88" fill="url(#ab)" stroke="#fff" stroke-width="6"/><ellipse cx="62" cy="62" rx="22" ry="11" transform="rotate(-40 62 62)" fill="#fff"/>
+<text x="100" y="128" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,system-ui,sans-serif" font-weight="800" font-size="78" fill="#9b6cf0" stroke="#fff" stroke-width="6" paint-order="stroke">ABC</text></svg>`;
+}
+function babyHeadSVG() { return babySVG(false).replace('width="800" height="1120" viewBox="0 0 400 560"', 'viewBox="10 10 380 330"'); }
+
+function svgWrap(w, h, defs, inner) { return `<svg ${NS} width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs>${inner}</svg>`; }
+function bgBath(w, h) {
+  const s = Math.min(w / 1100, h / 820), wh = h * 0.62, f = n => +(n * s).toFixed(1);
+  const defs = `<pattern id="br" width="${f(90)}" height="${f(46)}" patternUnits="userSpaceOnUse"><rect width="${f(90)}" height="${f(46)}" fill="#f8f4f1"/><path d="M0 0H${f(90)}M0 ${f(23)}H${f(90)}M0 0V${f(23)}M${f(45)} ${f(23)}V${f(46)}" stroke="#e6ded9" stroke-width="${f(2)}" fill="none"/></pattern>
+<linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4def0"/><stop offset="1" stop-color="#faf8fe"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9e1f8"/><stop offset="1" stop-color="#eef8fd"/></linearGradient>
+<linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a496"/><stop offset="1" stop-color="#b08272"/></linearGradient>
+<linearGradient id="mr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3f4fc"/><stop offset="1" stop-color="#b9dcef"/></linearGradient>
+<linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e6f3"/></linearGradient>`;
+  let o = `<rect width="${w}" height="${h}" fill="url(#br)"/><rect y="${wh}" width="${w}" height="${h - wh}" fill="url(#fl)"/><rect y="${wh - f(12)}" width="${w}" height="${f(26)}" fill="#dccdc4"/><rect y="${wh + f(10)}" width="${w}" height="${f(5)}" fill="#cdbdb3" opacity=".5"/>`;
+  const ww = Math.min(f(330), w * 0.4), wx = w * 0.58, wy = wh * 0.1, wH = Math.min(f(400), wh * 0.74);
+  o += `<rect x="${wx - f(16)}" y="${wy - f(16)}" width="${ww + f(32)}" height="${wH + f(32)}" rx="${f(16)}" fill="#d5b4a4"/><rect x="${wx}" y="${wy}" width="${ww}" height="${wH}" fill="url(#sky)"/>
+<path d="M${wx} ${wy + wH * .72}L${wx + ww * .28} ${wy + wH * .42}L${wx + ww * .5} ${wy + wH * .66}L${wx + ww * .74} ${wy + wH * .36}L${wx + ww} ${wy + wH * .64}V${wy + wH}H${wx}Z" fill="#a9c4d6"/>
+<path d="M${wx} ${wy + wH * .86}L${wx + ww * .35} ${wy + wH * .62}L${wx + ww * .62} ${wy + wH * .84}L${wx + ww} ${wy + wH * .6}V${wy + wH}H${wx}Z" fill="#8fb4c8"/>
+<ellipse cx="${wx + ww * .3}" cy="${wy + wH * .2}" rx="${f(44)}" ry="${f(16)}" fill="#fff"/><ellipse cx="${wx + ww * .42}" cy="${wy + wH * .17}" rx="${f(30)}" ry="${f(14)}" fill="#fff"/><ellipse cx="${wx + ww * .74}" cy="${wy + wH * .3}" rx="${f(36)}" ry="${f(13)}" fill="#fff" opacity=".9"/>
+<rect x="${wx + ww / 2 - f(6)}" y="${wy}" width="${f(12)}" height="${wH}" fill="#d5b4a4"/><rect x="${wx}" y="${wy + wH * .46}" width="${ww}" height="${f(12)}" fill="#d5b4a4"/>
+<rect x="${wx - f(22)}" y="${wy + wH + f(14)}" width="${ww + f(44)}" height="${f(16)}" rx="${f(8)}" fill="#c9a496"/>
+<path d="M${wx + ww + f(10)} ${wy - f(30)}h${f(62)}v${wH + f(130)}h${-f(62)}z" fill="#efe2d6"/><path d="M${wx + ww + f(30)} ${wy - f(30)}v${wH + f(130)}M${wx + ww + f(52)} ${wy - f(30)}v${wH + f(130)}" stroke="#dccabb" stroke-width="${f(3)}"/>`;
+  const mx = w * 0.075, my = wh * 0.1, mw = f(210), mh = Math.min(f(270), wh * 0.52);
+  o += `<rect x="${mx - f(10)}" y="${my - f(10)}" width="${mw + f(20)}" height="${mh + f(20)}" rx="${f(20)}" fill="#8f7266"/><rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="${f(14)}" fill="url(#mr)"/><path d="M${mx + mw * .15} ${my + mh * .75}L${mx + mw * .5} ${my + mh * .2}M${mx + mw * .4} ${my + mh * .8}L${mx + mw * .75} ${my + mh * .3}" stroke="#fff" stroke-width="${f(10)}" stroke-linecap="round" opacity=".6"/>`;
+  const sx = w * 0.4, sy = wh * 0.34;
+  o += `<rect x="${sx}" y="${sy}" width="${f(150)}" height="${f(14)}" rx="${f(6)}" fill="#e3c7b6"/><path d="M${sx + f(10)} ${sy}v${f(70)}l${f(26)} ${f(10)}l${f(26)} ${-f(10)}v${-f(70)}z" fill="#fff" stroke="#e6ddd8" stroke-width="${f(3)}"/><rect x="${sx + f(92)}" y="${sy - f(34)}" width="${f(34)}" height="${f(34)}" rx="${f(6)}" fill="#d7a995"/><ellipse cx="${sx + f(109)}" cy="${sy - f(44)}" rx="${f(26)}" ry="${f(20)}" fill="#6fb36f"/>`;
+  const cx = w * 0.03, cw = f(390), ct = wh - f(100);
+  o += `<rect x="${cx}" y="${ct}" width="${cw}" height="${f(230)}" rx="${f(8)}" fill="url(#cb)"/><rect x="${cx - f(10)}" y="${ct - f(22)}" width="${cw + f(20)}" height="${f(28)}" rx="${f(10)}" fill="#dec3b6"/>
+<rect x="${cx + f(14)}" y="${ct + f(22)}" width="${cw / 2 - f(20)}" height="${f(180)}" rx="${f(8)}" fill="#c4998a" stroke="#a97f70" stroke-width="${f(3)}"/><rect x="${cx + cw / 2 + f(6)}" y="${ct + f(22)}" width="${cw / 2 - f(20)}" height="${f(180)}" rx="${f(8)}" fill="#c4998a" stroke="#a97f70" stroke-width="${f(3)}"/>
+<rect x="${cx + cw / 2 - f(22)}" y="${ct + f(70)}" width="${f(12)}" height="${f(46)}" rx="${f(5)}" fill="#8f6c5f"/><rect x="${cx + cw / 2 + f(10)}" y="${ct + f(70)}" width="${f(12)}" height="${f(46)}" rx="${f(5)}" fill="#8f6c5f"/>
+<ellipse cx="${cx + cw * .45}" cy="${ct - f(22)}" rx="${f(88)}" ry="${f(16)}" fill="#fff" stroke="#e1d6ee" stroke-width="${f(3)}"/><path d="M${cx + cw * .45 - f(30)} ${ct - f(26)}v${-f(52)}q0 ${-f(30)} ${f(34)} ${-f(26)}" fill="none" stroke="#b98a5f" stroke-width="${f(12)}" stroke-linecap="round"/>
+<rect x="${cx + cw * .82}" y="${ct - f(78)}" width="${f(34)}" height="${f(56)}" rx="${f(10)}" fill="#ff9fb8"/><rect x="${cx + cw * .82 + f(8)}" y="${ct - f(96)}" width="${f(18)}" height="${f(20)}" rx="${f(4)}" fill="#e0679f"/>`;
+  const px = w * 0.47, py = wh + f(70);
+  o += `<g transform="translate(${px} ${py})"><ellipse cx="0" cy="${f(6)}" rx="${f(48)}" ry="${f(10)}" fill="#0002"/>${[-50, -25, 0, 25, 50].map((a, i) => `<ellipse cx="0" cy="${-f(70)}" rx="${f(18)}" ry="${f(52)}" fill="${i % 2 ? '#5fa05f' : '#7ab87a'}" transform="rotate(${a} 0 ${-f(10)})"/>`).join('')}<path d="M${-f(34)} ${-f(30)}h${f(68)}l${-f(8)} ${f(40)}h${-f(52)}z" fill="#dcc9bd" stroke="#bfa89a" stroke-width="${f(3)}"/></g>`;
+  const rcy = h - (h - wh) * 0.26;
+  o += `<ellipse cx="${w * 0.5}" cy="${rcy}" rx="${w * 0.36}" ry="${(h - wh) * 0.2}" fill="#fff"/><ellipse cx="${w * 0.5}" cy="${rcy}" rx="${w * 0.36}" ry="${(h - wh) * 0.2}" fill="none" stroke="#efeaf7" stroke-width="${f(12)}" stroke-dasharray="0 ${f(16)}" stroke-linecap="round"/>`;
+  const tx = w * 0.74, ty = wh + f(30);
+  o += `<rect x="${tx}" y="${ty}" width="${f(520)}" height="${f(180)}" rx="${f(70)}" fill="url(#tb)" stroke="#d9d4e6" stroke-width="${f(4)}"/><ellipse cx="${tx + f(260)}" cy="${ty}" rx="${f(262)}" ry="${f(36)}" fill="#f4f2fa" stroke="#d9d4e6" stroke-width="${f(4)}"/><ellipse cx="${tx + f(260)}" cy="${ty + f(4)}" rx="${f(232)}" ry="${f(24)}" fill="#bfe6fb"/>
+${[[100, -14, 26], [150, -26, 34], [215, -20, 28], [300, -30, 38], [370, -16, 26], [420, -22, 30], [260, -34, 22]].map(([a, b, r]) => `<circle cx="${tx + f(a)}" cy="${ty + f(b)}" r="${f(r)}" fill="#fff" stroke="#dcd7ec" stroke-width="${f(3)}"/>`).join('')}
+<g transform="translate(${tx + f(170)} ${ty - f(30)})"><ellipse cx="0" cy="0" rx="${f(34)}" ry="${f(26)}" fill="#ffd84d"/><circle cx="${f(22)}" cy="${-f(26)}" r="${f(20)}" fill="#ffd84d"/><path d="M${f(38)} ${-f(26)}l${f(18)} ${f(5)}l${-f(18)} ${f(7)}z" fill="#ff9a3c"/><circle cx="${f(26)}" cy="${-f(32)}" r="${f(3.5)}" fill="#3a2a5e"/></g>`;
+  return svgWrap(Math.round(w), Math.round(h), defs, o);
+}
+function bgPlay(w, h) {
+  const s = Math.min(w / 1100, h / 820), wh = h * 0.64, f = n => +(n * s).toFixed(1);
+  const defs = `<linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dc"/><stop offset="1" stop-color="#ffe2ec"/></linearGradient>
+<pattern id="dt" width="${f(80)}" height="${f(80)}" patternUnits="userSpaceOnUse"><circle cx="${f(20)}" cy="${f(20)}" r="${f(7)}" fill="#fff" opacity=".7"/><circle cx="${f(60)}" cy="${f(60)}" r="${f(7)}" fill="#fff" opacity=".7"/></pattern>
+<pattern id="st" width="${f(60)}" height="10" patternUnits="userSpaceOnUse"><rect width="${f(30)}" height="10" fill="#d6f2e6"/><rect x="${f(30)}" width="${f(30)}" height="10" fill="#c3ead9"/></pattern>
+<linearGradient id="fw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eecb9f"/><stop offset="1" stop-color="#f8e0bf"/></linearGradient>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aee0fa"/><stop offset="1" stop-color="#eaf7fd"/></linearGradient>`;
+  let o = `<rect width="${w}" height="${h}" fill="url(#wl)"/><rect width="${w}" height="${h}" fill="url(#dt)"/><rect y="${wh - f(130)}" width="${w}" height="${f(130)}" fill="url(#st)"/><rect y="${wh - f(138)}" width="${w}" height="${f(14)}" fill="#fff"/>
+<rect y="${wh}" width="${w}" height="${h - wh}" fill="url(#fw)"/>`;
+  for (let i = 1; i < 6; i++) o += `<rect y="${wh + (h - wh) * i / 6}" width="${w}" height="${f(3)}" fill="#d9b48a" opacity=".55"/>`;
+  o += `<rect y="${wh - f(8)}" width="${w}" height="${f(20)}" fill="#fff"/>`;
+  const ww = Math.min(f(300), w * 0.34), wx = w * 0.06, wy = wh * 0.14, wH = Math.min(f(330), wh * 0.6);
+  o += `<rect x="${wx - f(14)}" y="${wy - f(14)}" width="${ww + f(28)}" height="${wH + f(28)}" rx="${f(18)}" fill="#fff"/><rect x="${wx}" y="${wy}" width="${ww}" height="${wH}" rx="${f(8)}" fill="url(#sk)"/>
+<circle cx="${wx + ww * .7}" cy="${wy + wH * .3}" r="${f(40)}" fill="#ffd34d"/>${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5; return `<line x1="${wx + ww * .7 + Math.cos(a) * f(52)}" y1="${wy + wH * .3 + Math.sin(a) * f(52)}" x2="${wx + ww * .7 + Math.cos(a) * f(70)}" y2="${wy + wH * .3 + Math.sin(a) * f(70)}" stroke="#ffd34d" stroke-width="${f(8)}" stroke-linecap="round"/>`; }).join('')}
+<ellipse cx="${wx + ww * .3}" cy="${wy + wH * .62}" rx="${f(52)}" ry="${f(20)}" fill="#fff"/><ellipse cx="${wx + ww * .42}" cy="${wy + wH * .56}" rx="${f(34)}" ry="${f(17)}" fill="#fff"/>
+<rect x="${wx + ww / 2 - f(5)}" y="${wy}" width="${f(10)}" height="${wH}" fill="#fff"/><rect x="${wx}" y="${wy + wH / 2 - f(5)}" width="${ww}" height="${f(10)}" fill="#fff"/>
+<path d="M${wx - f(40)} ${wy - f(30)}q${f(30)} ${wH / 2} 0 ${wH + f(60)}h${f(50)}q${-f(24)} ${-wH / 2} 0 ${-wH - f(60)}z" fill="#ffc3d9"/><path d="M${wx + ww + f(40)} ${wy - f(30)}q${-f(30)} ${wH / 2} 0 ${wH + f(60)}h${-f(50)}q${f(24)} ${-wH / 2} 0 ${-wH - f(60)}z" fill="#ffc3d9"/>`;
+  const cols = ['#ff8fb1', '#7ec8ff', '#ffd166', '#8fe0b0', '#b79bff'];
+  o += `<path d="M0 ${f(24)}Q${w / 2} ${f(130)} ${w} ${f(24)}" fill="none" stroke="#fff" stroke-width="${f(4)}"/>`;
+  for (let i = 0; i < 11; i++) { const t = (i + 0.5) / 11, x = w * t, y = (1 - t) * (1 - t) * f(24) + 2 * (1 - t) * t * f(130) + t * t * f(24); o += `<path d="M${x - f(24)} ${y - f(2)}h${f(48)}l${-f(24)} ${f(48)}z" fill="${cols[i % 5]}" stroke="#fff" stroke-width="${f(3)}" stroke-linejoin="round"/>`; }
+  const sx = w * 0.62, sy = wh * 0.5, blocks = [['A', '#ff8fb1'], ['B', '#7ec8ff'], ['C', '#ffd166']];
+  o += `<rect x="${sx}" y="${sy}" width="${f(330)}" height="${f(16)}" rx="${f(7)}" fill="#e8b98a"/>` + blocks.map(([l, c], i) => `<rect x="${sx + f(20 + i * 66)}" y="${sy - f(58)}" width="${f(56)}" height="${f(56)}" rx="${f(10)}" fill="${c}" stroke="#fff" stroke-width="${f(4)}"/><text x="${sx + f(48 + i * 66)}" y="${sy - f(16)}" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,system-ui,sans-serif" font-weight="800" font-size="${f(40)}" fill="#fff">${l}</text>`).join('') +
+    `<circle cx="${sx + f(268)}" cy="${sy - f(26)}" r="${f(30)}" fill="#d9a56b"/><circle cx="${sx + f(246)}" cy="${sy - f(52)}" r="${f(12)}" fill="#d9a56b"/><circle cx="${sx + f(290)}" cy="${sy - f(52)}" r="${f(12)}" fill="#d9a56b"/><ellipse cx="${sx + f(268)}" cy="${sy - f(18)}" rx="${f(14)}" ry="${f(10)}" fill="#f3d3a8"/><circle cx="${sx + f(260)}" cy="${sy - f(32)}" r="${f(3)}" fill="#3a2a5e"/><circle cx="${sx + f(276)}" cy="${sy - f(32)}" r="${f(3)}" fill="#3a2a5e"/>`;
+  o += `<rect x="${w * 0.5}" y="${wh * 0.2}" width="${f(96)}" height="${f(96)}" rx="${f(12)}" fill="#fff" stroke="#e8b98a" stroke-width="${f(6)}"/><path d="M${w * 0.5 + f(48)} ${wh * 0.2 + f(18)}l${f(9)} ${f(20)} ${f(22)} ${f(3)} ${-f(16)} ${f(15)} ${f(4)} ${f(22)} ${-f(19)} ${-f(11)} ${-f(19)} ${f(11)} ${f(4)} ${-f(22)} ${-f(16)} ${-f(15)} ${f(22)} ${-f(3)}z" fill="#ffd166"/>`;
+  o += `<rect x="${w * 0.03}" y="${wh + f(30)}" width="${f(230)}" height="${f(140)}" rx="${f(20)}" fill="#8fd3f4" stroke="#5fb5e0" stroke-width="${f(5)}"/><rect x="${w * 0.03 - f(10)}" y="${wh + f(16)}" width="${f(250)}" height="${f(34)}" rx="${f(14)}" fill="#a6e0f8" stroke="#5fb5e0" stroke-width="${f(5)}"/><path d="M${w * 0.03 + f(115)} ${wh + f(70)}l${f(12)} ${f(26)} ${f(28)} ${f(4)} ${-f(20)} ${f(19)} ${f(5)} ${f(28)} ${-f(25)} ${-f(14)} ${-f(25)} ${f(14)} ${f(5)} ${-f(28)} ${-f(20)} ${-f(19)} ${f(28)} ${-f(4)}z" fill="#fff"/>`;
+  const rcy = h - (h - wh) * 0.27, rx = w * 0.4, ry = (h - wh) * 0.22;
+  o += [['#ffc3d9', 1], ['#fff', .8], ['#cfeedd', .62], ['#ffe9a8', .44], ['#c8b5ff', .26]].map(([c, k]) => `<ellipse cx="${w * 0.5}" cy="${rcy}" rx="${rx * k}" ry="${ry * k}" fill="${c}"/>`).join('');
+  const bx = w * 0.93, by = wh * 0.28;
+  o += [[-30, 0, '#ff8fb1'], [14, -24, '#7ec8ff'], [48, 8, '#ffd166']].map(([a, b, c]) => `<path d="M${bx + f(a)} ${by + f(b) + f(50)}q${f(6)} ${f(90)} ${f(-10)} ${f(160)}" fill="none" stroke="#fff" stroke-width="${f(3)}"/><ellipse cx="${bx + f(a)}" cy="${by + f(b)}" rx="${f(38)}" ry="${f(48)}" fill="${c}"/><ellipse cx="${bx + f(a) - f(12)}" cy="${by + f(b) - f(16)}" rx="${f(9)}" ry="${f(14)}" fill="#fff" opacity=".6"/>`).join('');
+  return svgWrap(Math.round(w), Math.round(h), defs, o);
+}
+
 /* ---------- Imagens e sprites de bolha ---------- */
-const owlImg = new Image(); owlImg.src = 'coruja.png';
-const HUES = [[255, 130, 214], [90, 190, 255], [170, 130, 255], [110, 235, 190], [255, 205, 90], [255, 255, 255]];
+const IMG = { babyI: toImg(babySVG(false)), babyB: toImg(babySVG(true)), machine: toImg(machineSVG()), wand: toImg(wandSVG()), bath: null, play: null };
+const HUES = [[255, 130, 214], [90, 190, 255], [170, 130, 255], [110, 235, 190], [255, 205, 90], [255, 150, 120]];
+const LCOL = ['#e0469c', '#1f8fe0', '#7b4fd1', '#1fa86f', '#e08a00', '#e0583a'];
 const sprites = HUES.map(h => {
   const S = 192, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-  const m = S / 2, rgb = (a) => `rgba(${h[0]},${h[1]},${h[2]},${a})`;
-  let g = x.createRadialGradient(m, m, 0, m, m, m - 2);
-  g.addColorStop(0, 'rgba(255,255,255,0.02)'); g.addColorStop(0.6, rgb(0.07)); g.addColorStop(0.86, rgb(0.26));
-  g.addColorStop(0.97, 'rgba(255,255,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  const m = S / 2, rgb = a => `rgba(${h[0]},${h[1]},${h[2]},${a})`;
+  const g = x.createRadialGradient(m, m, 0, m, m, m - 2);
+  g.addColorStop(0, 'rgba(255,255,255,0.05)'); g.addColorStop(0.6, rgb(0.1)); g.addColorStop(0.86, rgb(0.3));
+  g.addColorStop(0.97, 'rgba(255,255,255,0.8)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = g; x.beginPath(); x.arc(m, m, m - 2, 0, 7); x.fill();
+  x.strokeStyle = 'rgba(160,140,220,0.35)'; x.lineWidth = 2; x.beginPath(); x.arc(m, m, m - 3, 0, 7); x.stroke();
   const lg = x.createLinearGradient(0, 0, S, S);
-  lg.addColorStop(0, 'rgba(255,120,220,0.7)'); lg.addColorStop(0.35, 'rgba(120,230,255,0.55)'); lg.addColorStop(0.7, 'rgba(255,240,130,0.5)'); lg.addColorStop(1, 'rgba(170,130,255,0.7)');
+  lg.addColorStop(0, 'rgba(255,120,220,0.8)'); lg.addColorStop(0.35, 'rgba(120,230,255,0.65)'); lg.addColorStop(0.7, 'rgba(255,230,120,0.6)'); lg.addColorStop(1, 'rgba(170,130,255,0.8)');
   x.strokeStyle = lg; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.arc(m, m, m * 0.86, Math.PI * 0.05, Math.PI * 1.25); x.stroke();
-  x.fillStyle = 'rgba(255,255,255,0.85)'; x.save(); x.translate(m * 0.62, m * 0.55); x.rotate(-0.7); x.beginPath(); x.ellipse(0, 0, m * 0.2, m * 0.1, 0, 0, 7); x.fill(); x.restore();
-  x.fillStyle = 'rgba(255,255,255,0.5)'; x.beginPath(); x.arc(m * 1.4, m * 1.48, m * 0.07, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.95)'; x.save(); x.translate(m * 0.62, m * 0.55); x.rotate(-0.7); x.beginPath(); x.ellipse(0, 0, m * 0.2, m * 0.1, 0, 0, 7); x.fill(); x.restore();
+  x.fillStyle = 'rgba(255,255,255,0.65)'; x.beginPath(); x.arc(m * 1.4, m * 1.48, m * 0.07, 0, 7); x.fill();
   return c;
 });
 
 /* ---------- Estado ---------- */
-let bubbles = [], rings = [], drops = [];
+let mode = 'menu';
+let bubbles = [], rings = [], drops = [], pop = null;
 let tMs = 0, last = 0, rafId = 0, running = false;
-let machineOn = false, machineLeft = 0, machineAcc = 0, owlAnim = 0, btnAnim = 0, fanA = 0;
-const stars = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 1.8 + 0.6, p: Math.random() * 6.28 }));
+let machineOn = false, machineLeft = 0, machineAcc = 0, babyAnim = 0, btnAnim = 0, cheer = 0, spawnAcc = 0, hintT = 0;
+const wand = { x: 0, y: 0, tx: 0, ty: 0, ang: 0, rx: 0, ry: 0, init: false, acc: 0, down: false };
+let bag = [];
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+function nextLetter() { if (!bag.length) bag = LETTERS.slice().sort(() => Math.random() - 0.5); return bag.pop(); }
+
+const menuEl = document.getElementById('menu'), homeEl = document.getElementById('home'), muteEl = document.getElementById('mute');
+const ICON_ON = '<svg viewBox="0 0 24 24" fill="#fff" stroke="#7b4fd1" stroke-width="1.4" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-linecap="round" stroke="#fff"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" fill="#fff" stroke="#7b4fd1" stroke-width="1.4" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke-linecap="round" stroke="#fff" stroke-width="2"/></svg>';
+muteEl.innerHTML = ICON_ON;
+const CARDS = [['machine', 'c1', T.m, machineSVG().replace(/ width="880" height="840"/, '')], ['baby', 'c2', T.b, babyHeadSVG()], ['wand', 'c3', T.w, wandSVG().replace(/ width="320" height="840"/, '')], ['abc', 'c4', T.a, abcSVG()]];
+document.getElementById('cards').innerHTML = CARDS.map(([m, c, l, s]) => `<button class="card ${c}" data-m="${m}" aria-label="${l}"><div class="ic">${s.replace(/id="([a-z]+)"/g, 'id="$1' + m + '"').replace(/url\(#([a-z]+)\)/g, 'url(#$1' + m + ')')}</div><span>${l}</span></button>`).join('');
+menuEl.addEventListener('click', e => { const b = e.target.closest('.card'); if (b) { audio(); sTone(500, 800, 0.1, 0.1); enter(b.dataset.m); } });
+homeEl.addEventListener('click', () => { sTone(700, 420, 0.1, 0.1); enter('menu'); });
 
 function layout() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   U = Math.min(W, H);
+  const land = W > H * 1.25, cw = land ? Math.min(W * 0.21, 215) : Math.min(W * 0.4, 190);
+  document.documentElement.style.setProperty('--cw', cw + 'px');
+  IMG.bath = toImg(bgBath(W, H)); IMG.play = toImg(bgPlay(W, H));
 }
-function owlBox() { const w = Math.max(150, Math.min(U * 0.46, 260)), h = w * 0.722; return { x: W - w * 0.62 - 12, y: H - h * 0.62 - 14, w, h }; }
-function machBox() { const w = Math.max(130, Math.min(U * 0.34, 210)); return { x: 14 + w / 2, y: H - 14 - w * 0.62, w }; }
-function btnPos() { const m = machBox(); return { x: m.x, y: m.y + m.w * 0.12, r: Math.max(32, m.w * 0.17) }; }
+let rsT = 0;
+function onResize() { clearTimeout(rsT); rsT = setTimeout(layout, 120); }
+
+/* caixas dos personagens/objetos (px) */
+function babyBox() {
+  if (mode === 'abc') { const h = Math.min(H * 0.3, 230), w = h * 400 / 560; return { x: W - w / 2 - 8, y: H - 8, w, h }; }
+  const h = Math.min(H * 0.7, W * 1.2, 560), w = h * 400 / 560; return { x: W * 0.5, y: H - 10, w, h };
+}
+function machBox() { const w = Math.min(W * 0.78, H * 0.56, 520), h = w * 420 / 440; return { x: W * 0.5, y: H - 12, w, h }; }
+function svgPt(b, sx, sy, vw, vh) { return { x: b.x - b.w / 2 + sx / vw * b.w, y: b.y - b.h + sy / vh * b.h }; }
+function ringPos() {
+  if (mode === 'baby') return svgPt(babyBox(), 338, 256, 400, 560);
+  if (mode === 'machine') return svgPt(machBox(), 320, 68, 440, 420);
+  return { x: wand.rx, y: wand.ry };
+}
+function wandH() { return Math.min(U * 0.62, 420); }
 
 /* ---------- Bolhas ---------- */
-function addBubble(x, y, r, vx, vy) {
+function addBubble(x, y, r, vx, vy, ch) {
   if (bubbles.length >= MAXB) { const o = bubbles.shift(); fx(o, false); }
-  bubbles.push({ x, y, r, vx, vy, hue: (Math.random() * HUES.length) | 0, ph: Math.random() * 6.28, life: 18000 + Math.random() * 14000, sq: 0, born: tMs, cd: 0 });
+  const hue = ch ? ch.charCodeAt(0) % 6 : (Math.random() * 6) | 0;
+  bubbles.push({ x, y, r, vx, vy, hue, ch: ch || null, ph: Math.random() * 6.28, life: ch ? 40000 : 18000 + Math.random() * 14000, sq: 0, born: tMs, cd: 0 });
 }
 function fx(b, snd) {
   rings.push({ x: b.x, y: b.y, r: b.r, max: b.r * 1.55, t: 0 });
@@ -133,24 +332,32 @@ function fx(b, snd) {
   }
   if (snd) sPop(b.r);
 }
-function popAt(i) { const b = bubbles.splice(i, 1)[0]; fx(b, true); }
-function hit(x, y, pad) {
-  for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; if (Math.hypot(b.x - x, b.y - y) < b.r + pad) return i; }
-  return -1;
+function popAt(i) {
+  const b = bubbles.splice(i, 1)[0]; fx(b, true);
+  if (b.ch) { pop = { ch: b.ch, t: 0, c: LCOL[b.hue] }; speak(b.ch); cheer = 1; }
 }
+function hit(x, y, pad) { for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; if (Math.hypot(b.x - x, b.y - y) < b.r + pad) return i; } return -1; }
 function rr(a, b) { return a + Math.random() * (b - a); }
+function spawnLetter(x) { const r = rr(U * 0.11, U * 0.15); addBubble(x === undefined ? rr(r, W - r) : x, H + r, r, rr(-0.3, 0.3), rr(-1.1, -0.6), nextLetter()); }
 
-function owlBlow() {
-  const o = owlBox(); owlAnim = 1; sBlow();
-  const mx = o.x, my = o.y - o.h * 0.05;
-  for (let i = 0; i < 8; i++) {
-    const r = rr(U * 0.025, U * 0.085);
-    addBubble(mx + rr(-20, 20), my + rr(-10, 10), r, rr(-3.2, 0.6) - i * 0.15, rr(-3.6, -1.3));
-  }
+function babyBlow() {
+  babyAnim = 1; sBlow();
+  const p = ringPos();
+  for (let i = 0; i < 9; i++) addBubble(p.x + rr(-14, 14), p.y + rr(-14, 14), rr(U * 0.025, U * 0.085), rr(-2.6, 1.6) - i * 0.1, rr(-3.6, -1.2));
 }
 function toggleMachine() {
   machineOn = !machineOn; btnAnim = 1;
   if (machineOn) { machineLeft = 30000; sTone(420, 760, 0.12, 0.12); } else sTone(640, 300, 0.12, 0.1);
+}
+
+function enter(m) {
+  mode = m; bubbles = []; rings = []; drops = []; pop = null; machineOn = false; spawnAcc = 0; hintT = 3200; wand.init = false; wand.down = false;
+  menuEl.style.display = m === 'menu' ? 'grid' : 'none'; homeEl.style.display = m === 'menu' ? 'none' : 'grid';
+  if (m === 'menu') for (let i = 0; i < 7; i++) addBubble(rr(W * 0.1, W * 0.9), rr(H * 0.3, H * 0.9), rr(U * 0.04, U * 0.1), rr(-0.4, 0.4), rr(-0.5, 0));
+  if (m === 'abc') for (let i = 0; i < 4; i++) { spawnLetter(W * (0.15 + i * 0.23)); bubbles[bubbles.length - 1].y = rr(H * 0.35, H * 0.8); }
+  if (m === 'wand') { wand.x = wand.tx = W * 0.5; wand.y = wand.ty = H * 0.72; wand.init = true; }
+  if (m === 'baby') setTimeout(() => { if (mode === 'baby') babyBlow(); }, 900);
+  gp(m !== 'menu' && !document.hidden);
 }
 
 /* ---------- Física ---------- */
@@ -164,16 +371,15 @@ function step(dtMs) {
     if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.6; }
     if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.6; }
     if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * 0.35; }
-    if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.5; }
+    if (b.y > H - b.r && b.born + 1500 < tMs) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.5; }
     b.sq *= Math.pow(0.9, k); b.cd = Math.max(0, b.cd - dtMs); b.life -= dtMs;
   }
-  // colisão: encostar leve = quica; apertar demais = junta numa maior
   for (let i = 0; i < bubbles.length; i++) {
     for (let j = i + 1; j < bubbles.length; j++) {
       const a = bubbles[i], b = bubbles[j]; if (!a || !b) continue;
       const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 0.01, over = a.r + b.r - dist;
       if (over <= 0) continue;
-      if (over > Math.min(a.r, b.r) * 0.9 && !a.cd && !b.cd && Math.max(a.r, b.r) < U * 0.19) {
+      if (!a.ch && !b.ch && over > Math.min(a.r, b.r) * 0.9 && !a.cd && !b.cd && Math.max(a.r, b.r) < U * 0.19) {
         const A = a.r * a.r, B = b.r * b.r, r = Math.sqrt(A + B);
         a.x = (a.x * A + b.x * B) / (A + B); a.y = (a.y * A + b.y * B) / (A + B);
         a.vx = (a.vx * A + b.vx * B) / (A + B); a.vy = (a.vy * A + b.vy * B) / (A + B);
@@ -191,80 +397,107 @@ function step(dtMs) {
   rings = rings.filter(r => r.t < 1);
   for (const d of drops) { d.x += d.vx * k; d.y += d.vy * k; d.vy += 0.1 * k; d.vx *= 0.985; d.t += dtMs / 700; }
   drops = drops.filter(d => d.t < 1);
-  // maquininha
-  if (machineOn) {
-    machineLeft -= dtMs; fanA += dtMs * 0.02;
-    machineAcc += dtMs;
-    const gap = 150;
-    while (machineAcc > gap) {
-      machineAcc -= gap;
-      const m = machBox(), rx = m.x + m.w * 0.2, ry = m.y - m.w * 0.42;
-      addBubble(rx + rr(-8, 8), ry + rr(-8, 8), rr(U * 0.02, U * 0.07), rr(1.2, 3.4), rr(-3.4, -1.4));
+  if (pop) { pop.t += dtMs / 1300; if (pop.t >= 1) pop = null; }
+
+  if (mode === 'machine' && machineOn) {
+    machineLeft -= dtMs; machineAcc += dtMs;
+    while (machineAcc > 150) {
+      machineAcc -= 150; const p = ringPos();
+      addBubble(p.x + rr(-8, 8), p.y + rr(-8, 8), rr(U * 0.02, U * 0.07), rr(-2.6, 2.6), rr(-3.4, -1.4));
     }
     if (machineLeft <= 0) { machineOn = false; sTone(640, 300, 0.12, 0.08); }
   }
-  owlAnim = Math.max(0, owlAnim - dtMs / 450); btnAnim = Math.max(0, btnAnim - dtMs / 300);
+  if (mode === 'abc') {
+    spawnAcc += dtMs;
+    if (spawnAcc > 1500) { spawnAcc = 0; if (bubbles.filter(b => b.ch).length < 8) spawnLetter(); }
+  }
+  if (mode === 'menu') {
+    spawnAcc += dtMs;
+    if (spawnAcc > 1300) { spawnAcc = 0; if (bubbles.length < 14) addBubble(rr(0, W), H + 40, rr(U * 0.04, U * 0.1), rr(-0.3, 0.3), rr(-1.2, -0.6)); }
+  }
+  if (mode === 'wand' && wand.init) {
+    const px = wand.x, py = wand.y;
+    wand.x += (wand.tx - wand.x) * Math.min(1, 0.4 * k); wand.y += (wand.ty - wand.y) * Math.min(1, 0.4 * k);
+    const vx = wand.x - px, vy = wand.y - py;
+    wand.ang += (Math.max(-0.5, Math.min(0.5, vx * 0.03)) - wand.ang) * 0.2;
+    const L = wandH() * (302 / 420);
+    wand.rx = wand.x + Math.sin(wand.ang) * L; wand.ry = wand.y - Math.cos(wand.ang) * L;
+    if (wand.down) {
+      wand.acc += Math.hypot(vx, vy);
+      while (wand.acc > U * 0.045) { wand.acc -= U * 0.045; addBubble(wand.rx + rr(-6, 6), wand.ry + rr(-6, 6), rr(U * 0.02, U * 0.065), vx * 0.25 + rr(-0.5, 0.5), vy * 0.25 - rr(0.2, 1)); }
+    }
+  }
+  babyAnim = Math.max(0, babyAnim - dtMs / 700); cheer = Math.max(0, cheer - dtMs / 900); btnAnim = Math.max(0, btnAnim - dtMs / 300); hintT = Math.max(0, hintT - dtMs);
 }
 
 /* ---------- Desenho ---------- */
-function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-function drawMachine() {
-  const m = machBox(), w = m.w, bw = w, bh = w * 0.62, x = m.x - bw / 2, y = m.y - bh / 2;
-  ctx.save();
-  // aro soprador
-  const cx = m.x + w * 0.2, cy = m.y - w * 0.42, rr0 = w * 0.17;
-  ctx.strokeStyle = '#fda41d'; ctx.lineWidth = w * 0.05; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(m.x + w * 0.05, m.y - bh / 2 + 4); ctx.lineTo(cx - rr0 * 0.4, cy + rr0 * 0.9); ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, rr0, 0, 7); ctx.stroke();
-  ctx.lineWidth = w * 0.02; ctx.strokeStyle = '#2b1a5e'; ctx.beginPath(); ctx.arc(cx, cy, rr0 + w * 0.032, 0, 7); ctx.stroke();
-  // corpo
-  ctx.shadowColor = '#8338fc'; ctx.shadowBlur = machineOn ? 26 : 10;
-  const g = ctx.createLinearGradient(0, y, 0, y + bh); g.addColorStop(0, '#9a5bff'); g.addColorStop(1, '#5a24c9');
-  ctx.fillStyle = g; rrect(x, y, bw, bh, w * 0.14); ctx.fill(); ctx.shadowBlur = 0;
-  ctx.lineWidth = 4; ctx.strokeStyle = '#2b1a5e'; ctx.stroke();
-  // tanque de sabão
-  ctx.fillStyle = '#289afd'; rrect(x + w * 0.1, y + bh * 0.62, w * 0.8, bh * 0.22, w * 0.05); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.45)'; rrect(x + w * 0.16, y + bh * 0.67, w * 0.3, bh * 0.05, 4); ctx.fill();
-  // ventilador
-  const fx0 = x + w * 0.76, fy0 = y + bh * 0.28;
-  ctx.fillStyle = '#1a214c'; ctx.beginPath(); ctx.arc(fx0, fy0, w * 0.13, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#d9d4fd'; ctx.lineWidth = 4;
-  for (let i = 0; i < 3; i++) { const a = fanA + i * 2.094; ctx.beginPath(); ctx.moveTo(fx0, fy0); ctx.lineTo(fx0 + Math.cos(a) * w * 0.11, fy0 + Math.sin(a) * w * 0.11); ctx.stroke(); }
-  // botão
-  const b = btnPos(), pr = b.r * (1 + btnAnim * 0.12);
-  ctx.fillStyle = machineOn ? '#3ecf8e' : '#fda41d'; ctx.shadowColor = machineOn ? '#3ecf8e' : '#fda41d'; ctx.shadowBlur = machineOn ? 22 : 8;
-  ctx.beginPath(); ctx.arc(b.x - w * 0.12, b.y + 2, pr * 0.8, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 4; ctx.strokeStyle = '#2b1a5e'; ctx.stroke();
-  ctx.fillStyle = '#2b1a5e'; ctx.font = `800 ${Math.round(pr * 0.5)}px "Baloo 2",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(machineOn ? 'ON' : '▶', b.x - w * 0.12, b.y + 3);
+function put(img, x, y, w, h) { if (img && img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h); }
+function drawBaby() {
+  const b = babyBox(), p = Math.sin(Math.min(1, babyAnim) * Math.PI), blow = babyAnim > 0.05 || (mode === 'abc' && cheer > 0.05);
+  const bob = Math.sin(tMs / 650) * 3, sq = 1 + p * 0.06 + (mode === 'abc' ? cheer * 0.06 : 0);
+  ctx.save(); ctx.translate(b.x, b.y + bob); ctx.scale(sq, 1 / sq);
+  put(blow ? IMG.babyB : IMG.babyI, -b.w / 2, -b.h, b.w, b.h);
   ctx.restore();
 }
-function drawOwl() {
-  const o = owlBox(), p = owlAnim, s = 1 + Math.sin(p * Math.PI) * 0.18, bob = Math.sin(tMs / 700) * 4;
-  ctx.save(); ctx.translate(o.x, o.y + o.h * 0.5 + bob); ctx.scale(s * (1 + Math.sin(p * Math.PI) * 0.04), s * (1 - Math.sin(p * Math.PI) * 0.1));
-  ctx.shadowColor = 'rgba(131,56,252,0.7)'; ctx.shadowBlur = 28;
-  if (owlImg.complete && owlImg.naturalWidth) ctx.drawImage(owlImg, -o.w / 2, -o.h, o.w, o.h);
+function drawMachine() {
+  const b = machBox(), wob = machineOn ? Math.sin(tMs / 60) * 1.6 : 0, p = Math.sin(btnAnim * Math.PI) * 0.04;
+  ctx.save(); ctx.translate(b.x + wob, b.y); ctx.scale(1 + p, 1 - p);
+  put(IMG.machine, -b.w / 2, -b.h, b.w, b.h);
+  const bp = { x: -b.w / 2 + 340 / 440 * b.w, y: -b.h + 304 / 420 * b.h }, r = 42 / 440 * b.w;
+  if (machineOn) {
+    ctx.fillStyle = '#3ecf8e'; ctx.strokeStyle = '#1f8f5f'; ctx.lineWidth = 6 / 440 * b.w; ctx.beginPath(); ctx.arc(bp.x, bp.y, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${r * 0.9}px "Baloo 2",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ON', bp.x, bp.y + r * 0.06);
+  }
   ctx.restore();
+}
+function drawWand() {
+  if (!wand.init) return;
+  const h = wandH(), w = h * 160 / 420;
+  ctx.save(); ctx.translate(wand.x, wand.y); ctx.rotate(wand.ang);
+  put(IMG.wand, -w / 2, -h * (380 / 420), w, h);
+  ctx.restore();
+}
+function drawBubble(b) {
+  const fade = Math.min(1, b.life / 800), grow = Math.min(1, 0.55 + (tMs - b.born) / 300);
+  const rx = b.r * (1 + b.sq * 0.5) * grow, ry = b.r * (1 - b.sq * 0.35) * grow;
+  ctx.globalAlpha = fade; ctx.drawImage(sprites[b.hue], b.x - rx, b.y - ry, rx * 2, ry * 2);
+  if (b.ch) {
+    ctx.font = `800 ${Math.round(b.r * 1.15 * grow)}px "Baloo 2","Trebuchet MS",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = b.r * 0.16; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.strokeText(b.ch, b.x, b.y + b.r * 0.06);
+    ctx.fillStyle = LCOL[b.hue]; ctx.fillText(b.ch, b.x, b.y + b.r * 0.06);
+  }
+  ctx.globalAlpha = 1;
 }
 function render() {
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a0e2e'); g.addColorStop(0.55, '#1c1760'); g.addColorStop(1, '#3a1d8f');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  for (const s of stars) { ctx.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(tMs / 1400 + s.p)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.s, 0, 7); ctx.fill(); }
-  ctx.globalAlpha = 1;
-  drawMachine(); drawOwl();
-  for (const b of bubbles) {
-    const sc = 1 + Math.min(1, (tMs - b.born) / 250) * 0 + b.sq, fade = Math.min(1, b.life / 800), grow = Math.min(1, 0.55 + (tMs - b.born) / 300);
-    const rx = b.r * (1 + b.sq * 0.5) * grow, ry = b.r * (1 - b.sq * 0.35) * grow;
-    ctx.globalAlpha = fade; ctx.drawImage(sprites[b.hue], b.x - rx, b.y - ry, rx * 2, ry * 2);
-  }
-  ctx.globalAlpha = 1;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingQuality = 'high';
+  const bg = (mode === 'baby' || mode === 'wand') ? IMG.bath : IMG.play;
+  if (bg && bg.complete && bg.naturalWidth) ctx.drawImage(bg, 0, 0, W, H); else { ctx.fillStyle = '#ffeedd'; ctx.fillRect(0, 0, W, H); }
+  if (mode === 'baby' || mode === 'abc') drawBaby();
+  if (mode === 'machine') drawMachine();
+  for (const b of bubbles) drawBubble(b);
+  if (mode === 'wand') drawWand();
   for (const r of rings) {
     const e = r.t, rad = r.r + (r.max - r.r) * e;
-    ctx.globalAlpha = (1 - e) * 0.8; ctx.lineWidth = 4 * (1 - e) + 1; ctx.strokeStyle = e < 0.5 ? '#ffffff' : '#ffc8f0';
+    ctx.globalAlpha = (1 - e) * 0.9; ctx.lineWidth = 5 * (1 - e) + 1; ctx.strokeStyle = e < 0.5 ? '#ffffff' : '#ffb8e8';
     ctx.beginPath(); ctx.arc(r.x, r.y, rad, 0, 7); ctx.stroke();
   }
-  for (const d of drops) { ctx.globalAlpha = (1 - d.t) * 0.9; ctx.fillStyle = `rgb(${d.h[0]},${d.h[1]},${d.h[2]})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.s * (1 - d.t * 0.5), 0, 7); ctx.fill(); }
+  for (const d of drops) { ctx.globalAlpha = (1 - d.t) * 0.95; ctx.fillStyle = `rgb(${d.h[0]},${d.h[1]},${d.h[2]})`; ctx.beginPath(); ctx.arc(d.x, d.y, d.s * (1 - d.t * 0.5), 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
+  if (pop) {
+    const e = pop.t, sc = e < 0.2 ? 0.4 + e / 0.2 * 0.75 : 1.15 - (e - 0.2) * 0.1, al = e > 0.7 ? 1 - (e - 0.7) / 0.3 : 1, S = U * 0.5 * sc;
+    ctx.globalAlpha = al; ctx.font = `800 ${S}px "Baloo 2","Trebuchet MS",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = S * 0.14; ctx.strokeStyle = '#fff'; ctx.strokeText(pop.ch, W / 2, H * 0.36);
+    ctx.fillStyle = pop.c; ctx.fillText(pop.ch, W / 2, H * 0.36); ctx.globalAlpha = 1;
+  }
+  const hint = { machine: T.hm, baby: T.hb, wand: T.hw, abc: T.ha }[mode];
+  if (hint && hintT > 0) {
+    const a = Math.min(1, hintT / 500), fs = Math.max(22, U * 0.06);
+    ctx.globalAlpha = a; ctx.font = `800 ${fs}px "Baloo 2","Trebuchet MS",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(hint).width + fs * 1.4, hy = Math.max(100, H * 0.14);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(W / 2 - tw / 2, hy - fs * 0.85, tw, fs * 1.7, fs * 0.85); else ctx.rect(W / 2 - tw / 2, hy - fs * 0.85, tw, fs * 1.7);
+    ctx.fill(); ctx.fillStyle = '#7b4fd1'; ctx.fillText(hint, W / 2, hy + 2); ctx.globalAlpha = 1;
+  }
 }
 function loop(ts) {
   if (!running) return;
@@ -276,76 +509,75 @@ function stopLoop() { running = false; cancelAnimationFrame(rafId); }
 
 /* ---------- Entrada (ponteiros: toque, mouse e multitoque) ---------- */
 const ptr = new Map();
-function onOwl(x, y) { const o = owlBox(); return Math.abs(x - o.x) < o.w * 0.45 && y > o.y - o.h * 0.05 - 20 && y < o.y + o.h * 1.1; }
-function onBtn(x, y) { const b = btnPos(), m = machBox(); return Math.hypot(x - (b.x - m.w * 0.12), y - b.y) < b.r + 18; }
-function onMachine(x, y) { const m = machBox(); return Math.abs(x - m.x) < m.w * 0.55 && Math.abs(y - m.y) < m.w * 0.36; }
+function onBaby(x, y) { if (mode !== 'baby') return false; const b = babyBox(); return Math.abs(x - b.x) < b.w * 0.5 && y > b.y - b.h && y < b.y; }
+function onMachine(x, y) { if (mode !== 'machine') return false; const b = machBox(); return Math.abs(x - b.x) < b.w * 0.5 && y > b.y - b.h * 0.62 && y < b.y; }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); audio(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   const x = e.clientX, y = e.clientY;
-  if (onBtn(x, y) || onMachine(x, y)) { toggleMachine(); ptr.set(e.pointerId, { ui: true }); return; }
-  if (onOwl(x, y)) { owlBlow(); ptr.set(e.pointerId, { ui: true }); return; }
+  if (mode === 'wand') { wand.tx = x; wand.ty = y; wand.down = true; }
+  if (onMachine(x, y)) { toggleMachine(); ptr.set(e.pointerId, { ui: true }); return; }
+  if (onBaby(x, y) && hit(x, y, 6) < 0) { babyBlow(); ptr.set(e.pointerId, { ui: true }); return; }
   const i = hit(x, y, 12);
-  ptr.set(e.pointerId, { x, y, sx: x, sy: y, t0: performance.now(), tgt: i >= 0 ? bubbles[i] : null, moved: false, acc: 0, vx: 0, vy: 0, lt: performance.now() });
+  ptr.set(e.pointerId, { x, y, sx: x, sy: y, t0: performance.now(), tgt: i >= 0 ? bubbles[i] : null, moved: false, vx: 0, vy: 0, lt: performance.now() });
 });
 cv.addEventListener('pointermove', e => {
+  const x = e.clientX, y = e.clientY;
+  if (mode === 'wand') { wand.tx = x; wand.ty = y; }
   const p = ptr.get(e.pointerId); if (!p || p.ui) return; e.preventDefault();
-  const x = e.clientX, y = e.clientY, now = performance.now(), dt = Math.max(1, now - p.lt);
+  const now = performance.now(), dt = Math.max(1, now - p.lt);
   const dx = x - p.x, dy = y - p.y; p.vx = dx / dt * 16; p.vy = dy / dt * 16; p.lt = now;
   if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 14) p.moved = true;
-  // empurrar bolhas tocadas pelo dedo
-  const sp = Math.hypot(p.vx, p.vy);
-  for (const b of bubbles) {
-    const d = Math.hypot(b.x - x, b.y - y);
-    if (d < b.r + 26) { const nx = (b.x - x) / (d || 1), ny = (b.y - y) / (d || 1), f = Math.min(sp * 0.09 + 0.25, 3.2); b.vx += nx * f + p.vx * 0.03; b.vy += ny * f + p.vy * 0.03; b.sq = Math.max(b.sq, 0.12); }
-  }
-  // varinha: só deixa rastro quando o arraste começou em espaço vazio
-  if (p.moved && !p.tgt) {
-    p.acc += Math.hypot(dx, dy);
-    while (p.acc > U * 0.07) { p.acc -= U * 0.07; addBubble(x + rr(-6, 6), y + rr(-6, 6), rr(U * 0.018, U * 0.05), p.vx * 0.18 + rr(-0.5, 0.5), p.vy * 0.18 - rr(0.3, 1)); }
+  if (p.moved) {
+    const sp = Math.hypot(p.vx, p.vy), cx = mode === 'wand' ? wand.rx : x, cy = mode === 'wand' ? wand.ry : y;
+    for (const b of bubbles) {
+      const d = Math.hypot(b.x - cx, b.y - cy);
+      if (d < b.r + 26) { const nx = (b.x - cx) / (d || 1), ny = (b.y - cy) / (d || 1), f = Math.min(sp * 0.09 + 0.25, 3.2); b.vx += nx * f + p.vx * 0.03; b.vy += ny * f + p.vy * 0.03; b.sq = Math.max(b.sq, 0.12); }
+    }
   }
   p.x = x; p.y = y;
 });
 function up(e) {
-  const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (!p || p.ui) return;
+  const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (mode === 'wand' && ptr.size === 0) wand.down = false;
+  if (!p || p.ui) return;
   if (!p.moved && performance.now() - p.t0 < 500) {
     const i = p.tgt ? bubbles.indexOf(p.tgt) : -1;
     if (i >= 0) popAt(i);
-    else { const j = hit(p.x, p.y, 12); if (j >= 0) popAt(j); else for (let n = 0; n < 2; n++) addBubble(p.x + rr(-14, 14), p.y + rr(-14, 14), rr(U * 0.025, U * 0.06), rr(-0.6, 0.6), rr(-1.6, -0.6)); }
+    else { const j = hit(p.x, p.y, 12); if (j >= 0) popAt(j); else if (mode === 'abc') spawnLetter(p.x); else if (mode !== 'wand') for (let n = 0; n < 2; n++) addBubble(p.x + rr(-14, 14), p.y + rr(-14, 14), rr(U * 0.025, U * 0.06), rr(-0.6, 0.6), rr(-1.6, -0.6)); }
   }
 }
-cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => ptr.delete(e.pointerId));
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); if (ptr.size === 0) wand.down = false; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- Som on/off, pausa, resize ---------- */
-document.getElementById('mute').addEventListener('click', () => {
-  muted = !muted; const b = document.getElementById('mute');
-  b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-pressed', String(muted)); b.setAttribute('aria-label', muted ? 'Som desligado' : 'Som');
+muteEl.addEventListener('click', () => {
+  muted = !muted; muteEl.innerHTML = muted ? ICON_OFF : ICON_ON; muteEl.setAttribute('aria-pressed', String(muted)); muteEl.setAttribute('aria-label', muted ? 'Som desligado' : 'Som');
   if (master) master.gain.value = muted ? 0 : 0.9;
+  if (muted && 'speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {}
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { stopLoop(); gp(false); if (AC && AC.state === 'running') AC.suspend().catch(() => {}); }
-  else { if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); startLoop(); gp(true); }
+  if (document.hidden) { stopLoop(); gp(false); if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {} if (AC && AC.state === 'running') AC.suspend().catch(() => {}); }
+  else { if (AC && AC.state === 'suspended') AC.resume().catch(() => {}); startLoop(); gp(mode !== 'menu'); }
 });
-window.addEventListener('resize', layout);
+window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+try { document.fonts.load('800 40px "Baloo 2"'); } catch (e) {}
 layout();
-// cena inicial: algumas bolhas já flutuando
-for (let i = 0; i < 7; i++) addBubble(rr(W * 0.1, W * 0.9), rr(H * 0.15, H * 0.6), rr(U * 0.03, U * 0.08), rr(-0.4, 0.4), rr(-0.5, 0));
+enter('menu');
 startLoop();
 </script>
 
 <script>
 KruujLoader.start({
   gameName: 'Bubble Boom',
-  tagline: 'Sopre, empurre e estoure bolhas de sabão com a corujinha!',
-  tips: ['Arraste o dedo para soprar bolhas.', 'Toque na coruja e na maquininha!'],
+  tagline: 'Sopre, empurre e estoure bolhas de sabão!',
+  tips: ['Toque no bebê, ligue a maquininha ou use a varinha.', 'Estoure as letrinhas e ouça como elas se chamam.'],
   splash: 2200,
   minTime: 3000,
   onComplete() {
     if (window.KruujSDK) {
       window.KruujSDK.init().then(() => {
         window.KruujSDK.gameLoadingFinished();
-        gp(!document.hidden);
+        gp(mode !== 'menu' && !document.hidden);
       }).catch(() => {});
     }
     try { window.parent.postMessage({ type: 'game_loaded', gameSlug: 'bubble-pop' }, '*'); } catch (e) {}
