@@ -372,6 +372,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-baby-animals': '/previews/kruuj-baby-animals.mp4',
   'kruuj-baby-bath': '/previews/kruuj-baby-bath.mp4',
   'kruuj-baby-shapes': '/previews/kruuj-baby-shapes.mp4',
+  'kruuj-paint': '/previews/kruuj-paint.mp4',
   'kruuj-gem-quest': '/previews/kruuj-gem-quest.mp4',
   'kruuj-neon-blocks': '/previews/kruuj-neon-blocks.mp4',
   'kruuj-poker': '/previews/kruuj-poker.mp4',

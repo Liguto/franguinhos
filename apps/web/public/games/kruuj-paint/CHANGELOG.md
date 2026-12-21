@@ -3,6 +3,17 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-21
+### Adicionado
+- Botão 🔊/🔇 no topo para ligar e desligar os sons (`#mute`, variável `muted`).
+- Ciclo de vida completo do SDK: `gameplayStop` na tela de prêmio, galeria, catálogo e zoom, e ao esconder a aba; `gameplayStart` ao voltar a pintar (função `gp`/`sync`).
+- Banner, ícone e preview novos (identidade Kruuj, gameplay real).
+
+### Alterado
+- Viewport com `user-scalable=no` para evitar zoom acidental ao pintar com o dedo.
+- Áudio é suspenso quando a aba fica oculta.
+- README com controles reais (mouse/toque) e descrição atualizada no catálogo.
+
 ## [1.0.0] - 2026-10-20
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.
