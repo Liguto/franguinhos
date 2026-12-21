@@ -1,7 +1,6 @@
-# Declaração de Licenças e Direitos Autorais
-
-## Kruuj Baby Feeding
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+# Licenças e origens (Quem Come O Quê?)
+- **Código:** KRUUJ Studio, proprietário.
+- **Arte:** bichinhos, comidas e cenário desenhados em código SVG pela KRUUJ Studio (sem arquivos de terceiros).
+- **Áudio:** efeitos gerados por WebAudio em tempo real; voz pela Web Speech API do navegador (sem arquivos de áudio).
+- **Fonte:** Baloo 2 (SIL Open Font License 1.1) via Google Fonts.
+- Sem pendências de licença comercial.
