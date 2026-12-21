@@ -1128,6 +1128,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-066'
+  },
+  {
+    title: 'KRUUJ Formas & Cores Mágicas',
+    slug: 'kruuj-baby-shapes',
+    description: 'Formas e cores com carinhas simpáticas: toque para ouvir o nome, encaixe cada forma no lugar e descubra as cores. Sem anúncios, sem pontos e sem erro.',
+    category: 'Bebês',
+    subcategories: 'Formas,Cores,Sensorial,Coordenação',
+    tags: 'bebes,formas,cores,geometria,encaixe,sensorial,infantil',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-baby-shapes.jpg',
+    iconUrl: '/icons/kruuj-baby-shapes.jpg',
+    prefixUrl: '/games/kruuj-baby-shapes/',
+    version: '2.0.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-067'
   }
 ];
 
