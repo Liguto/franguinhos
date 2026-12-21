@@ -202,6 +202,36 @@ function sNo() { sTone(330, 240, 0.22, 0.14); }
 function sPickUp() { sTone(500, 700, 0.07, 0.1); }
 function sGiggle() { sTone(700, 1000, 0.08, 0.12); setTimeout(() => sTone(800, 1100, 0.08, 0.12), 110); }
 
+/* ---------- Música de fundo: caixinha de música suave, composta para o jogo ---------- */
+const BEAT = 0.78;   // ~77 batidas por minuto, ritmo calmo
+/* 8 compassos de 4 batidas: notas MIDI da melodia (0 = pausa) e baixo de cada compasso */
+const MELODY = [76,0,79,0, 81,79,76,0, 77,0,81,0, 79,0,74,0, 76,0,79,0, 84,81,79,0, 77,76,74,0, 72,0,0,0];
+const BASS = [48, 45, 41, 43, 48, 45, 43, 48];
+let music = null, step = 0, nextT = 0;
+function note(midi, t, dur, vol, type) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(music); o.start(t); o.stop(t + dur + 0.05);
+}
+function startMusic() {
+  audio(); if (!AC || music) return;
+  music = AC.createGain(); music.gain.value = 1; music.connect(master); nextT = AC.currentTime + 0.3;
+  setInterval(() => {
+    if (AC.state !== 'running') return;
+    if (nextT < AC.currentTime) nextT = AC.currentTime + 0.1;
+    const talking = 'speechSynthesis' in window && speechSynthesis.speaking;
+    music.gain.setTargetAtTime(talking ? 0.35 : 1, AC.currentTime, 0.25);   // abaixa enquanto a voz fala
+    while (nextT < AC.currentTime + 0.5) {
+      const i = step % MELODY.length, m = MELODY[i];
+      if (m) { note(m, nextT, BEAT * 2.2, 0.06, 'sine'); note(m + 12, nextT, BEAT * 0.9, 0.012, 'sine'); }
+      if (i % 4 === 0) { const r = BASS[i / 4]; note(r, nextT, BEAT * 3.8, 0.045, 'sine'); note(r + 7, nextT + BEAT * 2, BEAT * 2, 0.025, 'triangle'); }
+      nextT += BEAT; step++;
+    }
+  }, 150);
+}
+['pointerdown', 'pointerup', 'keydown'].forEach(ev => window.addEventListener(ev, startMusic, { capture: true }));
+
 /* ---------- Layout ---------- */
 function layout() {
   DPR = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
@@ -215,13 +245,13 @@ function place() {
   const trayH = Math.min(H * 0.2, 160), fs = Math.min(trayH * 0.86, W / (foods.length + 0.5) * 0.92, 130);
   const top = 130, bottom = H - trayH - 8, area = bottom - top;
   let slots;
-  if (portrait && n === 3) slots = [[0.26, 0.5, 0.46], [0.74, 0.5, 0.46], [0.5, 1, 0.46]];
+  if (portrait && n === 3) slots = [[0.26, 0.56, 0.46], [0.74, 0.56, 0.46], [0.5, 0.94, 0.46]];
   else if (portrait) slots = animals.map((_, i) => [(i + 0.5) / n, 0.86, 0.48]);
   else slots = animals.map((_, i) => [(i + 0.5) / n, 0.97, Math.min(0.9 / n, 0.34)]);
   animals.forEach((a, i) => {
     const im = IMG.a[a.k], ar = im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.8;
     const maxH = portrait ? area * (n === 3 ? 0.46 : 0.7) : area * 0.95, maxW = W * slots[i][2];
-    a.h = Math.min(maxH, maxW / ar, 460); a.w = a.h * ar; a.sz = Math.max(a.w, a.h);
+    a.h = Math.min(maxH, maxW / ar, 460) * 0.74; a.w = a.h * ar; a.sz = Math.max(a.w, a.h);
     a.x = W * slots[i][0]; a.by = top + area * slots[i][1];
   });
   foods.forEach((f, i) => { f.sz = fs; f.hx = W * (i + 0.5) / foods.length; f.hy = H - trayH * 0.52; if (!f.drag && !f.used) { f.x = f.hx; f.y = f.hy; } });

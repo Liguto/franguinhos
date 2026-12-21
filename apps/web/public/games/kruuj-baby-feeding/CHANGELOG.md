@@ -8,6 +8,7 @@ O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semant
 - 10 bichinhos de corpo inteiro (coelhinho, macaquinho, corujinha, gatinho, cachorrinho, ratinho, panda, ursinho, porquinho e galinha) e 10 comidas ilustradas, em `assets/*.webp`.
 - Animações (`render`): respirar, surgir, pulinho, inclinar para a comida, mastigar com farelos, comemorar e balançar a cabeça no erro.
 - Quadros de animação dos 10 bichinhos (boca aberta, mastigando, feliz) em `frame()`.
+- Música de fundo suave em caixinha de música (`startMusic`), mais baixa enquanto a voz fala.
 - Voz que fala o que cada bichinho gosta de comer (`speak`), em pt, en e es.
 - Botão de som (`#mute`), rodadas de 2 e 3 bichinhos com revezamento (`bag`) e contador de estrelas.
 - Tela de carregamento oficial Kruuj (`kruuj-loader.js`). Banner, ícone e preview novos.

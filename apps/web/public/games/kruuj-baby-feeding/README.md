@@ -12,7 +12,7 @@ Arraste a comidinha da bandeja até a boquinha do bichinho certo: cenoura para o
 
 ## Controles
 - **Toque / mouse:** arrastar e soltar (multitoque seguro, `touch-action: none`).
-- Botão de som no canto superior direito (liga/desliga efeitos e voz). Zona do botão de voltar do portal (68 px no canto superior esquerdo) respeitada.
+- Botão de som no canto superior direito (liga/desliga música, efeitos e voz). A música começa no primeiro toque. Zona do botão de voltar do portal (68 px no canto superior esquerdo) respeitada.
 
 ## Integração
 KRUUJ SDK v1: `gameLoadingFinished`, `gameplayStart` (jogo ativo) e `gameplayStop` (fim de rodada, aba oculta). Tela de carregamento oficial `kruuj-loader.js`. O jogo funciona sem o SDK.
