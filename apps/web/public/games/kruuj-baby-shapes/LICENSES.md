@@ -1,7 +1,8 @@
 # Declaração de Licenças e Direitos Autorais
 
-## Kruuj Baby Shapes
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
+## KRUUJ Formas & Cores Mágicas
+- **Autoria:** KRUUJ Studio
 - **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+- **Arte:** formas e carinhas desenhadas em SVG dentro do jogo; avatar e logo oficiais KRUUJ no carregador.
+- **Áudio:** sintetizado em tempo real com WebAudio. Voz: síntese de voz do próprio aparelho.
+- **Fontes:** Baloo 2 e Outfit (Google Fonts, SIL Open Font License).
