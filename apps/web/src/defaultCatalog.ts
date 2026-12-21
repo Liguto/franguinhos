@@ -577,7 +577,7 @@ export   const defaultGamesCatalog: Game[] = [
       id: '26',
       slug: 'kruuj-baby-feeding',
       title: 'Quem Come O Quê?',
-      description: 'Hora do lanchinho! Arraste a cenoura, a banana, a frutinha, o peixinho e o ossinho até a boquinha do bichinho certo e ouça o que cada amiguinho gosta de comer. Sem pressa e sem erro.',
+      description: 'Hora do lanchinho! Arraste a comida certa até cada um dos 10 bichinhos, do coelhinho à galinha, e ouça o que cada amiguinho gosta de comer. Sem pressa e sem erro.',
       category: 'Bebês',
       subcategories: ['Alimentação', 'Animais', 'Lógica', 'Associação'],
       tags: ['bebes', 'comida', 'animais', 'associacao', 'logica', 'infantil', 'fofo'],

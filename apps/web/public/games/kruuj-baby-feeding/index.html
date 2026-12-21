@@ -150,65 +150,24 @@ function bgPlay(w, h) {
 /* ---------- Texto ---------- */
 const T_ALL = {
   pt: { title: 'Quem Come O Quê?', hint: 'Arraste a comidinha até a boquinha!', round: 'Fase', no: ['Hmm, esse não!', 'Tente outro!', 'Quase!'], yes: ['Nham nham! Delícia!', 'Muito bem!', 'Que fofo!', 'Hummm, gostoso!'],
-    eat: { bunny: 'O coelhinho adora cenoura!', monkey: 'O macaquinho ama banana!', owl: 'A corujinha quer a frutinha!', cat: 'O gatinho adora peixinho!', dog: 'O cachorrinho ama o ossinho!' }, done: 'Parabéns!' },
+    eat: { bunny: 'O coelhinho adora cenoura!', monkey: 'O macaquinho ama banana!', owl: 'A corujinha quer a frutinha!', cat: 'O gatinho adora peixinho!', dog: 'O cachorrinho ama o ossinho!', mouse: 'O ratinho adora queijo!', panda: 'O panda come bambu!', bear: 'O ursinho ama mel!', pig: 'O porquinho adora legumes!', chicken: 'A galinha come milho!' }, done: 'Parabéns!' },
   en: { title: 'Who Eats What?', hint: 'Drag the yummy food to the mouth!', round: 'Round', no: ['Hmm, not that one!', 'Try another!', 'Almost!'], yes: ['Yum yum! Delicious!', 'Well done!', 'So cute!', 'Mmm, tasty!'],
-    eat: { bunny: 'Bunny loves carrots!', monkey: 'Monkey loves bananas!', owl: 'Baby owl loves berries!', cat: 'Kitty loves fish!', dog: 'Puppy loves bones!' }, done: 'Hooray!' },
+    eat: { bunny: 'Bunny loves carrots!', monkey: 'Monkey loves bananas!', owl: 'Baby owl loves berries!', cat: 'Kitty loves fish!', dog: 'Puppy loves bones!', mouse: 'Mouse loves cheese!', panda: 'Panda eats bamboo!', bear: 'Teddy bear loves honey!', pig: 'Piggy loves veggies!', chicken: 'The hen eats corn!' }, done: 'Hooray!' },
   es: { title: '¿Quién Come Qué?', hint: '¡Arrastra la comidita a la boquita!', round: 'Nivel', no: ['¡Ese no!', '¡Prueba otro!', '¡Casi!'], yes: ['¡Ñam ñam! ¡Qué rico!', '¡Muy bien!', '¡Qué lindo!', '¡Mmm, rico!'],
-    eat: { bunny: '¡Al conejito le encanta la zanahoria!', monkey: '¡Al monito le encanta la banana!', owl: '¡Al búho le encantan las frutitas!', cat: '¡Al gatito le encanta el pescadito!', dog: '¡Al perrito le encanta el huesito!' }, done: '¡Bravo!' }
+    eat: { bunny: '¡Al conejito le encanta la zanahoria!', monkey: '¡Al monito le encanta la banana!', owl: '¡Al búho le encantan las frutitas!', cat: '¡Al gatito le encanta el pescadito!', dog: '¡Al perrito le encanta el huesito!', mouse: '¡Al ratoncito le encanta el queso!', panda: '¡El panda come bambú!', bear: '¡Al osito le encanta la miel!', pig: '¡Al cerdito le encantan las verduras!', chicken: '¡La gallina come maíz!' }, done: '¡Bravo!' }
 };
 const T = T_ALL[LANG];
 const ST = (c, rot) => `stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
 
-/* ---------- Bichinhos (viewBox 400x400, boca em 200,272) ---------- */
-const FOOD_OF = { bunny: 'carrot', monkey: 'banana', owl: 'berry', cat: 'fish', dog: 'bone' };
-function mouthSVG(open) {
-  return open
-    ? '<ellipse cx="200" cy="274" rx="36" ry="32" fill="#7a2b3a" stroke="#5a1d2a" stroke-width="5"/><ellipse cx="200" cy="296" rx="22" ry="12" fill="#ff8fa3"/>'
-    : '<path d="M168 262Q200 296 232 262" fill="none" stroke="#7a2b3a" stroke-width="7" stroke-linecap="round"/>';
-}
-function eyesSVG(blink, sad) {
-  const e = x => blink
-    ? `<path d="M${x - 18} 192Q${x} 206 ${x + 18} 192" fill="none" stroke="#3a2a4a" stroke-width="7" stroke-linecap="round"/>`
-    : `<ellipse cx="${x}" cy="190" rx="19" ry="23" fill="#3a2a4a"/><circle cx="${x + 6}" cy="181" r="7" fill="#fff"/><circle cx="${x - 6}" cy="198" r="3.5" fill="#fff"/>`;
-  return e(150) + e(250);
-}
-const CHEEK = '<ellipse cx="108" cy="238" rx="26" ry="17" fill="#ff9db5" opacity=".6"/><ellipse cx="292" cy="238" rx="26" ry="17" fill="#ff9db5" opacity=".6"/>';
-function animalSVG(kind, open, blink) {
-  const m = mouthSVG(open), e = eyesSVG(blink), body = (c, o) => `<ellipse cx="200" cy="372" rx="96" ry="58" fill="${c}" ${ST(o)}/>`;
-  let s = '';
-  if (kind === 'bunny') {
-    s = `<ellipse cx="140" cy="80" rx="32" ry="74" transform="rotate(-10 140 80)" fill="#fff" ${ST('#d7bccb')}/><ellipse cx="140" cy="84" rx="15" ry="54" transform="rotate(-10 140 84)" fill="#ffc4d6"/>
-<ellipse cx="262" cy="80" rx="32" ry="74" transform="rotate(10 262 80)" fill="#fff" ${ST('#d7bccb')}/><ellipse cx="262" cy="84" rx="15" ry="54" transform="rotate(10 262 84)" fill="#ffc4d6"/>${body('#fff', '#d7bccb')}
-<ellipse cx="200" cy="215" rx="142" ry="126" fill="#fff" ${ST('#d7bccb')}/>${e}${CHEEK}<path d="M188 232h24l-12 14z" fill="#ff8fa3"/>${m}<rect x="187" y="276" width="12" height="16" rx="3" fill="#fff" stroke="#d7bccb" stroke-width="3" opacity="${open ? 1 : 0}"/><rect x="201" y="276" width="12" height="16" rx="3" fill="#fff" stroke="#d7bccb" stroke-width="3" opacity="${open ? 1 : 0}"/>`;
-  } else if (kind === 'monkey') {
-    s = `<circle cx="62" cy="205" r="44" fill="#a8703a" ${ST('#7d4f25')}/><circle cx="62" cy="205" r="24" fill="#f3d2a8"/><circle cx="338" cy="205" r="44" fill="#a8703a" ${ST('#7d4f25')}/><circle cx="338" cy="205" r="24" fill="#f3d2a8"/>${body('#b9814f', '#7d4f25')}
-<ellipse cx="200" cy="215" rx="140" ry="126" fill="#b9814f" ${ST('#7d4f25')}/><path d="M200 120C140 112 112 160 150 190Q200 168 250 190C288 160 260 112 200 120z" fill="#f3d2a8"/><ellipse cx="200" cy="262" rx="84" ry="62" fill="#f3d2a8"/>${e}${CHEEK}<ellipse cx="200" cy="234" rx="14" ry="9" fill="#7d4f25"/>${m}`;
-  } else if (kind === 'owl') {
-    s = `<path d="M96 132L84 84 144 108z" fill="#a67c52" ${ST('#7a5532')}/><path d="M304 132L316 84 256 108z" fill="#a67c52" ${ST('#7a5532')}/>${body('#a67c52', '#7a5532')}<ellipse cx="200" cy="378" rx="56" ry="38" fill="#f2dcb8"/>
-<ellipse cx="200" cy="215" rx="142" ry="126" fill="#a67c52" ${ST('#7a5532')}/><circle cx="150" cy="192" r="46" fill="#fff4dc"/><circle cx="250" cy="192" r="46" fill="#fff4dc"/>${e}${CHEEK}<path d="M184 222h32l-16 28z" fill="#ffa726" ${ST('#d9831a')}/>${open ? '<ellipse cx="200" cy="276" rx="30" ry="24" fill="#7a2b3a" stroke="#5a1d2a" stroke-width="5"/><ellipse cx="200" cy="292" rx="17" ry="9" fill="#ff8fa3"/>' : '<path d="M176 268Q200 288 224 268" fill="none" stroke="#7a2b3a" stroke-width="6" stroke-linecap="round"/>'}`;
-  } else if (kind === 'cat') {
-    s = `<path d="M82 150L72 44 164 100z" fill="#ffb35c" ${ST('#c97a22')}/><path d="M92 128L88 74 132 102z" fill="#ffc4d6"/><path d="M318 150L328 44 236 100z" fill="#ffb35c" ${ST('#c97a22')}/><path d="M308 128L312 74 268 102z" fill="#ffc4d6"/>${body('#ffb35c', '#c97a22')}
-<ellipse cx="200" cy="215" rx="142" ry="124" fill="#ffb35c" ${ST('#c97a22')}/><path d="M200 94v38M172 100l6 30M228 100l-6 30" stroke="#e8923a" stroke-width="9" stroke-linecap="round"/>${e}${CHEEK}<path d="M186 230h28l-14 16z" fill="#ff8fa3"/>${m}<path d="M70 250l-52-8M72 268l-50 14M330 250l52-8M328 268l50 14" stroke="#c97a22" stroke-width="4" stroke-linecap="round"/>`;
-  } else {
-    s = `<ellipse cx="70" cy="226" rx="42" ry="84" transform="rotate(14 70 226)" fill="#a8703a" ${ST('#7d4f25')}/><ellipse cx="330" cy="226" rx="42" ry="84" transform="rotate(-14 330 226)" fill="#a8703a" ${ST('#7d4f25')}/>${body('#e8c08a', '#b88a50')}
-<ellipse cx="200" cy="215" rx="136" ry="124" fill="#f1d3a2" ${ST('#b88a50')}/><ellipse cx="256" cy="190" rx="44" ry="48" fill="#b57a3c" opacity=".85"/>${e}${CHEEK}<ellipse cx="200" cy="236" rx="22" ry="15" fill="#3a2a4a"/><ellipse cx="194" cy="231" rx="7" ry="4" fill="#fff" opacity=".7"/>${m}`;
-  }
-  return `<svg ${NS} width="400" height="440" viewBox="0 0 400 440"><g transform="translate(0,6)">${s}</g></svg>`;
-}
-function foodSVG(k) {
-  const o = '#00000033'; let s = '';
-  if (k === 'carrot') s = `<path d="M60 30C50 14 70 8 74 26 82 10 98 16 84 34z" fill="#5fcf6a" stroke="#3aa24a" stroke-width="4" stroke-linejoin="round"/><path d="M38 40Q84 22 96 52Q92 76 30 108Q10 112 12 90Q20 56 38 40z" transform="rotate(30 60 60)" fill="#ff9a2e" stroke="#d9741a" stroke-width="5" stroke-linejoin="round"/><path d="M52 58l14-6M44 76l14-6M62 92l12-6" stroke="#d9741a" stroke-width="4" stroke-linecap="round"/>`;
-  else if (k === 'banana') s = `<path d="M24 34C28 84 64 106 106 90 98 102 80 112 58 108 22 100 8 62 18 32z" fill="#ffe14d" stroke="#d9b21a" stroke-width="5" stroke-linejoin="round"/><path d="M18 32Q22 20 30 24L32 36z" fill="#8a6a2a"/><path d="M102 88l8-4 2 8z" fill="#8a6a2a"/><path d="M36 50C42 78 62 94 90 92" fill="none" stroke="#fff3a0" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
-  else if (k === 'berry') s = `<path d="M60 108C20 90 12 52 28 40 44 30 60 38 60 38s16-8 32 2c16 12 8 50-32 68z" fill="#ff5470" stroke="#d93352" stroke-width="5" stroke-linejoin="round"/><path d="M40 20Q60 34 80 20 74 40 60 40 46 40 40 20z" fill="#5fcf6a" stroke="#3aa24a" stroke-width="4" stroke-linejoin="round"/><g fill="#fff3b0"><ellipse cx="42" cy="58" rx="3" ry="5"/><ellipse cx="62" cy="52" rx="3" ry="5"/><ellipse cx="80" cy="60" rx="3" ry="5"/><ellipse cx="52" cy="76" rx="3" ry="5"/><ellipse cx="72" cy="78" rx="3" ry="5"/><ellipse cx="60" cy="92" rx="3" ry="5"/></g>`;
-  else if (k === 'fish') s = `<path d="M94 60L116 36V84z" fill="#4db8ff" stroke="#2a8fd9" stroke-width="5" stroke-linejoin="round"/><ellipse cx="54" cy="60" rx="46" ry="30" fill="#6fd0ff" stroke="#2a8fd9" stroke-width="5"/><path d="M40 34Q54 26 66 34" fill="none" stroke="#2a8fd9" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="52" r="8" fill="#fff"/><circle cx="29" cy="52" r="4.5" fill="#3a2a4a"/><path d="M62 42q8 18 0 36M78 46q6 14 0 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M26 68q6 6 12 2" fill="none" stroke="#2a8fd9" stroke-width="3.5" stroke-linecap="round"/>`;
-  else s = `<g transform="rotate(-35 60 60)"><rect x="26" y="50" width="68" height="20" rx="9" fill="#fff" stroke="#c9b8a0" stroke-width="5"/><circle cx="24" cy="46" r="14" fill="#fff" stroke="#c9b8a0" stroke-width="5"/><circle cx="24" cy="74" r="14" fill="#fff" stroke="#c9b8a0" stroke-width="5"/><circle cx="96" cy="46" r="14" fill="#fff" stroke="#c9b8a0" stroke-width="5"/><circle cx="96" cy="74" r="14" fill="#fff" stroke="#c9b8a0" stroke-width="5"/><rect x="28" y="52" width="64" height="9" rx="4" fill="#fff"/></g>`;
-  return `<svg ${NS} width="120" height="120" viewBox="0 0 120 120">${s}</svg>`;
-}
-
+/* ---------- Bichinhos e comidas (sprites) ---------- */
+const FOOD_OF = { bunny: 'carrot', monkey: 'banana', owl: 'berry', cat: 'fish', dog: 'bone', mouse: 'cheese', panda: 'bamboo', bear: 'honey', pig: 'veg', chicken: 'corn' };
+/* posição da boca em cada sprite (fração da largura e da altura) */
+const MOUTH = { bunny: [.55, .37], monkey: [.53, .34], owl: [.60, .34], cat: [.57, .39], dog: [.64, .36], mouse: [.63, .42], panda: [.50, .40], bear: [.50, .36], pig: [.71, .47], chicken: [.77, .32] };
 /* ---------- Imagens ---------- */
-const KINDS = ['bunny', 'monkey', 'owl', 'cat', 'dog'];
+const KINDS = Object.keys(FOOD_OF);
 const IMG = { bg: null, a: {}, f: {} };
-KINDS.forEach(k => { IMG.a[k] = { c: toImg(animalSVG(k, false, false)), o: toImg(animalSVG(k, true, false)), b: toImg(animalSVG(k, false, true)) }; IMG.f[FOOD_OF[k]] = toImg(foodSVG(FOOD_OF[k])); });
+const load = n => { const i = new Image(); i.onload = () => { if (animals.length) place(); }; i.src = `assets/${n}.webp`; return i; };
+KINDS.forEach(k => { IMG.a[k] = load(k); IMG.f[FOOD_OF[k]] = load(FOOD_OF[k]); });
 function star(c) { return `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`; }
 
 /* ---------- Estado ---------- */
@@ -242,19 +201,37 @@ function layout() {
 }
 let rsT = 0; function onResize() { clearTimeout(rsT); rsT = setTimeout(layout, 120); }
 function place() {
-  const n = animals.length || 1, sz = Math.min(W / n * 1.12, H * 0.4, 330), floorY = H * 0.64;
-  animals.forEach((a, i) => { a.sz = sz; a.x = W * (i + 0.5) / n; a.by = Math.min(H * 0.8, floorY + sz * 0.58); });
-  const fs = Math.min(H * 0.15, W / (foods.length + 0.6) * 0.8, 110);
-  foods.forEach((f, i) => { f.sz = fs; f.hx = W * (i + 0.5) / foods.length; f.hy = H - fs * 0.78 - Math.max(8, H * 0.02); if (!f.drag && !f.used) { f.x = f.hx; f.y = f.hy; } });
+  const n = animals.length || 1, portrait = H > W * 1.15;
+  const trayH = Math.min(H * 0.2, 160), fs = Math.min(trayH * 0.86, W / (foods.length + 0.5) * 0.92, 130);
+  const top = 130, bottom = H - trayH - 8, area = bottom - top;
+  let slots;
+  if (portrait && n === 3) slots = [[0.26, 0.5, 0.46], [0.74, 0.5, 0.46], [0.5, 1, 0.46]];
+  else if (portrait) slots = animals.map((_, i) => [(i + 0.5) / n, 0.86, 0.48]);
+  else slots = animals.map((_, i) => [(i + 0.5) / n, 0.97, Math.min(0.9 / n, 0.34)]);
+  animals.forEach((a, i) => {
+    const im = IMG.a[a.k], ar = im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.8;
+    const maxH = portrait ? area * (n === 3 ? 0.46 : 0.7) : area * 0.95, maxW = W * slots[i][2];
+    a.h = Math.min(maxH, maxW / ar, 460); a.w = a.h * ar; a.sz = Math.max(a.w, a.h);
+    a.x = W * slots[i][0]; a.by = top + area * slots[i][1];
+  });
+  foods.forEach((f, i) => { f.sz = fs; f.hx = W * (i + 0.5) / foods.length; f.hy = H - trayH * 0.52; if (!f.drag && !f.used) { f.x = f.hx; f.y = f.hy; } });
 }
-function mouthPos(a) { return { x: a.x, y: a.by - a.sz * 1.1 + a.sz * (274 / 440) * 1.1 }; }
+function mouthPos(a) { const m = MOUTH[a.k]; return { x: a.x + (m[0] - 0.5) * a.w, y: a.by - a.h * (1 - m[1]) }; }
 
 /* ---------- Rodadas ---------- */
+let bag = [];
+const clash = (k, list) => (k === 'bunny' && list.includes('pig')) || (k === 'pig' && list.includes('bunny'));
 function newRound() {
-  const n = round < 2 ? 2 : 3, ks = shuffle(KINDS), pickK = ks.slice(0, n);
-  animals = pickK.map(k => ({ k, x: 0, by: 0, sz: 100, eatT: -1, noT: -1, jig: 0, ph: rr(0, 6), blink: 0, nextBlink: rr(1.5, 4), fed: false }));
+  const n = round < 2 ? 2 : 3, pickK = [];
+  while (pickK.length < n) {
+    if (!bag.length) bag = shuffle(KINDS);
+    const i = bag.findIndex(k => !pickK.includes(k) && !clash(k, pickK));
+    if (i < 0) { bag = []; continue; }
+    pickK.push(bag.splice(i, 1)[0]);
+  }
+  animals = pickK.map(k => ({ k, x: 0, by: 0, w: 80, h: 100, sz: 100, eatT: -1, noT: -1, jig: 0, ph: rr(0, 6), idleT: rr(2, 5), hopT: -1, born: 0, fed: false }));
   let fk = pickK.map(k => FOOD_OF[k]);
-  if (round >= 2) fk.push(FOOD_OF[ks[n]]);
+  if (round >= 2) { const extra = shuffle(KINDS).find(k => !pickK.includes(k) && !clash(k, pickK)); fk.push(FOOD_OF[extra]); }
   foods = shuffle(fk).map(k => ({ k, x: 0, y: 0, hx: 0, hy: 0, sz: 80, drag: false, used: false, fly: null, back: 0 }));
   roundDone = 0; idle = 0; place(); hud();
   foods.forEach(f => { f.x = f.hx; f.y = f.hy; });
@@ -269,6 +246,8 @@ function endRound() {
 /* ---------- Efeitos ---------- */
 function heart(x, y) { parts.push({ t: 0, life: rr(0.9, 1.4), x: x + rr(-30, 30), y, vx: rr(-30, 30), vy: rr(-120, -60), c: pick(['#ff6b9a', '#ff8fb1', '#ff5470']), s: rr(14, 24), heart: true }); }
 
+function crumb(a) { const m = mouthPos(a); parts.push({ t: 0, life: rr(0.4, 0.8), x: m.x + rr(-12, 12), y: m.y + rr(0, 10), vx: rr(-90, 90), vy: rr(-90, -10), c: pick(['#ffc83d', '#ff9a2e', '#8fd06a', '#e8c08a']), s: rr(3, 6), star: true }); }
+
 /* ---------- Entrada ---------- */
 function pt(e) { return { x: e.clientX, y: e.clientY }; }
 cv.addEventListener('pointerdown', e => {
@@ -277,13 +256,13 @@ cv.addEventListener('pointerdown', e => {
     const f = foods[i]; if (f.used || f.fly) continue;
     if (Math.hypot(p.x - f.x, p.y - f.y) < f.sz * 0.7) { drag = { f, id: e.pointerId, dx: f.x - p.x, dy: f.y - p.y }; f.drag = true; f.back = 0; foods.push(foods.splice(i, 1)[0]); try { cv.setPointerCapture(e.pointerId); } catch (_) {} sPickUp(); return; }
   }
-  for (const a of animals) if (Math.abs(p.x - a.x) < a.sz * 0.45 && p.y > a.by - a.sz * 1.1 && p.y < a.by) { a.jig = 0.7; sGiggle(); heart(a.x, a.by - a.sz * 0.9); return; }
+  for (const a of animals) if (Math.abs(p.x - a.x) < a.w * 0.5 && p.y > a.by - a.h && p.y < a.by) { a.jig = 0.7; sGiggle(); heart(a.x, a.by - a.h * 0.9); return; }
 });
 cv.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const p = pt(e); drag.f.x = p.x + drag.dx; drag.f.y = p.y + drag.dy; });
 function release(e) {
   if (!drag || e.pointerId !== drag.id) return; const f = drag.f; drag = null; f.drag = false;
   let hit = null, bd = 1e9;
-  for (const a of animals) { if (a.fed) continue; const m = mouthPos(a), d = Math.hypot(f.x - m.x, f.y - (m.y - a.sz * 0.12)); if (d < a.sz * 0.5 && d < bd) { bd = d; hit = a; } }
+  for (const a of animals) { if (a.fed) continue; const m = mouthPos(a), d = Math.hypot(f.x - m.x, f.y - m.y), inside = Math.abs(f.x - a.x) < a.w * 0.55 && f.y > a.by - a.h * 1.05 && f.y < a.by; if ((inside || d < a.sz * 0.4) && d < bd) { bd = d; hit = a; } }
   if (!hit) { f.back = 1; return; }
   if (FOOD_OF[hit.k] === f.k) feed(hit, f); else { hit.noT = 0; f.back = 1; sNo(); toast(pick(T.no), 1600); }
 }
@@ -292,7 +271,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 function feed(a, f) {
   const m = mouthPos(a); f.fly = { t: 0, x0: f.x, y0: f.y, x1: m.x, y1: m.y }; a.fed = true; a.eatT = 0; stars++; hud(); sChomp();
   const msg = T.eat[a.k]; toast(msg, 2800); speak(msg);
-  setTimeout(() => { for (let i = 0; i < 5; i++) setTimeout(() => heart(m.x, m.y), i * 90); }, 300);
+  setTimeout(() => { for (let i = 0; i < 5; i++) setTimeout(() => heart(m.x, m.y - a.h * 0.2), i * 90); }, 300);
   if (++roundDone >= animals.length) setTimeout(endRound, 1900);
 }
 
@@ -300,9 +279,11 @@ function feed(a, f) {
 function update(dt) {
   now += dt; idle += dt;
   for (const a of animals) {
-    a.nextBlink -= dt; if (a.nextBlink < 0) { a.blink = 0.16; a.nextBlink = rr(2, 4.5); } if (a.blink > 0) a.blink -= dt;
-    if (a.eatT >= 0) { a.eatT += dt; if (a.eatT > 1.6) a.eatT = -1; }
-    if (a.noT >= 0) { a.noT += dt; if (a.noT > 0.6) a.noT = -1; }
+    a.born = Math.min(1, a.born + dt / 0.45);
+    a.idleT -= dt; if (a.idleT < 0) { a.hopT = 0; a.idleT = rr(3, 6.5); }
+    if (a.hopT >= 0) { a.hopT += dt; if (a.hopT > 0.55) a.hopT = -1; }
+    if (a.eatT >= 0) { a.eatT += dt; if (a.eatT < 1.2 && Math.random() < dt * 14) crumb(a); if (a.eatT > 2) a.eatT = -1; }
+    if (a.noT >= 0) { a.noT += dt; if (a.noT > 0.7) a.noT = -1; }
     if (a.jig > 0) a.jig -= dt;
   }
   for (const f of foods) {
@@ -318,15 +299,19 @@ function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (IMG.bg && IMG.bg.complete && IMG.bg.naturalWidth) ctx.drawImage(IMG.bg, 0, 0, W, H); else { ctx.fillStyle = '#ffeedd'; ctx.fillRect(0, 0, W, H); }
   for (const a of animals) {
-    const h = a.sz * 1.1, w = a.sz; let ox = 0, oy = Math.sin(now * 2.2 + a.ph) * a.sz * 0.012, rot = 0, sq = 1;
-    if (a.noT >= 0) ox = Math.sin(a.noT * 30) * a.sz * 0.04 * (1 - a.noT / 0.6);
-    if (a.jig > 0) { oy -= Math.abs(Math.sin(a.jig * 9)) * a.sz * 0.06; rot = Math.sin(a.jig * 18) * 0.06; }
-    let open = false; if (a.eatT >= 0) { open = a.eatT < 0.3 || (a.eatT > 0.5 && a.eatT < 0.75) || (a.eatT > 0.95 && a.eatT < 1.2); sq = 1 + Math.sin(a.eatT * 14) * 0.015; }
-    if (!a.fed && drag && Math.hypot(drag.f.x - a.x, drag.f.y - (a.by - h * 0.35)) < a.sz * 0.85) open = true;
-    const im = open ? IMG.a[a.k].o : (a.blink > 0 ? IMG.a[a.k].b : IMG.a[a.k].c);
-    ctx.save(); ctx.translate(a.x + ox, a.by + oy); ctx.rotate(rot); ctx.scale(1, sq);
-    ctx.fillStyle = 'rgba(120,80,60,.14)'; ctx.beginPath(); ctx.ellipse(0, -h * 0.02, w * 0.42, h * 0.06, 0, 0, 7); ctx.fill();
-    put(im, -w / 2, -h, w, h); ctx.restore();
+    const im = IMG.a[a.k]; let ox = 0, oy = 0, rot = 0, sx = 1, sy = 1;
+    const br = Math.sin(now * 2.6 + a.ph); sy += br * 0.018; sx -= br * 0.012;            // respirar
+    if (a.born < 1) { const t = a.born - 1, k = 1 + 2.7 * t * t * t + 1.7 * t * t; sx *= k; sy *= k; } // surgir
+    if (a.hopT >= 0) { const t = a.hopT / 0.55; if (t < 0.2) { sy *= 1 - t * 0.5; sx *= 1 + t * 0.4; } else { const u = (t - 0.2) / 0.8; oy -= Math.sin(u * Math.PI) * a.h * 0.07; sy *= 1 + Math.sin(u * Math.PI) * 0.05; } }
+    if (a.noT >= 0) { const d = 1 - a.noT / 0.7; ox += Math.sin(a.noT * 28) * a.w * 0.07 * d; rot += Math.sin(a.noT * 28) * 0.07 * d; }
+    if (a.jig > 0) { oy -= Math.abs(Math.sin(a.jig * 9)) * a.h * 0.09; rot += Math.sin(a.jig * 18) * 0.09; }
+    if (a.eatT >= 0) {
+      if (a.eatT < 1.2) { const c = Math.abs(Math.sin(a.eatT * 11)); sy *= 1 - c * 0.07; sx *= 1 + c * 0.05; }   // mastigar
+      else { const u = (a.eatT - 1.2) / 0.8; oy -= Math.abs(Math.sin(u * Math.PI * 2)) * a.h * 0.12; rot += Math.sin(u * Math.PI * 4) * 0.08; } // comemorar
+    }
+    if (!a.fed && drag) { const dx = drag.f.x - a.x, d = Math.hypot(dx, drag.f.y - (a.by - a.h * 0.5)), near = Math.max(0, 1 - d / (a.sz * 1.1)); rot += Math.max(-1, Math.min(1, dx / a.w)) * near * 0.12; sx *= 1 + near * 0.08; sy *= 1 + near * 0.08; }
+    ctx.save(); ctx.translate(a.x + ox, a.by + oy); ctx.rotate(rot); ctx.scale(sx, sy);
+    put(im, -a.w / 2, -a.h, a.w, a.h); ctx.restore();
   }
   const g = Math.min(H * 0.2, 150); ctx.fillStyle = '#f5cf9d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
   const ty = H - g * 0.95; ctx.beginPath(); ctx.roundRect(W * 0.03, ty, W * 0.94, g * 0.9, 26); ctx.fill(); ctx.stroke();
@@ -335,7 +320,8 @@ function render() {
     if (f.used) continue; const hop = (!f.drag && !f.fly && idle > 7 && animals.some(a => !a.fed && FOOD_OF[a.k] === f.k)) ? Math.abs(Math.sin(now * 5 + f.hx)) * f.sz * 0.18 : 0;
     const s = f.sz * (f.drag ? 1.25 : 1) * (f.fly ? 1 - Math.min(1, f.fly.t) * 0.7 : 1);
     if (f.drag) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(f.x, f.y + s * 0.5, s * 0.38, s * 0.1, 0, 0, 7); ctx.fill(); }
-    put(IMG.f[f.k], f.x - s / 2, f.y - s / 2 - hop, s, s);
+    const im = IMG.f[f.k], ar = im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1, fw = ar >= 1 ? s : s * ar, fh = ar >= 1 ? s / ar : s;
+    put(im, f.x - fw / 2, f.y - fh / 2 - hop, fw, fh);
   }
   for (const p of parts) { const k = p.t / p.life, al = 1 - k * k; if (p.heart) drawHeart(p.x, p.y, p.s, p.c, al); else drawStar(p.x, p.y, p.s, p.c, al, p.t * 4); }
 }
@@ -355,7 +341,7 @@ setTimeout(() => toast(T.hint, 3400), 600);
 KruujLoader.start({
   gameName: 'Quem Come O Quê?',
   tagline: 'Dê a comidinha certa para cada amiguinho!',
-  tips: ['Arraste a comida até a boquinha do bichinho.', 'O coelhinho adora cenoura. E o gatinho?'],
+  tips: ['Arraste a comida até a boquinha do bichinho.', 'O ratinho adora queijo. E o ursinho?'],
   splash: 2200,
   minTime: 3000,
   onComplete() {

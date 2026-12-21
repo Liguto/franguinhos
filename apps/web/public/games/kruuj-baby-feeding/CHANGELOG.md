@@ -5,17 +5,16 @@ O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semant
 
 ## [2.0.0] - 2026-12-21
 ### Adicionado
-- Bichinhos (coelhinho, macaquinho, corujinha, gatinho e cachorrinho) e comidas desenhados em SVG, com boca que abre e mastiga, piscar, cócegas ao toque e corações.
-- Cenário de quartinho pastel, bandeja de comidas e botão de som (`#mute`) com ícone vetorial.
-- Voz que fala o que cada bichinho gosta de comer (`speak`, Web Speech API), em pt, en e es.
-- Rodadas progressivas (2 e depois 3 bichinhos, com comida extra que não é de ninguém) e contador de estrelas.
-- Tela de carregamento oficial Kruuj (`kruuj-loader.js`).
-- Banner, ícone e preview novos.
+- 10 bichinhos de corpo inteiro (coelhinho, macaquinho, corujinha, gatinho, cachorrinho, ratinho, panda, ursinho, porquinho e galinha) e 10 comidas ilustradas, em `assets/*.webp`.
+- Animações (`render`): respirar, surgir, pulinho, inclinar para a comida, mastigar com farelos, comemorar e balançar a cabeça no erro.
+- Voz que fala o que cada bichinho gosta de comer (`speak`), em pt, en e es.
+- Botão de som (`#mute`), rodadas de 2 e 3 bichinhos com revezamento (`bag`) e contador de estrelas.
+- Tela de carregamento oficial Kruuj (`kruuj-loader.js`). Banner, ícone e preview novos.
 ### Alterado
-- Emojis e canvas simples substituídos por arte vetorial coerente com Bubble Boom, Baby Paint e Céu de Ninar.
+- Emojis substituídos por sprites ilustradas e cenário de quartinho pastel.
 - `gameplayStart` só com o jogo ativo; `gameplayStop` ao fim de cada rodada e ao ocultar a aba.
 ### Corrigido
-- Botão de silenciar ausente e evento de encerramento de partida não disparado (pendências S2 do validador).
+- Botão de silenciar ausente e encerramento de partida não informado (pendências S2 do validador).
 
 ## [1.0.0] - 2026-10-20
 ### Adicionado
