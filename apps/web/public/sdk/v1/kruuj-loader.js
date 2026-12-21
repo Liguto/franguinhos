@@ -29,7 +29,7 @@
 #kl.out{opacity:0 !important;visibility:hidden !important;pointer-events:none !important;display:none !important;}
 #kl .ph{grid-area:1/1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:440px;transition:opacity .5s ease}
 #kl .ph.off{opacity:0;pointer-events:none}
-#kl .splash .owl{width:min(34vw,150px);aspect-ratio:1;border-radius:50%;animation:kl-pop .9s cubic-bezier(.2,1.3,.4,1) both,kl-glow 2.4s ease-in-out .9s infinite}
+#kl .splash .owl{width:min(34vw,150px);height:min(34vw,150px);flex:none;object-fit:cover;aspect-ratio:1;border-radius:50%;animation:kl-pop .9s cubic-bezier(.2,1.3,.4,1) both,kl-glow 2.4s ease-in-out .9s infinite}
 #kl .splash .logo{width:min(54vw,240px);height:auto;margin-top:20px;animation:kl-rise .8s ease .7s both}
 #kl .splash .sub{margin:8px 0 0;font-weight:600;font-size:.85rem;letter-spacing:.38em;padding-left:.38em;color:var(--kl-lav);animation:kl-rise .8s ease 1.1s both}
 #kl .load{text-align:center}
