@@ -162,12 +162,22 @@ const ST = (c, rot) => `stroke="${c}" stroke-width="5" stroke-linejoin="round" s
 /* ---------- Bichinhos e comidas (sprites) ---------- */
 const FOOD_OF = { bunny: 'carrot', monkey: 'banana', owl: 'berry', cat: 'fish', dog: 'bone', mouse: 'cheese', panda: 'bamboo', bear: 'honey', pig: 'veg', chicken: 'corn' };
 /* posição da boca em cada sprite (fração da largura e da altura) */
-const MOUTH = { bunny: [.55, .37], monkey: [.53, .34], owl: [.60, .34], cat: [.57, .39], dog: [.64, .36], mouse: [.63, .42], panda: [.50, .40], bear: [.50, .36], pig: [.71, .47], chicken: [.77, .32] };
+const MOUTH = { bunny: [.62, .59], monkey: [.57, .44], owl: [.64, .41], cat: [.64, .47], dog: [.68, .46], mouse: [.68, .48], panda: [.50, .47], bear: [.50, .41], pig: [.75, .46], chicken: [.82, .30] };
+/* bichinhos que já têm quadros de animação (boca aberta, mastigando, feliz) */
+const FRAMED = ['bunny'];
 /* ---------- Imagens ---------- */
 const KINDS = Object.keys(FOOD_OF);
 const IMG = { bg: null, a: {}, f: {} };
 const load = n => { const i = new Image(); i.onload = () => { if (animals.length) place(); }; i.src = `assets/${n}.webp`; return i; };
 KINDS.forEach(k => { IMG.a[k] = load(k); IMG.f[FOOD_OF[k]] = load(FOOD_OF[k]); });
+const FR = {};
+FRAMED.forEach(k => { FR[k] = { open: load(k + '_open'), chew: load(k + '_chew'), happy: load(k + '_happy') }; });
+function frame(a, near) {
+  const f = FR[a.k], base = IMG.a[a.k]; if (!f) return base;
+  if (a.eatT >= 0) return a.eatT < 0.35 ? f.open : a.eatT < 1.4 ? (Math.floor(a.eatT * 7) % 2 ? base : f.chew) : f.happy;
+  if (a.fed || a.jig > 0) return f.happy;
+  return near > 0.12 ? f.open : base;
+}
 function star(c) { return `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`; }
 
 /* ---------- Estado ---------- */
@@ -299,7 +309,7 @@ function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (IMG.bg && IMG.bg.complete && IMG.bg.naturalWidth) ctx.drawImage(IMG.bg, 0, 0, W, H); else { ctx.fillStyle = '#ffeedd'; ctx.fillRect(0, 0, W, H); }
   for (const a of animals) {
-    const im = IMG.a[a.k]; let ox = 0, oy = 0, rot = 0, sx = 1, sy = 1;
+    let ox = 0, oy = 0, rot = 0, sx = 1, sy = 1, near = 0;
     const br = Math.sin(now * 2.6 + a.ph); sy += br * 0.018; sx -= br * 0.012;            // respirar
     if (a.born < 1) { const t = a.born - 1, k = 1 + 2.7 * t * t * t + 1.7 * t * t; sx *= k; sy *= k; } // surgir
     if (a.hopT >= 0) { const t = a.hopT / 0.55; if (t < 0.2) { sy *= 1 - t * 0.5; sx *= 1 + t * 0.4; } else { const u = (t - 0.2) / 0.8; oy -= Math.sin(u * Math.PI) * a.h * 0.07; sy *= 1 + Math.sin(u * Math.PI) * 0.05; } }
@@ -309,9 +319,10 @@ function render() {
       if (a.eatT < 1.2) { const c = Math.abs(Math.sin(a.eatT * 11)); sy *= 1 - c * 0.07; sx *= 1 + c * 0.05; }   // mastigar
       else { const u = (a.eatT - 1.2) / 0.8; oy -= Math.abs(Math.sin(u * Math.PI * 2)) * a.h * 0.12; rot += Math.sin(u * Math.PI * 4) * 0.08; } // comemorar
     }
-    if (!a.fed && drag) { const dx = drag.f.x - a.x, d = Math.hypot(dx, drag.f.y - (a.by - a.h * 0.5)), near = Math.max(0, 1 - d / (a.sz * 1.1)); rot += Math.max(-1, Math.min(1, dx / a.w)) * near * 0.12; sx *= 1 + near * 0.08; sy *= 1 + near * 0.08; }
+    if (!a.fed && drag) { const dx = drag.f.x - a.x, d = Math.hypot(dx, drag.f.y - (a.by - a.h * 0.5)); near = Math.max(0, 1 - d / (a.sz * 1.1)); rot += Math.max(-1, Math.min(1, dx / a.w)) * near * 0.12; sx *= 1 + near * 0.08; sy *= 1 + near * 0.08; }
+    if (FR[a.k]) { ctx.fillStyle = 'rgba(120,80,60,.14)'; ctx.beginPath(); ctx.ellipse(a.x, a.by - a.h * 0.015, a.w * 0.44, a.h * 0.04, 0, 0, 7); ctx.fill(); }
     ctx.save(); ctx.translate(a.x + ox, a.by + oy); ctx.rotate(rot); ctx.scale(sx, sy);
-    put(im, -a.w / 2, -a.h, a.w, a.h); ctx.restore();
+    put(frame(a, near), -a.w / 2, -a.h, a.w, a.h); ctx.restore();
   }
   const g = Math.min(H * 0.2, 150); ctx.fillStyle = '#f5cf9d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
   const ty = H - g * 0.95; ctx.beginPath(); ctx.roundRect(W * 0.03, ty, W * 0.94, g * 0.9, 26); ctx.fill(); ctx.stroke();

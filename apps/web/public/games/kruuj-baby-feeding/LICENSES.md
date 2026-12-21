@@ -1,6 +1,6 @@
 # Licenças e origens (Quem Come O Quê?)
 - **Código:** KRUUJ Studio, proprietário.
-- **Sprites dos bichinhos e comidas (`assets/`):** folha de sprites gerada pelo responsável da KRUUJ em ferramenta de IA e entregue em 2026-12-21; recortada pela KRUUJ Studio. **A confirmar antes de uso comercial:** nome da ferramenta e se os termos permitem uso comercial.
+- **Sprites dos bichinhos e comidas (`assets/`):** imagens geradas pelo responsável da KRUUJ no Google Gemini em 2026-12-21; recortadas pela KRUUJ Studio. Pelos termos da API do Gemini o Google não reivindica a propriedade e o uso é responsabilidade de quem gera; **a conferir** os termos do aplicativo, caso tenham sido geradas nele.
 - **Cenário:** desenhado em código SVG pela KRUUJ Studio.
 - **Áudio:** efeitos por WebAudio em tempo real; voz pela Web Speech API do navegador.
 - **Fonte:** Baloo 2 (SIL Open Font License 1.1) via Google Fonts.
