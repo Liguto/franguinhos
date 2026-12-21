@@ -1,7 +1,9 @@
 # Declaração de Licenças e Direitos Autorais
 
-## Bubble Pop
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+## Bubble Boom
+- **Autoria:** KRUUJ Studio
+- **Código-fonte:** Proprietário KRUUJ (canvas 2D e WebAudio, sem bibliotecas externas)
+- **Áudio:** sons sintetizados em tempo real com WebAudio (sem arquivos de áudio)
+- **Imagem da coruja (`coruja.png`):** mascote oficial da Kruuj (arquivo `kruuj-mascote-transp.png`), ampliado e otimizado
+- **Fontes:** Baloo 2 (SIL Open Font License) nas artes de divulgação; o jogo usa fontes do sistema
+- **Artes de divulgação (banner, ícone, preview):** criadas para a Kruuj
