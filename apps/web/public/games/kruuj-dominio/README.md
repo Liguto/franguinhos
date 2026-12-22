@@ -1,16 +1,17 @@
-# Kruuj Dominio
+# KRUUJ Neon Domain
 
 ## Ficha Técnica Oficial (KRUUJ-PROC-001)
 - **ID do Jogo:** KJ-kruuj-dominio
-- **Versão:** 1.0.0
-- **Categoria:** Arcade / Casual
-- **Orientação Recomendada:** Ambos (Responsivo com suporte a Portrait e Landscape)
-- **Plataformas Homologadas:** Web Desktop (Chromium, Firefox, Safari) e Web Mobile (Android Chrome, iOS Safari)
+- **Versão:** 2.0.0
+- **Categoria:** Estratégia
+- **Orientação:** Ambos (retrato e paisagem)
+
+## Regras
+Saia do seu território, deixe um rastro e volte para cercar a área. Tocar no rastro de um rival elimina o rival; se tocarem no seu, você é eliminado. Estrelas: 25% (1), 50% (2, arena conquistada) e 75% (3, fim da partida). Itens: Turbo, Escudo e Tinta.
 
 ## Controles
-- **Desktop:** Teclado (Setas/WASD) e Mouse
-- **Mobile:** Toque touch-action nativo (sem arraste involuntário de tela)
+- **Computador:** setas ou WASD; P pausa, R reinicia, M som.
+- **Celular:** controle analógico na tela.
 
-## Integração Plataforma
-- Compatível com **KRUUJ SDK v1.0** (retrocompatível com PokiSDK).
-- Ciclo de vida: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`.
+## Integração
+KRUUJ SDK v1: `gameLoadingFinished`, `gameplayStart` (partida ativa) e `gameplayStop` (menu, pausa, fim e aba oculta). O jogo funciona sem o SDK.
