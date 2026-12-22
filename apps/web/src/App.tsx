@@ -382,7 +382,8 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-gem-quest': '/previews/kruuj-gem-quest.mp4',
   'kruuj-neon-blocks': '/previews/kruuj-neon-blocks.mp4',
   'kruuj-poker': '/previews/kruuj-poker.mp4',
-  'kruuj-truco': '/previews/kruuj-truco.mp4'
+  'kruuj-truco': '/previews/kruuj-truco.mp4',
+  'kruuj-golden-memory': '/previews/kruuj-golden-memory.mp4'
 };
 
 interface PokiGameCardProps {
