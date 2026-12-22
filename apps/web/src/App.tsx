@@ -2560,6 +2560,27 @@ export default function App() {
       const isRealAuth = authToken && authToken !== 'fake-jwt-token';
       const slug = data.gameSlug || selectedGame?.slug;
 
+      // A. Solicitação do jogo para abrir o modal de Party/Lobby no Portal
+      if (data.type === 'KRUUJ_OPEN_PARTY_MODAL') {
+        setIsPartyModalOpen(true);
+      }
+
+      // B. Solicitação do jogo para sincronizar os dados da Party ativa
+      if (data.type === 'KRUUJ_REQUEST_PARTY_SESSION') {
+        const rival = activeParty ? (activeParty.isHost ? (activeParty.guestName || '') : (activeParty.hostName || '')) : '';
+        if (event.source && typeof (event.source as any).postMessage === 'function') {
+          (event.source as any).postMessage({
+            type: 'KRUUJ_PARTY_SESSION',
+            room: activeParty ? activeParty.code : null,
+            role: activeParty ? (activeParty.isHost ? 'host' : 'guest') : null,
+            partyName: user?.username || (activeParty?.isHost ? 'HOST' : 'RIVAL'),
+            hostName: activeParty?.hostName || '',
+            guestName: activeParty?.guestName || '',
+            rivalName: rival
+          }, '*');
+        }
+      }
+
       // 0. Solicitação de orientação paisagem (Landscape) vinda do jogo
       if (data.type === 'request_landscape') {
         try {
@@ -2942,7 +2963,8 @@ export default function App() {
     const sep = url.includes('?') ? '&' : '?';
     let fullUrl = `${url}${sep}lang=${currentLang}`;
     if (activeParty) {
-      fullUrl += `&room=${activeParty.code}&role=${activeParty.isHost ? 'host' : 'guest'}&partyName=${encodeURIComponent(user?.username || (activeParty.isHost ? 'HOST' : 'RIVAL'))}`;
+      const rival = activeParty.isHost ? (activeParty.guestName || '') : (activeParty.hostName || '');
+      fullUrl += `&room=${activeParty.code}&role=${activeParty.isHost ? 'host' : 'guest'}&partyName=${encodeURIComponent(user?.username || (activeParty.isHost ? 'HOST' : 'RIVAL'))}&hostName=${encodeURIComponent(activeParty.hostName || '')}&guestName=${encodeURIComponent(activeParty.guestName || '')}&rivalName=${encodeURIComponent(rival)}`;
     }
     return fullUrl;
   };
