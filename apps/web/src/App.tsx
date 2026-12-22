@@ -3813,37 +3813,40 @@ export default function App() {
                                 ))}
                               </div>
 
-                              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                              <div className="parent-gate-footer-actions">
                                 {parentGateMode === 'unlock' ? (
                                   <button 
                                     type="button" 
-                                    className="text-xs text-pink-400 hover:text-pink-300 underline font-semibold block mx-auto"
+                                    className="parent-gate-btn-action parent-gate-btn-home"
                                     onClick={() => {
                                       setParentGateMode('exit');
                                     }}
                                   >
-                                    🚪 Quero sair para a Home
+                                    <span>🚪</span>
+                                    <span>Quero sair para a Home</span>
                                   </button>
                                 ) : (
                                   <button 
                                     type="button" 
-                                    className="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold block mx-auto"
+                                    className="parent-gate-btn-action parent-gate-btn-unlock"
                                     onClick={() => {
                                       setParentGateMode('unlock');
                                     }}
                                   >
-                                    🔓 Quero apenas destravar e continuar jogando
+                                    <span>🔓</span>
+                                    <span>Destravar e continuar jogando</span>
                                   </button>
                                 )}
-                              </div>
 
-                              <button
-                                type="button"
-                                className="text-xs text-gray-400 hover:text-white underline block mx-auto"
-                                onClick={() => { setShowParentGate(false); setParentGateError(false); }}
-                              >
-                                Cancelar (Manter Bloqueado)
-                              </button>
+                                <button
+                                  type="button"
+                                  className="parent-gate-btn-action parent-gate-btn-cancel"
+                                  onClick={() => { setShowParentGate(false); setParentGateError(false); }}
+                                >
+                                  <span>✕</span>
+                                  <span>Cancelar (Manter Bloqueado)</span>
+                                </button>
+                              </div>
                             </div>
                           </div>
                         )}
@@ -5502,37 +5505,40 @@ export default function App() {
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            <div className="parent-gate-footer-actions">
               {parentGateMode === 'unlock' ? (
                 <button 
                   type="button" 
-                  className="text-xs text-pink-400 hover:text-pink-300 underline font-semibold block mx-auto"
+                  className="parent-gate-btn-action parent-gate-btn-home"
                   onClick={() => {
                     setParentGateMode('exit');
                   }}
                 >
-                  🚪 Quero sair para a Home
+                  <span>🚪</span>
+                  <span>Quero sair para a Home</span>
                 </button>
               ) : (
                 <button 
                   type="button" 
-                  className="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold block mx-auto"
+                  className="parent-gate-btn-action parent-gate-btn-unlock"
                   onClick={() => {
                     setParentGateMode('unlock');
                   }}
                 >
-                  🔓 Quero apenas destravar e continuar jogando
+                  <span>🔓</span>
+                  <span>Destravar e continuar jogando</span>
                 </button>
               )}
-            </div>
 
-            <button
-              type="button"
-              className="text-xs text-gray-400 hover:text-white underline block mx-auto"
-              onClick={() => { setShowParentGate(false); setParentGateError(false); }}
-            >
-              Cancelar (Manter Bloqueado)
-            </button>
+              <button
+                type="button"
+                className="parent-gate-btn-action parent-gate-btn-cancel"
+                onClick={() => { setShowParentGate(false); setParentGateError(false); }}
+              >
+                <span>✕</span>
+                <span>Cancelar (Manter Bloqueado)</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

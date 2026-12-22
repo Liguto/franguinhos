@@ -3436,6 +3436,92 @@ select.form-input {
   40%, 60% { transform: translate3d(4px, 0, 0); }
 }
 
+/* Ações secundárias e de cancelamento do Parent Gate */
+.parent-gate-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.parent-gate-btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  text-decoration: none !important;
+}
+
+.parent-gate-btn-action:active {
+  transform: scale(0.97);
+}
+
+/* Botão de Alternar Modo: Sair para a Home */
+.parent-gate-btn-home {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.16) 0%, rgba(219, 39, 119, 0.08) 100%);
+  border-color: rgba(236, 72, 153, 0.38);
+  color: #f472b6;
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.12);
+}
+
+.parent-gate-btn-home:hover,
+.parent-gate-btn-home:focus-visible {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.28) 0%, rgba(219, 39, 119, 0.2) 100%);
+  border-color: #ec4899;
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(236, 72, 153, 0.28);
+  transform: translateY(-1.5px);
+}
+
+/* Botão de Alternar Modo: Destravar Tela */
+.parent-gate-btn-unlock {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(5, 150, 105, 0.08) 100%);
+  border-color: rgba(16, 185, 129, 0.38);
+  color: #34d399;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.12);
+}
+
+.parent-gate-btn-unlock:hover,
+.parent-gate-btn-unlock:focus-visible {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.2) 100%);
+  border-color: #10b981;
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+  transform: translateY(-1.5px);
+}
+
+/* Botão Cancelar (Manter Bloqueado) */
+.parent-gate-btn-cancel {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.parent-gate-btn-cancel:hover,
+.parent-gate-btn-cancel:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #f1f5f9;
+  transform: translateY(-1.5px);
+}
+
 /* Otimização Específica para Celular em Modo Paisagem (Landscape) */
 @media (orientation: landscape) and (max-height: 550px) {
   .parent-gate-backdrop {
@@ -3475,6 +3561,21 @@ select.form-input {
     min-height: 38px !important;
     font-size: 1.15rem !important;
     border-radius: 10px !important;
+  }
+  .parent-gate-footer-actions {
+    flex-direction: row !important;
+    gap: 8px !important;
+    margin-top: 4px !important;
+  }
+  .parent-gate-btn-action {
+    padding: 6px 10px !important;
+    font-size: 0.74rem !important;
+    border-radius: 10px !important;
+    min-height: 32px !important;
+  }
+  .parent-gate-btn-action svg {
+    width: 13px !important;
+    height: 13px !important;
   }
 }
 

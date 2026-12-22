@@ -111,14 +111,46 @@ body[data-room="play"] #ball{display:block}
 .ghost{position:fixed;z-index:30;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 8px 6px #0004)}
 .ghost svg{width:100%;height:100%;overflow:visible}
 
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:720px){
   #game{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage nav" "tray nav"}
-  #nav{flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px calc(8px + env(safe-area-inset-right,0px)) 6px 8px}
-  #hud{right:calc(min(14vh,76px) + 30px + env(safe-area-inset-right,0px))}
-  .care{width:min(14vh,76px);padding:4px}
-  #tray{--cell:min(16vh,76px);padding:4px 6px 7px;border-top-width:5px}
-  .item{border-radius:18px;padding:4px}
-  #say{top:10px}
+  #nav{flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,0.9vh,6px);padding:4px calc(8px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) 6px;box-sizing:border-box}
+  #hud{right:calc(min(13vh,66px) + 24px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px))}
+  .care{width:min(13vh,66px);padding:3px}
+  #tray{
+    --cell:min(13vh,58px);
+    min-height:calc(var(--cell) + 14px);
+    padding:3px 8px calc(6px + env(safe-area-inset-bottom,0px));
+    border-top:4px solid var(--trayline,#e6b58a);
+    gap:clamp(4px,1.8vw,12px);
+    box-sizing:border-box;
+  }
+  .item{
+    width:var(--cell);
+    height:var(--cell);
+    border-radius:14px;
+    padding:3px;
+    box-shadow:0 4px 0 #0003;
+  }
+  .item:active{transform:translateY(2px)}
+  #say{top:8px;font-size:clamp(0.85rem,3.5vmin,1.2rem);padding:3px 16px}
+}
+
+@media (orientation:landscape) and (max-height:420px){
+  #nav{gap:2px;padding:2px calc(6px + env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) 4px}
+  .care{width:min(12.5vh,52px);padding:2px}
+  #tray{
+    --cell:min(13.5vh,48px);
+    min-height:calc(var(--cell) + 10px);
+    padding:2px 6px calc(5px + env(safe-area-inset-bottom,0px));
+    border-top-width:3px;
+    gap:clamp(3px,1.2vw,8px);
+  }
+  .item{
+    border-radius:11px;
+    padding:2px;
+    box-shadow:0 3px 0 #0003;
+  }
+  .item:active{transform:translateY(1px)}
 }
 
 /* ---------- adultos ---------- */
