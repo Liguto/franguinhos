@@ -217,8 +217,65 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--white);font-fami
 
 </style>
 
-<!-- KruujLoader nativo ativo -->
 
+
+<style>
+html,body{overflow:hidden;overscroll-behavior:none}
+body{font-family:'Outfit',system-ui,sans-serif}
+#app{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"head bar" "tut tut" "found found" "piles piles" "tab tab" "btns btns";align-content:start;column-gap:8px;padding:10px 12px 8px;height:100%}
+.head{grid-area:head;margin:0 0 10px;padding-left:54px;justify-content:flex-start}.head>div{display:none}
+#owl{width:46px;height:46px}
+.bar{grid-area:bar;margin:0 0 10px}
+#lvl{flex:1;border-radius:14px;font-size:.9rem}
+.stat.big{flex:1.5;padding:2px 8px;border-radius:14px;gap:8px}.stat.big small{font-size:.62rem}.stat.big b{font-size:1.8rem}
+#gtut{grid-area:tut;margin-bottom:8px;padding:8px 10px;font-size:.82rem}
+.sep{display:none}
+#found{grid-area:found;margin-bottom:8px}#piles{grid-area:piles;margin-bottom:10px}#tab{grid-area:tab}
+.row{grid-template-columns:repeat(4,var(--cw));justify-content:center}
+.btns{grid-area:btns;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(100% - 24px,616px);margin:0;flex-wrap:nowrap;z-index:5}
+.btns button{padding:11px}
+.col{transition:none}
+.info{font-size:.74rem}
+/* cartas legíveis */
+.card{font-family:'Outfit',system-ui,sans-serif}
+.card .cn{left:4%;right:4%;top:3.5%;text-align:center;white-space:nowrap;line-height:1.1}
+.card .cn.br{display:none}
+.card .mid{padding:14% 5% 0;line-height:1.1;overflow-wrap:normal}
+.card .mid.im{font-size:calc(var(--cw)*.54);padding-top:8%}
+.card.cat .mid i{font-size:calc(var(--cw)*.3);opacity:1;margin-bottom:.1em}
+.card.cat .mid small{font-size:calc(var(--cw)*.11)}
+.slot{border-radius:12px}.slot .t{font-size:calc(var(--cw)*.12);letter-spacing:0;margin-top:14%}
+.flabel{font-size:.72rem;height:1.3rem}.flabel small{font-size:.66rem}
+.slot.claimed{outline:3px solid var(--cc);outline-offset:2px;border-radius:calc(var(--cw)*.09);box-shadow:0 0 18px var(--cc)}
+.slot.claimed .card:not(.cat){background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--cc) 30%,#fff))}
+.col .card:last-child .cn,.pile .card .cn,.slot .card .cn{display:none}
+.col .card:last-child .mid,.pile .card .mid,.slot .card .mid{padding-top:0}
+#cheer{position:fixed;left:50%;top:44%;z-index:120;pointer-events:none;text-align:center;font-weight:900;white-space:nowrap;padding:14px 28px;border-radius:24px;background:rgba(14,18,56,.95);border:3px solid var(--cc);box-shadow:0 0 40px var(--cc);animation:cheer 1.6s forwards}
+#cheer i{display:block;font-style:normal;font-size:3.4rem;line-height:1.1}#cheer b{display:block;font-size:1.7rem}#cheer span{font-size:.95rem;color:#ffd27a}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}28%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.9)}}
+/* deitado: baralho e botões na lateral */
+#app.land{max-width:900px;grid-template-columns:150px 1fr;grid-template-areas:"head bar" "tut tut" "piles found" "piles tab" "btns tab";grid-template-rows:auto auto auto 1fr auto}
+#app.land{padding-top:6px}#app.land .head,#app.land .bar{margin-bottom:6px}#app.land #owl{width:36px;height:36px}#app.land #found{margin-bottom:4px}#app.land .stat.big b{font-size:1.5rem}#app.land #gtut{margin-bottom:6px;padding:5px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between}#app.land #gtut[hidden]{display:none}#app.land #gtut .tb{margin:0;flex:none}
+#app.land #piles{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0}
+#app.land #piles .pile{width:var(--cw);flex:none}#app.land .info{display:none}
+#app.land .btns{position:static;transform:none;width:auto;flex-direction:column;gap:6px;align-self:end}
+#app.land .btns button{flex:none!important;width:100%;padding:7px;font-size:.8rem}
+/* menu */
+#m-main{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:stretch}#m-main[hidden]{display:none}
+#m-main>div{width:100%}#m-main button{margin:0;flex:none}
+#m-main #bCont,#m-main #bPlay{width:100%}#bPlay{font-size:1.35rem!important;padding:16px}
+#m-main #bLv,#m-main #bHow{width:calc(50% - 5px);font-size:.95rem;padding:12px 6px}
+#m-main #bTut,#m-main #bSnd,#m-main #bLang{width:calc(33.33% - 7px);min-width:0;font-size:.74rem;padding:10px 4px}
+#prog{font-weight:800;color:#ffd27a;font-size:.95rem;margin:2px 0 4px}
+#owl2{width:130px;height:130px}.logo.big,.lg.big svg{height:70px}
+@media (max-height:700px){#owl2{width:80px;height:80px}.lg.big svg{height:48px}.msub{font-size:1.1rem;margin:2px 0 4px}#bPlay{padding:12px}#m-main{gap:8px}}
+@media (max-height:480px){#mbox{display:none}#m-main .tag{display:none}}
+#vols{display:flex;flex-direction:column;gap:4px;background:rgba(217,210,255,.08);border:1px solid rgba(217,210,255,.3);border-radius:14px;padding:6px 12px}
+#vols label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.85rem;color:var(--lav)}
+#vols span{width:58px;text-align:left}#vols b{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+#vols input{flex:1;min-width:0;height:32px;margin:0;accent-color:#9a6dff;cursor:pointer}
+@media (max-height:480px){#vols{flex-direction:row;gap:14px;padding:2px 10px}#vols label{flex:1;min-width:0;gap:6px;font-size:.75rem}#vols b{width:34px}#vols span{width:auto}#vols input{height:26px}.lg.big svg{height:36px}#prog{margin:0}}
+</style>
 </head>
 <body>
 <div id="kl" role="status" aria-live="polite" aria-label="Carregando">
@@ -276,15 +333,16 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--white);font-fami
   <div class="mcard" id="m-main">
     <div id="mbox"></div>
     <div class="lg big"></div><div class="msub">Solitaire</div>
-    <div class="tag"><span class="p">Jogue.</span> <span class="b">Descubra.</span> Conecte.</div>
+    <div id="prog"></div>
     <button id="bCont" hidden>▶ Continuar</button>
     <button id="bPlay">🎮 Jogar</button>
     <button id="bLv" class="sec">🗺️ Fases</button>
     <button id="bHow" class="sec">📖 Como jogar</button>
+    <div id="vols"><label><span>Música</span><input type="range" id="vMus" min="0" max="100" step="5"><b></b></label><label><span>Efeitos</span><input type="range" id="vSfx" min="0" max="100" step="5"><b></b></label></div>
     <button id="bTut" class="sec">🎓 Tutorial jogável</button>
     <button id="bSnd" class="sec">🔊 Som: ligado</button>
     <button id="bLang" class="sec">🌐 Idioma: Português</button>
-    <p class="how">Arraste as cartas pelas colunas. Coloque a carta amarela de uma categoria num espaço do topo e depois envie para lá as cartas dela. Complete todas as categorias antes que as jogadas acabem!</p>
+    
   </div>
   <div class="mcard" id="m-lv" hidden><h2>🗺️ Fases</h2><div id="lvgrid"></div><button id="lvBack" class="sec">← Voltar</button></div>
 </div>
@@ -311,6 +369,8 @@ const POOL = {   // w = cartas da categoria; img = a categoria inteira é feita 
 };
 const LEVELS = [6,7,8,8,9,10,9,11,10,12,11,12,13,12,14,13,15,14,16,16, 14,15,15,16,16,17,17,18,18,18];   // as 30 primeiras fases
 const catsFor = L => L<=LEVELS.length ? LEVELS[L-1] : 14+(L*7)%6;   // depois da 30: fases infinitas (14 a 19 categorias)
+const ICON={Animais:['🐾',28],Frutas:['🧺',8],'Espaço':['🚀',255],'Veículos':['🚦',210],Oceano:['🌊',195],Clima:['⛅',220],Cores:['🎨',310],Instrumentos:['🎵',275],Esportes:['🏅',130],'Móveis':['🛋️',20],'Países':['🌍',165],Metais:['⚙️',45],Bebidas:['🥤',345],Insetos:['🔍',95],Comidas:['🍽️',15],Corpo:['🧍',335],'Profissões':['🧰',185],'Estações':['📅',70],Roupas:['👕',235]};
+const catColor=c=>`hsl(${ICON[c][1]},90%,62%)`;
 const MAXCOL = 9, PERCOL = 5;       // capacidade da coluna / cartas por coluna no início
 let fresh=false, S, sel = null, timer = null, drag = null, level = 1, D;
 const $ = id => document.getElementById(id);
@@ -338,10 +398,14 @@ const snap = () => S.hist.push(JSON.stringify({cols:S.cols,stock:S.stock,waste:S
 function startTimer(){ if(timer) return; timer = setInterval(()=>{S.secs++; drawStats();},1000); }
 
 /* ---------- Desenho ---------- */
-function dims(){   // tamanho das cartas proporcional à largura da coluna (proporção de baralho 5:7)
-  const cw = Math.floor(($('app').clientWidth - 24 - 24) / 4), ch = Math.round(cw*1.4), st = document.documentElement.style;
+function dims(){   // cartas cabem na largura E na altura: nada de rolagem
+  const app=$('app'), land=window.innerWidth>window.innerHeight*1.05; app.classList.toggle('land',land);
+  const wide=app.clientWidth-24-(land?158:0), cwW=Math.floor((wide-24)/4);
+  const top=$('found').getBoundingClientRect().top, avail=window.innerHeight-top-8;
+  const chH=land ? (avail-8)/2.75 : (avail-108)/4.1;
+  const ch=Math.round(Math.max(62,Math.min(cwW*1.4,chH))), cw=Math.round(ch/1.4), st=document.documentElement.style;
   st.setProperty('--cw',cw+'px'); st.setProperty('--ch',ch+'px');
-  return {ch, ou:Math.round(ch*.27), od:Math.round(ch*.12)};
+  return {ch, ou:Math.round(ch*.27), od:Math.round(ch*.12), land};
 }
 function drawStats(){   // jogadas restantes em contagem regressiva
   const left=Math.max(0,S.limit-S.moves), tu=S.tutorial; $('moves').textContent=tu?'∞':left; $('mv').classList.toggle('low',!tu&&left<=10); $('lvl').textContent=tu?'Tutorial':'Fase '+level; }
@@ -351,17 +415,20 @@ function mk(c, y, src, idx, active){
   e.className = 'card'+(c.up?'':' down')+(c.up&&c.k==='cat'?' cat':'')+(active?' active':'')+(isSel?' sel':'');
   e.style.top = y+'px';
   if(c.up){   // face: canto + centro (carta virada não expõe o texto)
-    e.innerHTML = `<div class="cn">${c.w}</div><div class="mid${c.img?' im':''}">${c.k==='cat'?`<i>★</i>${c.w}<small>${c.n} cartas</small>`:c.img?c.w:`<i>❖</i>${c.w}`}</div><div class="cn br">${c.w}</div>`;
+    const len=c.img&&c.k!=='cat'?1:Math.max(c.w.length,(EN[c.w]||'').length), fz=(max,fit)=>`style="font-size:calc(var(--cw)*${Math.min(max,fit/len).toFixed(3)})"`;
+    e.innerHTML = `<div class="cn" ${fz(.19,1.5)}>${c.w}</div><div class="mid${c.img&&c.k!=='cat'?' im':''}" ${c.img&&c.k!=='cat'?'':fz(.24,1.55)}>${c.k==='cat'?`<i>${ICON[c.c][0]}</i>${c.w}<small>${c.n} cartas</small>`:c.w}</div>`;
   }
   if(active){ e.dataset.src = src; e.dataset.idx = idx; } return e;
 }
 function render(){
+  gtCheck();
   D = dims();
   const F=$('found'); F.innerHTML='';
   S.found.forEach((f,i)=>{
     const d=document.createElement('div');
     d.className='slot'+(f.catCard?' claimed':'')+(f.catCard&&f.cards.length===f.catCard.n?' done':'');
     d.dataset.type='f'; d.dataset.i=i;
+    if(f.catCard){ d.style.setProperty('--cc',catColor(f.catCard.c)); d.dataset.cat=f.catCard.c; }
     if(f.catCard) d.appendChild(mk(f.cards.length ? f.cards[f.cards.length-1] : f.catCard, 0, null, 0, false));   // carta amarela sozinha, ou a última carta colocada
     else d.innerHTML = `<div class="t">Categoria</div><div class="ph">＋</div>`;
     const w=document.createElement('div'); w.className='fwrap';
@@ -380,12 +447,14 @@ function render(){
   const T=$('tab'); T.innerHTML='';
   S.cols.forEach((col,ci)=>{
     const d=document.createElement('div'); d.className='col'; d.dataset.type='c'; d.dataset.i=ci;
+    const maxH=Math.max(D.ch*1.6, window.innerHeight-T.getBoundingClientRect().top-(D.land?10:66));
+    const sum=col.slice(0,-1).reduce((a,c)=>a+(c.up?D.ou:D.od),0), f=Math.min(1,(maxH-D.ch)/(sum||1));
     let y=0, lastY=0;
-    col.forEach((c,k)=>{ const e=mk(c,y,ci,k,c.up); e.style.zIndex=k; if(fresh){e.classList.add('deal');e.style.animationDelay=(ci*70+k*45)+'ms';} d.appendChild(e); lastY=y; y+=c.up?D.ou:D.od; });
-    d.style.height = Math.max(D.ch+D.ou*4, lastY+D.ch)+8+'px';
+    col.forEach((c,k)=>{ const e=mk(c,y,ci,k,c.up); e.style.zIndex=k; if(fresh){e.classList.add('deal');e.style.animationDelay=(ci*70+k*45)+'ms';} d.appendChild(e); lastY=y; y+=(c.up?D.ou:D.od)*f; });
+    d.style.height = maxH+'px';
     T.appendChild(d);
   });
-  fresh=false; drawStats(); gtCheck();
+  fresh=false; drawStats();
 }
 
 /* ---------- Regras ---------- */
@@ -417,7 +486,7 @@ function tryMove(from,k,tEl){   // move a carta (ou o grupo a partir de k) para 
   if(from==='w') S.waste.pop(); else { const c=S.cols[from]; c.splice(k); if(c.length) c[c.length-1].up=true; }
   if(type==='f'){ const f=S.found[i]; cs[0].k==='cat' ? f.catCard=cs[0] : f.cards.push(...cs); } else S.cols[i].push(...cs);
   S.moves++; startTimer(); sel=null;
-  if(type==='f'){ const r=tEl.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,16,['#ffa928','#fff']); mood('wink'); sfx('ok'); } else sfx('move');
+  if(type==='f'){ const r=tEl.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,16,['#ffa928','#fff']); mood('wink'); sfx('ok',S.found[i].cards.length); } else sfx('move');
   const f=S.found[i];
   if(type==='f' && f.catCard && f.cards.length===f.catCard.n){      // categoria completa: some e libera o espaço
     S.lock=true; render(); celebrate();
@@ -430,7 +499,7 @@ function draw(){
   if(!S.stock.length && !S.waste.length) return toast('Baralho vazio');
   snap();
   if(S.stock.length){ const c=S.stock.pop(); c.up=true; S.waste.push(c); }
-  else { S.stock=S.waste.reverse(); S.stock.forEach(c=>c.up=false); S.waste=[]; }   // recicla o descarte
+  else { S.stock=S.waste.reverse(); S.stock.forEach(c=>c.up=false); S.waste=[]; sfx('shuffle'); }   // recicla o descarte
   sfx('draw'); S.moves++; startTimer(); sel=null; render(); if(S.moves>=S.limit) lose();
 }
 function lose(){   // jogadas esgotadas
@@ -462,7 +531,7 @@ window.addEventListener('pointermove',e=>{
   if(!drag) return;
   if(!drag.moving){
     if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return;
-    drag.moving=true;
+    drag.moving=true; sfx('pick');
     const r0=drag.el.getBoundingClientRect(); drag.dx=drag.x-r0.left; drag.dy=drag.y-r0.top;
     const group = drag.src==='w' ? [drag.el] : [...drag.el.parentNode.querySelectorAll('.card.active')].filter(x=>+x.dataset.idx>=drag.k);
     drag.els = group.map(x=>{ const r=x.getBoundingClientRect();   // o grupo inteiro acompanha o ponteiro
@@ -538,7 +607,11 @@ function loop(t){
   window.requestAnimationFrame(loop);
 }
 function mood(m,ms=1400){ owl.dataset.m=m; clearTimeout(moodT); moodT=setTimeout(()=>owl.dataset.m='idle',ms); }
-function celebrate(){ const sl=document.querySelector('.slot.done'); if(sl){ const r=sl.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,70); } mood('love',2000); sfx('done'); toast('Categoria completa! ✨'); }
+function celebrate(){ const sl=document.querySelector('.slot.done'); if(sl){ const r=sl.getBoundingClientRect(), c=sl.dataset.cat, col=catColor(c);
+    burst(r.left+r.width/2,r.top+r.height/2,90,[col,'#ffffff','#ffd34a']); burst(window.innerWidth/2,window.innerHeight*.44,60,[col,'#ffd34a']);
+    const m=document.createElement('div'); m.id='cheer'; m.style.setProperty('--cc',col); m.innerHTML=`<i>${ICON[c][0]}</i><b>${c}</b><span>Categoria completa! ✨</span>`;
+    document.body.appendChild(m); setTimeout(()=>m.remove(),1650); }
+  mood('love',2000); sfx('done'); }
 fit(); window.addEventListener('resize',fit); loop(0);
 
 /* ---------- Progresso salvo ---------- */
@@ -547,36 +620,311 @@ try{ SAVE=JSON.parse(localStorage.getItem('kruuj-solitaire')||'{"done":{}}'); }c
 function save(){ try{ localStorage.setItem('kruuj-solitaire',JSON.stringify(SAVE)); }catch(e){} }
 const unlocked=()=>{ let n=1; while(SAVE.done[n]) n++; return n; };
 
-/* ---------- Áudio: música e efeitos gerados com Web Audio ---------- */
-let AC, master, mg, muted=!!SAVE.muted, musicOn=false, noteT=0, step=0;
-function audio(){
-  if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=muted?0:.8; master.connect(AC.destination);
-    mg=AC.createGain(); mg.gain.value=.55; mg.connect(master); }
-  if(AC.state==='suspended') AC.resume(); return AC;
-}
-function tone(f,t,d,type='triangle',v=.2,dest){
-  const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f;
-  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g); g.connect(dest||master); o.start(t); o.stop(t+d+.05);
-}
-const SFX={click:[[660,0,.06]],move:[[520,0,.08],[700,.05,.08]],draw:[[330,0,.06],[440,.05,.07]],
-  err:[[180,0,.14,'square'],[140,.1,.18,'square']],ok:[[523,0,.1],[659,.07,.1],[784,.14,.16]],
-  done:[[523,0,.12],[659,.08,.12],[784,.16,.12],[1047,.24,.3]],
-  win:[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.2],[784,.6,.15],[1047,.72,.5]],lose:[[392,0,.25],[330,.22,.25],[262,.44,.25],[196,.66,.5]]};
-function sfx(n){ if(muted) return; try{ audio(); const t=AC.currentTime; SFX[n].forEach(([f,d,l,ty])=>tone(f,t+d,l,ty,n==='err'?.1:.2)); }catch(e){} }
-const PROG=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];   // Am – F – C – G
-function musicTick(){
-  while(noteT<AC.currentTime+.5){
-    const ch=PROG[(step/8|0)%4], i=step%8, beat=.38;
-    tone(ch[[0,1,2,1,2,1,2,1][i]]*(i%2?2:1),noteT,.55,'triangle',.07,mg);        // arpejo
-    if(i===0) ch.forEach(f=>tone(f/2,noteT,beat*8,'sine',.05,mg));               // base suave
-    noteT+=beat; step++;
+/* ---------- Áudio: módulo KruujAudio (efeitos e lo-fi gerados com Web Audio) ---------- */
+/**
+ * Módulo de Áudio Procedural (SFX + Lo-fi Engine) para o Solitaire da Kruuj
+ * Requer apenas a Web Audio API nativa do navegador.
+ */
+class KruujAudio {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.sfxGain = null;
+    this.musicGain = null;
+    this.noiseBuffer = null;
+
+    // Controle do loop Lo-fi
+    this.isMusicPlaying = false;
+    this.lofiTimer = null;
+    this.chordIndex = 0;
+    this.vinylSource = null;
+
+    // Progressão Lo-fi calma: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+    this.chords = [
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7
+      [164.81, 196.00, 246.94, 293.66], // Em7
+      [146.83, 174.61, 220.00, 261.63], // Dm7
+      [130.81, 164.81, 196.00, 246.94], // Cmaj7
+    ];
+  }
+
+  /**
+   * Inicializa o AudioContext (deve ser chamado após a primeira interação do usuário).
+   */
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      return;
+    }
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AudioCtx();
+
+    // Barramentos de volume
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = 0.8;
+    this.masterGain.connect(this.ctx.destination);
+
+    this.sfxGain = this.ctx.createGain();
+    this.sfxGain.gain.value = 0.7;
+    this.sfxGain.connect(this.masterGain);
+
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = 0.35;
+    this.musicGain.connect(this.masterGain);
+
+    this._createNoiseBuffer();
+  }
+
+  // Gera buffer de ruído branco para cartas e textura de vinil
+  _createNoiseBuffer() {
+    const bufferSize = this.ctx.sampleRate * 2;
+    this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = this.noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+  }
+
+  // --- EFEITOS SONOROS (SFX) ---
+
+  /** Som curto e suave de deslizar/pegar carta */
+  playCardSlide() {
+    this.init();
+    const now = this.ctx.currentTime;
+
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1200, now);
+    filter.frequency.exponentialRampToValueAtTime(2800, now + 0.06);
+    filter.Q.value = 1.8;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+
+    src.start(now);
+    src.stop(now + 0.08);
+  }
+
+  /** Som suave de encaixar/soltar carta na pilha */
+  playCardPlace() {
+    this.init();
+    const now = this.ctx.currentTime;
+
+    // Corpo grave ("thump" sutil)
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.06);
+
+    const oscGain = this.ctx.createGain();
+    oscGain.gain.setValueAtTime(0.22, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+    osc.connect(oscGain);
+    oscGain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.07);
+
+    // Toque de papel
+    this.playCardSlide();
+  }
+
+  /** Som de carta encaixada na fundação (sobe o tom conforme o combo) */
+  playFoundationMatch(step = 0) {
+    this.init();
+    const now = this.ctx.currentTime;
+    const baseFreqs = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+    const freq = baseFreqs[step % baseFreqs.length];
+
+    const osc = this.ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1800;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.2, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+
+    osc.start(now);
+    osc.stop(now + 0.3);
+  }
+
+  /** Sequência rápida de embaralhar */
+  playShuffle() {
+    this.init();
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => this.playCardSlide(), i * 45);
+    }
+  }
+
+  /** Som discreto de movimento inválido */
+  playError() {
+    this.init();
+    const now = this.ctx.currentTime;
+
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.linearRampToValueAtTime(120, now + 0.14);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.17);
+  }
+
+  /** Arpejo calmo de vitória */
+  playWin() {
+    this.init();
+    const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 659.25];
+    notes.forEach((freq, i) => {
+      const now = this.ctx.currentTime + i * 0.12;
+      const osc = this.ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.95);
+    });
+  }
+
+  // --- MÚSICA LO-FI CALMA ---
+
+  startLofiMusic() {
+    this.init();
+    if (this.isMusicPlaying) return;
+    this.isMusicPlaying = true;
+
+    this._startVinylCrackle();
+
+    // Toca um acorde a cada ~3.4s (~70 BPM)
+    const playBar = () => {
+      if (!this.isMusicPlaying || document.hidden) return;   // aba escondida: não acumula acordes
+      const chord = this.chords[this.chordIndex];
+      this._playLofiChord(chord, 3.2);
+      this.chordIndex = (this.chordIndex + 1) % this.chords.length;
+    };
+
+    playBar();
+    this.lofiTimer = setInterval(playBar, 3400);
+  }
+
+  stopLofiMusic() {
+    this.isMusicPlaying = false;
+    if (this.lofiTimer) {
+      clearInterval(this.lofiTimer);
+      this.lofiTimer = null;
+    }
+    if (this.vinylSource) {
+      this.vinylSource.stop();
+      this.vinylSource = null;
+    }
+  }
+
+  _playLofiChord(frequencies, duration) {
+    const now = this.ctx.currentTime;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(650, now);
+    filter.frequency.linearRampToValueAtTime(480, now + duration);
+
+    const chordGain = this.ctx.createGain();
+    chordGain.gain.setValueAtTime(0.001, now);
+    chordGain.gain.linearRampToValueAtTime(0.18, now + 0.45);
+    chordGain.gain.linearRampToValueAtTime(0.15, now + duration - 0.8);
+    chordGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    filter.connect(chordGain);
+    chordGain.connect(this.musicGain);
+
+    frequencies.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      // Leve desafinação (detune) para dar textura analógica Lo-fi
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime((Math.random() - 0.5) * 14, now);
+
+      osc.connect(filter);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    });
+  }
+
+  _startVinylCrackle() {
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 3200;
+    filter.Q.value = 0.6;
+
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.015; // Bem sutil no fundo
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicGain);
+    src.start();
+    this.vinylSource = src;
+  }
+
+  setMusicVolume(val) {
+    if (this.musicGain) this.musicGain.gain.value = val;
+  }
+
+  setSfxVolume(val) {
+    if (this.sfxGain) this.sfxGain.gain.value = val;
   }
 }
-function startMusic(){ if(musicOn) return; try{ audio(); musicOn=true; noteT=AC.currentTime+.1; setInterval(musicTick,150); }catch(e){} }
+
+const audio=new KruujAudio(); let muted=!!SAVE.muted, musicOn=false;
+const vol={mus:SAVE.vMus??50, sfx:SAVE.vSfx??70};   // 0 a 100
+function applyVol(){ audio.setMusicVolume(vol.mus*.007); audio.setSfxVolume(vol.sfx/100); }
+function wake(){ audio.init(); audio.masterGain.gain.value=muted?0:.8; applyVol(); }
+const SFX={ click:()=>audio.playCardSlide(), pick:()=>audio.playCardSlide(), draw:()=>audio.playCardSlide(),
+  shuffle:()=>audio.playShuffle(), move:()=>audio.playCardPlace(), ok:n=>audio.playFoundationMatch(n),
+  done:()=>[0,2,3,5].forEach((n,i)=>setTimeout(()=>audio.playFoundationMatch(n),i*90)),
+  err:()=>audio.playError(), win:()=>audio.playWin(),
+  lose:()=>[3,2,1,0].forEach((n,i)=>setTimeout(()=>audio.playFoundationMatch(n),i*220)) };
+function sfx(k,n){ if(muted) return; try{ wake(); SFX[k](n); }catch(e){} }
+function startMusic(){ if(musicOn) return; try{ wake(); audio.startLofiMusic(); musicOn=true; }catch(e){} }
 function syncSnd(){ $('bSnd').textContent=muted?'🔇 Som: desligado':'🔊 Som: ligado'; $('bSnd2').textContent=muted?'🔇':'🔊'; }
-function toggleSound(){ muted=!muted; SAVE.muted=muted; save(); if(master) master.gain.value=muted?0:.8; if(!muted) startMusic(); syncSnd(); }
-document.addEventListener('visibilitychange',()=>{ if(AC) document.hidden?AC.suspend():AC.resume(); });
+function toggleSound(){ muted=!muted; SAVE.muted=muted; save(); if(audio.masterGain) audio.masterGain.gain.value=muted?0:.8; if(!muted) startMusic(); syncSnd(); }
+document.addEventListener('visibilitychange',()=>{ if(audio.ctx) document.hidden?audio.ctx.suspend():audio.ctx.resume(); });
 
 /* ---------- Menu principal e seleção de fases ---------- */
 const menu=$('menu');
@@ -590,10 +938,11 @@ function buildLevels(){
     if(L<=u) d.onclick=()=>{ startMusic(); sfx('click'); startLevel(L); };
     g.appendChild(d); });
 }
+function drawProg(){ $('prog').textContent=`Fase ${unlocked()} · ⭐ ${Object.values(SAVE.done).reduce((a,b)=>a+b,0)}`; }
 function showMenu(v='main'){
   $('m-main').hidden=v!=='main'; $('m-lv').hidden=v!=='lv';
   $('bCont').hidden=!(S.moves>0 && !S.lock && !S.lost && S.completed<S.total);
-  buildLevels(); syncSnd(); menu.classList.remove('hide');
+  buildLevels(); syncSnd(); drawProg(); menu.classList.remove('hide');
 }
 $('bCont').onclick=()=>{ startMusic(); sfx('click'); menu.classList.add('hide'); };
 $('bPlay').onclick=()=>{ startMusic(); sfx('click'); startLevel(unlocked()); };
@@ -601,6 +950,11 @@ $('bLv').onclick=()=>{ startMusic(); sfx('click'); showMenu('lv'); };
 $('lvBack').onclick=()=>{ sfx('click'); showMenu('main'); };
 $('bMenu').onclick=()=>{ sfx('click'); showMenu('main'); };
 $('bSnd').onclick=$('bSnd2').onclick=toggleSound;
+[['vMus','mus','vMus'],['vSfx','sfx','vSfx']].forEach(([id,k,key])=>{ const r=$(id), out=r.nextElementSibling;
+  r.value=vol[k]; out.textContent=vol[k]+'%';
+  r.oninput=()=>{ vol[k]=+r.value; SAVE[key]=vol[k]; save(); out.textContent=vol[k]+'%'; startMusic(); applyVol(); };
+  if(k==='sfx') r.onchange=()=>sfx('move');   // amostra do volume escolhido
+});
 
 /* ---------- Tutorial ---------- */
 const TUT=[
@@ -625,7 +979,7 @@ function drawTut(){
 }
 function showTut(){ ti=0; $('tut').classList.remove('hide'); drawTut(); }
 function endTut(){ $('tut').classList.add('hide'); SAVE.tut=1; save(); }
-function startLevel(L){ level=L; newGame(); menu.classList.add('hide'); if(L===1 && !SAVE.tut) startTutorial(); }   // tutorial antes da 1ª fase
+function startLevel(L){ level=L; newGame(); sfx('shuffle'); menu.classList.add('hide'); if(L===1 && !SAVE.tut) startTutorial(); }   // tutorial antes da 1ª fase
 $('tmbox').innerHTML=owl.outerHTML.replace('id="owl"','id="owl3"');
 $('tNext').onclick=()=>{ sfx('click'); if(ti<TUT.length-1){ ti++; drawTut(); } else endTut(); };
 $('tSkip').onclick=endTut;
@@ -674,13 +1028,14 @@ let lang=SAVE.lang||"pt";
 const EN={
  "Animais":"Animals","Frutas":"Fruits","Espaço":"Space","Veículos":"Vehicles","Oceano":"Ocean","Clima":"Weather","Cores":"Colors","Instrumentos":"Instruments","Esportes":"Sports","Móveis":"Furniture","Países":"Countries","Metais":"Metals","Bebidas":"Drinks","Insetos":"Insects","Comidas":"Foods","Corpo":"Body","Profissões":"Jobs","Estações":"Seasons","Roupas":"Clothes",
  "Vermelho":"Red","Azul":"Blue","Verde":"Green","Amarelo":"Yellow","Violino":"Violin","Bateria":"Drums","Flauta":"Flute","Violão":"Guitar","Futebol":"Soccer","Tênis":"Tennis","Vôlei":"Volleyball","Golfe":"Golf","Sofá":"Sofa","Mesa":"Table","Cadeira":"Chair","Brasil":"Brazil","Japão":"Japan","Egito":"Egypt","Canadá":"Canada","Ferro":"Iron","Ouro":"Gold","Cobre":"Copper","Prata":"Silver","Café":"Coffee","Chá":"Tea","Suco":"Juice","Leite":"Milk","Água":"Water","Braço":"Arm","Perna":"Leg","Cabeça":"Head","Mão":"Hand","Médico":"Doctor","Padeiro":"Baker","Pintor":"Painter","Piloto":"Pilot","Verão":"Summer","Outono":"Autumn","Inverno":"Winter","Primavera":"Spring","Camisa":"Shirt","Calça":"Pants","Meia":"Sock","Boné":"Cap","Casaco":"Coat",
- "Jogue.":"Play.","Descubra.":"Discover.","Conecte.":"Connect.","Jogadas":"Moves","↻ Reiniciar":"↻ Restart","Pular tutorial":"Skip tutorial","💡 Dica":"💡 Hint","▶ Continuar":"▶ Continue","🎮 Jogar":"🎮 Play","🗺️ Fases":"🗺️ Levels","📖 Como jogar":"📖 How to play","🎓 Tutorial jogável":"🎓 Playable tutorial","🔊 Som: ligado":"🔊 Sound: on","🔇 Som: desligado":"🔇 Sound: off","← Voltar":"← Back","Pular":"Skip","Próximo ▶":"Next ▶","Começar! 🎮":"Start! 🎮","Categoria":"Category",
+ "Jogue.":"Play.","Descubra.":"Discover.","Conecte.":"Connect.","Jogadas":"Moves","↻ Reiniciar":"↻ Restart","Pular tutorial":"Skip tutorial","💡 Dica":"💡 Hint","▶ Continuar":"▶ Continue","🎮 Jogar":"🎮 Play","🗺️ Fases":"🗺️ Levels","📖 Como jogar":"📖 How to play","🎓 Tutorial jogável":"🎓 Playable tutorial","🔊 Som: ligado":"🔊 Sound: on","🔇 Som: desligado":"🔇 Sound: off","← Voltar":"← Back","Pular":"Skip","Próximo ▶":"Next ▶","Começar! 🎮":"Start! 🎮","Categoria":"Category","Música":"Music","Efeitos":"Effects",
  "Arraste as cartas pelas colunas. Coloque a carta amarela de uma categoria num espaço do topo e depois envie para lá as cartas dela. Complete todas as categorias antes que as jogadas acabem!":"Drag the cards between the columns. Put a category's yellow card in a slot at the top, then send its cards there. Complete every category before you run out of moves!",
  "🎉 Fase completa!":"🎉 Level complete!","Próxima fase ▶":"Next level ▶","Começar fase 1 ▶":"Start level 1 ▶","Tentar de novo ↻":"Try again ↻","😵 Acabaram as jogadas":"😵 Out of moves","🎓 Tutorial concluído!":"🎓 Tutorial complete!","Agora você já sabe jogar. Hora da fase 1!":"Now you know how to play. Time for level 1!",
  "Este espaço já tem uma categoria":"This slot already has a category","Coloque primeiro a carta amarela da categoria":"Place the category's yellow card first","Essa palavra é de outra categoria":"That card belongs to another category","Duas cartas reveladas só ficam juntas se forem da mesma categoria":"Two face-up cards can only be stacked if they share a category","A carta só entra na categoria quando a carta amarela já estiver lá em cima":"A card only goes into the category once the yellow card is up there","Só dá para enviar juntas cartas da mesma categoria":"Only cards of the same category can be sent together","Coluna cheia":"Column is full","Baralho vazio":"The deck is empty","Categoria completa! ✨":"Category complete! ✨","Tente comprar uma carta do baralho":"Try drawing a card from the deck","Sem jogadas possíveis agora":"No moves available right now"
 };
 const RX=[
  [/^Baralho: (\d+) · Descarte: (\d+)\. Toque no baralho para comprar uma carta\.$/,"Deck: $1 · Waste: $2. Tap the deck to draw a card."],
+ [/^Fase (\d+) · ⭐ (\d+)$/,"Level $1 · ⭐ $2"],
  [/^Fase (\d+)$/,"Level $1"],[/^(\d+) categorias$/,"$1 categories"],[/^(\d+) cartas$/,"$1 cards"],
  [/^🗺️ Fases · ⭐ (\d+)$/,"🗺️ Levels · ⭐ $1"],
  [/^Fase (\d+) · (.*) · (\d+) jogadas usadas$/,"Level $1 · $2 · $3 moves used"],
@@ -718,6 +1073,14 @@ function setLang(l){
 $("bLang").onclick=()=>{ sfx("click"); setLang(lang==="en"?"pt":"en"); };
 
 level=unlocked(); newGame(); showMenu(); setLang(lang);
+/* ---------- Portal: início e fim de partida ---------- */
+let playing=false, ready=false;
+function gp(){ const on=!document.hidden && menu.classList.contains('hide') && $('tut').classList.contains('hide') && !$('modal').classList.contains('show');
+  if(!ready || on===playing) return; playing=on; try{ on?window.KruujSDK.gameplayStart():window.KruujSDK.gameplayStop(); }catch(e){} }
+const go=()=>{ ready=true; try{ window.KruujSDK.gameLoadingFinished(); }catch(e){} gp(); };
+if(window.KruujSDK){ try{ window.KruujSDK.init().then(go).catch(go); }catch(e){ go(); } }
+[menu,$('tut'),$('modal')].forEach(el=>new window.MutationObserver(gp).observe(el,{attributes:true,attributeFilter:['class']}));
+document.addEventListener('visibilitychange',gp);
 })();
 </script>
 <script>window.addEventListener('DOMContentLoaded',() => { try { window.parent.postMessage({ type:'game_loaded', gameSlug:'kruuj-solitaire' }, '*'); } catch(e){} });</script>
