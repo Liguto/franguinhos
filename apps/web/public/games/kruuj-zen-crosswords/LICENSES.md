@@ -1,7 +1,9 @@
 # Declaração de Licenças e Direitos Autorais
 
-## Kruuj Zen Crosswords
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+## Kruuj Crosswords
+- **Código-fonte:** Proprietário KRUUJ, desenvolvido com assistência de IA (Claude).
+- **Palavras e pistas:** redigidas com assistência de IA (Claude). Revisão humana pendente.
+- **Áudio (música e efeitos):** sintetizado por WebAudio a partir de um módulo fornecido pelo proprietário do projeto. **Origem a confirmar antes do uso comercial.**
+- **Arte (logo, coruja, selo):** arquivos oficiais KRUUJ.
+- **Nomes de pessoas, obras e marcas** aparecem apenas como respostas de passatempo, sem vínculo com os titulares.
+- **Fontes:** Outfit e Playfair Display (SIL OFL), com alternativas do sistema.
