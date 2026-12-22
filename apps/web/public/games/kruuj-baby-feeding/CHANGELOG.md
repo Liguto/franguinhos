@@ -3,6 +3,15 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-21
+### Adicionado
+- Menu com três brincadeiras (`#menu`, `enter`) e botão de início (`#home`).
+- **Cadê a Mamãe?**: 9 mamães ilustradas com laço e o pintinho (`mom_*.webp`, `chick*.webp`), com quadros de animação.
+- **Sombras**: silhueta gerada a partir de cada desenho (`shadowOf`).
+### Alterado
+- O jogo passa a se chamar **Amiguinhos Kruuj** e reúne "Quem Come O Quê?", "Cores & Mamães" e "Encaixe e Silhuetas" (os dois últimos arquivados no catálogo).
+- Banner, ícone e preview novos.
+
 ## [2.0.0] - 2026-12-21
 ### Adicionado
 - 10 bichinhos de corpo inteiro (coelhinho, macaquinho, corujinha, gatinho, cachorrinho, ratinho, panda, ursinho, porquinho e galinha) e 10 comidas ilustradas, em `assets/*.webp`.

@@ -4,7 +4,7 @@
 <script src="/sdk/v1/kruuj-loader.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Quem Come O Quê?</title>
+<title>Amiguinhos Kruuj</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -18,14 +18,32 @@ html,body{width:100%;height:100%;overflow:hidden;background:#ffeedd;touch-action
 #hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(76px,calc(env(safe-area-inset-left) + 76px));z-index:5;height:46px;padding:0 18px;border-radius:23px;background:#fff;border:3px solid #d9c8ff;color:#7b4fd1;font-weight:800;font-size:1.25rem;display:flex;align-items:center;gap:4px;box-shadow:0 4px 0 #0001;pointer-events:none}
 #toast{position:fixed;left:50%;top:max(72px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);max-width:92vw;z-index:5;background:#fff;color:#7b4fd1;font-weight:800;font-size:clamp(1.05rem,4.2vw,1.6rem);padding:8px 22px;border-radius:30px;box-shadow:0 4px 0 #0001;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#home{right:max(76px,calc(env(safe-area-inset-right) + 76px));display:none}
+#menu{position:fixed;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:80px 14px 18px}
+#menu h1{font-weight:800;font-size:clamp(2rem,9vw,3.6rem);color:#fff;text-align:center;line-height:1;text-shadow:0 4px 0 #9b6cf0,0 8px 0 #7b4fd1}
+#cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%;max-width:860px}
+.card{width:min(78vw,250px);height:min(21vh,250px);min-height:130px;border-radius:28px;border:5px solid #fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;font-family:inherit;font-weight:800;font-size:1.3rem;color:#5b36a8;box-shadow:0 7px 0 #0002;touch-action:manipulation}
+.card:active{transform:translateY(3px)}
+.card .pic{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.card .pic img{height:100%;min-width:0;max-width:60%;object-fit:contain;pointer-events:none}
+.card .pic img.small{height:62%;max-width:38%}
+.card .pic img.shadow{filter:brightness(0);opacity:.3}
+.c1{background:linear-gradient(180deg,#fff3c4,#ffd98a)}.c2{background:linear-gradient(180deg,#ffe0ee,#ffb7d5)}.c3{background:linear-gradient(180deg,#dcefff,#a9d6ff)}
+@media (min-width:700px),(orientation:landscape){.card{width:min(30vw,260px);height:min(46vh,260px)}}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="Alimente os bichinhos"></canvas>
+<canvas id="cv" aria-label="Brincadeiras com os bichinhos"></canvas>
 <div id="hud"></div><div id="toast" role="status" aria-live="polite"></div>
+<div id="menu"><h1 id="mtitle"></h1><div id="cards">
+<button class="card c1" data-m="food"><span class="pic"><img src="assets/bunny_open.webp" alt=""><img class="small" src="assets/carrot.webp" alt=""></span><span></span></button>
+<button class="card c2" data-m="mom"><span class="pic"><img src="assets/mom_cat_happy.webp" alt=""><img class="small" src="assets/cat_happy.webp" alt=""></span><span></span></button>
+<button class="card c3" data-m="shadow"><span class="pic"><img class="shadow" src="assets/panda.webp" alt=""><img src="assets/panda.webp" alt=""></span><span></span></button>
+</div></div>
+<button id="home" class="rb" aria-label="Menu"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg></button>
 <button id="mute" class="rb" aria-label="Som" aria-pressed="false"></button>
 <script>
-/* ===== Quem Come O Quê? 2.0: arraste cada comidinha até o bichinho certo. Sem pressa e sem erro. ===== */
+/* ===== Amiguinhos Kruuj 3.0: lanche, mamãe e filhote, e sombras. Sem pressa e sem erro. ===== */
 const Q = new URLSearchParams(location.search);
 const LANG = ['pt','en','es'].includes((Q.get('lang')||'pt').slice(0,2).toLowerCase()) ? (Q.get('lang')||'pt').slice(0,2).toLowerCase() : 'pt';
 const VLANG = {pt:'pt-BR',en:'en-US',es:'es-ES'}[LANG];
@@ -157,6 +175,16 @@ const T_ALL = {
     eat: { bunny: '¡Al conejito le encanta la zanahoria!', monkey: '¡Al monito le encanta la banana!', owl: '¡Al búho le encantan las frutitas!', cat: '¡Al gatito le encanta el pescadito!', dog: '¡Al perrito le encanta el huesito!', mouse: '¡Al ratoncito le encanta el queso!', panda: '¡El panda come bambú!', bear: '¡Al osito le encanta la miel!', pig: '¡Al cerdito le encantan las verduras!', chicken: '¡La gallina come maíz!' }, done: '¡Bravo!' }
 };
 const T = T_ALL[LANG];
+const M = {
+  pt: { title: 'Amiguinhos Kruuj', cards: { food: 'Hora do Lanche', mom: 'Cadê a Mamãe?', shadow: 'Sombras' }, hint: { food: 'Arraste a comidinha até o bichinho!', mom: 'Leve o filhote até a mamãe!', shadow: 'Coloque cada amiguinho na sombra dele!' }, mom: '{n} achou a mamãe!', shadow: 'Apareceu {n}!',
+    names: { bunny: 'o coelhinho', monkey: 'o macaquinho', owl: 'a corujinha', cat: 'o gatinho', dog: 'o cachorrinho', mouse: 'o ratinho', panda: 'o panda', bear: 'o ursinho', pig: 'o porquinho', chicken: 'a galinha', chick: 'o pintinho' } },
+  en: { title: 'Kruuj Little Friends', cards: { food: 'Snack Time', mom: 'Find Mommy', shadow: 'Shadows' }, hint: { food: 'Drag the food to a friend!', mom: 'Take the baby to mommy!', shadow: 'Put each friend on its shadow!' }, mom: '{n} found mommy!', shadow: 'Here is {n}!',
+    names: { bunny: 'the bunny', monkey: 'the monkey', owl: 'the owl', cat: 'the kitty', dog: 'the puppy', mouse: 'the mouse', panda: 'the panda', bear: 'the teddy bear', pig: 'the piggy', chicken: 'the hen', chick: 'the chick' } },
+  es: { title: 'Amiguitos Kruuj', cards: { food: 'La Merienda', mom: '¿Y Mamá?', shadow: 'Sombras' }, hint: { food: '¡Lleva la comidita al amiguito!', mom: '¡Lleva al bebé con su mamá!', shadow: '¡Pon cada amiguito en su sombra!' }, mom: '¡{n} encontró a mamá!', shadow: '¡Apareció {n}!',
+    names: { bunny: 'el conejito', monkey: 'el monito', owl: 'el búho', cat: 'el gatito', dog: 'el perrito', mouse: 'el ratoncito', panda: 'el panda', bear: 'el osito', pig: 'el cerdito', chicken: 'la gallina', chick: 'el pollito' } }
+}[LANG];
+const say = (tpl, n) => { const t = tpl.replace('{n}', M.names[n]); return t.replace(/^(¡?)(.)/, (_, a, c) => a + c.toUpperCase()); };
+let mode = 'menu';
 const ST = (c, rot) => `stroke="${c}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
 
 /* ---------- Bichinhos e comidas (sprites) ---------- */
@@ -172,7 +200,30 @@ const load = n => { const i = new Image(); i.onload = () => { if (animals.length
 KINDS.forEach(k => { IMG.a[k] = load(k); IMG.f[FOOD_OF[k]] = load(FOOD_OF[k]); });
 const FR = {};
 FRAMED.forEach(k => { FR[k] = { open: load(k + '_open'), chew: load(k + '_chew'), happy: load(k + '_happy') }; });
+const babyOf = k => k === 'chicken' ? 'chick' : k;           // na brincadeira da mamãe, a galinha é a mãe
+const MOM = {}, sh = {};
+const quad = n => ({ base: load(n), open: load(n + '_open'), chew: load(n + '_chew'), happy: load(n + '_happy') });
+KINDS.filter(k => k !== 'chicken').forEach(k => { MOM[k] = quad('mom_' + k); });
+MOM.chicken = { base: IMG.a.chicken, open: FR.chicken.open, chew: FR.chicken.happy, happy: FR.chicken.happy };
+const CHICK = quad('chick');
+/* sombra: silhueta escura feita a partir do próprio desenho */
+function shadowOf(k) {
+  const im = IMG.a[k]; if (sh[k] || !im.naturalWidth) return sh[k];
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d');
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#6b4a8f'; g.fillRect(0, 0, c.width, c.height);
+  return (sh[k] = c);
+}
+function itemImg(f) {
+  if (mode === 'food') return IMG.f[f.k];
+  if (mode === 'mom') return babyOf(f.k) === 'chick' ? CHICK.base : IMG.a[f.k];
+  return IMG.a[f.k];
+}
 function frame(a, near) {
+  if (mode === 'mom') { const f = MOM[a.k];
+    if (a.eatT >= 0) return a.eatT < 0.35 ? f.open : Math.floor(a.eatT * 3) % 2 ? f.chew : f.happy;
+    if (a.fed) return f.happy; if (a.jig > 0) return f.open; return near > 0.12 ? f.open : f.base; }
+  if (mode === 'shadow' && !a.fed) return shadowOf(a.k) || IMG.a[a.k];
+  if (mode === 'shadow') return a.eatT >= 0 || a.jig > 0 ? FR[a.k].happy : IMG.a[a.k];
   const f = FR[a.k], base = IMG.a[a.k]; if (!f) return base;
   if (a.eatT >= 0) return a.eatT < 0.35 ? f.open : a.eatT < 1.4 ? (Math.floor(a.eatT * 7) % 2 ? base : f.chew) : f.happy;
   if (a.fed || a.jig > 0) return f.happy;
@@ -242,16 +293,16 @@ function layout() {
 let rsT = 0; function onResize() { clearTimeout(rsT); rsT = setTimeout(layout, 120); }
 function place() {
   const n = animals.length || 1, portrait = H > W * 1.15;
-  const trayH = Math.min(H * 0.2, 160), fs = Math.min(trayH * 0.86, W / (foods.length + 0.5) * 0.92, 130);
+  const big = mode !== 'food', trayH = Math.min(H * (big ? 0.23 : 0.2), big ? 190 : 160), fs = Math.min(trayH * 0.86, W / (foods.length + 0.5) * 0.92, big ? 165 : 130);
   const top = 130, bottom = H - trayH - 8, area = bottom - top;
   let slots;
   if (portrait && n === 3) slots = [[0.26, 0.56, 0.46], [0.74, 0.56, 0.46], [0.5, 0.94, 0.46]];
   else if (portrait) slots = animals.map((_, i) => [(i + 0.5) / n, 0.86, 0.48]);
   else slots = animals.map((_, i) => [(i + 0.5) / n, 0.97, Math.min(0.9 / n, 0.34)]);
   animals.forEach((a, i) => {
-    const im = IMG.a[a.k], ar = im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.8;
+    const im = mode === 'mom' ? MOM[a.k].base : IMG.a[a.k], ar = im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.8;
     const maxH = portrait ? area * (n === 3 ? 0.46 : 0.7) : area * 0.95, maxW = W * slots[i][2];
-    a.h = Math.min(maxH, maxW / ar, 460) * 0.74; a.w = a.h * ar; a.sz = Math.max(a.w, a.h);
+    a.h = Math.min(maxH, maxW / ar, 460) * (mode === 'mom' ? 0.84 : 0.74); a.w = a.h * ar; a.sz = Math.max(a.w, a.h);
     a.x = W * slots[i][0]; a.by = top + area * slots[i][1];
   });
   foods.forEach((f, i) => { f.sz = fs; f.hx = W * (i + 0.5) / foods.length; f.hy = H - trayH * 0.52; if (!f.drag && !f.used) { f.x = f.hx; f.y = f.hy; } });
@@ -265,13 +316,13 @@ function newRound() {
   const n = round < 2 ? 2 : 3, pickK = [];
   while (pickK.length < n) {
     if (!bag.length) bag = shuffle(KINDS);
-    const i = bag.findIndex(k => !pickK.includes(k) && !clash(k, pickK));
+    const i = bag.findIndex(k => !pickK.includes(k) && !(mode === 'food' && clash(k, pickK)));
     if (i < 0) { bag = []; continue; }
     pickK.push(bag.splice(i, 1)[0]);
   }
   animals = pickK.map(k => ({ k, x: 0, by: 0, w: 80, h: 100, sz: 100, eatT: -1, noT: -1, jig: 0, ph: rr(0, 6), idleT: rr(2, 5), hopT: -1, born: 0, fed: false }));
-  let fk = pickK.map(k => FOOD_OF[k]);
-  if (round >= 2) { const extra = shuffle(KINDS).find(k => !pickK.includes(k) && !clash(k, pickK)); fk.push(FOOD_OF[extra]); }
+  let fk = pickK.map(k => mode === 'food' ? FOOD_OF[k] : k);
+  if (mode === 'food' && round >= 2) { const extra = shuffle(KINDS).find(k => !pickK.includes(k) && !clash(k, pickK)); fk.push(FOOD_OF[extra]); }
   foods = shuffle(fk).map(k => ({ k, x: 0, y: 0, hx: 0, hy: 0, sz: 80, drag: false, used: false, fly: null, back: 0 }));
   roundDone = 0; idle = 0; place(); hud();
   foods.forEach(f => { f.x = f.hx; f.y = f.hy; });
@@ -280,7 +331,7 @@ function endRound() {
   sYay(); speak(T.done); toast(T.done, 1800);
   for (let i = 0; i < 26; i++) parts.push({ t: 0, life: rr(1.2, 2), x: W / 2 + rr(-W * .3, W * .3), y: H * 0.3, vx: rr(-120, 120), vy: rr(-260, -60), c: pick(['#ffc83d', '#ff8fb1', '#7ec8ff', '#8fe0b0', '#b79bff']), s: rr(10, 20), star: true });
   gp(false);
-  setTimeout(() => { if (document.hidden) { round++; newRound(); return; } round++; newRound(); gp(true); }, 2200);
+  const r0 = gen; setTimeout(() => { if (r0 !== gen) return; if (document.hidden) { round++; newRound(); return; } round++; newRound(); gp(true); }, 2200);
 }
 
 /* ---------- Efeitos ---------- */
@@ -304,15 +355,17 @@ function release(e) {
   let hit = null, bd = 1e9;
   for (const a of animals) { if (a.fed) continue; const m = mouthPos(a), d = Math.hypot(f.x - m.x, f.y - m.y), inside = Math.abs(f.x - a.x) < a.w * 0.55 && f.y > a.by - a.h * 1.05 && f.y < a.by; if ((inside || d < a.sz * 0.4) && d < bd) { bd = d; hit = a; } }
   if (!hit) { f.back = 1; return; }
-  if (FOOD_OF[hit.k] === f.k) feed(hit, f); else { hit.noT = 0; f.back = 1; sNo(); toast(pick(T.no), 1600); }
+  if ((mode === 'food' ? FOOD_OF[hit.k] : hit.k) === f.k) feed(hit, f); else { hit.noT = 0; f.back = 1; sNo(); toast(pick(T.no), 1600); }
 }
 cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 function feed(a, f) {
-  const m = mouthPos(a); f.fly = { t: 0, x0: f.x, y0: f.y, x1: m.x, y1: m.y }; a.fed = true; a.eatT = 0; stars++; hud(); sChomp();
-  const msg = T.eat[a.k]; toast(msg, 2800); speak(msg);
+  const m = mouthPos(a); f.to = a; f.fly = { t: 0, x0: f.x, y0: f.y, x1: m.x, y1: m.y };
+  if (mode === 'mom') { f.fly.x1 = a.x + (a.x < W / 2 ? 1 : -1) * a.w * 0.36; f.fly.y1 = a.by - a.h * 0.22; }
+  if (mode === 'shadow') { f.fly.x1 = a.x; f.fly.y1 = a.by - a.h / 2; } a.fed = true; a.eatT = 0; stars++; hud(); sChomp();
+  const msg = mode === 'food' ? T.eat[a.k] : say(M[mode], mode === 'mom' ? babyOf(a.k) : a.k); toast(msg, 2800); speak(msg);
   setTimeout(() => { for (let i = 0; i < 5; i++) setTimeout(() => heart(m.x, m.y - a.h * 0.2), i * 90); }, 300);
-  if (++roundDone >= animals.length) setTimeout(endRound, 1900);
+  const g0 = gen; if (++roundDone >= animals.length) setTimeout(() => { if (g0 === gen) endRound(); }, 1900);
 }
 
 /* ---------- Loop ---------- */
@@ -322,11 +375,12 @@ function update(dt) {
     a.born = Math.min(1, a.born + dt / 0.45);
     a.idleT -= dt; if (a.idleT < 0) { a.hopT = 0; a.idleT = rr(3, 6.5); }
     if (a.hopT >= 0) { a.hopT += dt; if (a.hopT > 0.55) a.hopT = -1; }
-    if (a.eatT >= 0) { a.eatT += dt; if (a.eatT < 1.2 && Math.random() < dt * 14) crumb(a); if (a.eatT > 2) a.eatT = -1; }
+    if (a.eatT >= 0) { a.eatT += dt; if (mode === 'food' && a.eatT < 1.2 && Math.random() < dt * 14) crumb(a); if (a.eatT > 2) a.eatT = -1; }
     if (a.noT >= 0) { a.noT += dt; if (a.noT > 0.7) a.noT = -1; }
     if (a.jig > 0) a.jig -= dt;
   }
   for (const f of foods) {
+    if (f.used) continue;
     if (f.fly) { f.fly.t += dt / 0.35; const t = Math.min(1, f.fly.t), e = t * t * (3 - 2 * t); f.x = f.fly.x0 + (f.fly.x1 - f.fly.x0) * e; f.y = f.fly.y0 + (f.fly.y1 - f.fly.y0) * e - Math.sin(t * Math.PI) * 30; if (t >= 1) { f.used = true; f.fly = null; } }
     else if (f.back && !f.drag) { f.x += (f.hx - f.x) * Math.min(1, dt * 12); f.y += (f.hy - f.y) * Math.min(1, dt * 12); if (Math.hypot(f.hx - f.x, f.hy - f.y) < 1.5) { f.x = f.hx; f.y = f.hy; f.back = 0; } }
   }
@@ -334,7 +388,7 @@ function update(dt) {
 }
 function drawHeart(x, y, s, c, al) { ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y + s * 0.35); ctx.bezierCurveTo(x - s, y - s * 0.3, x - s * 0.5, y - s * 0.9, x, y - s * 0.35); ctx.bezierCurveTo(x + s * 0.5, y - s * 0.9, x + s, y - s * 0.3, x, y + s * 0.35); ctx.fill(); ctx.restore(); }
 function drawStar(x, y, s, c, al, rot) { ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.45 : s; const a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
-function put(img, x, y, w, h) { if (img && img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h); }
+function put(img, x, y, w, h) { if (img && (img.getContext || (img.complete && img.naturalWidth))) ctx.drawImage(img, x, y, w, h); }
 function render() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   if (IMG.bg && IMG.bg.complete && IMG.bg.naturalWidth) ctx.drawImage(IMG.bg, 0, 0, W, H); else { ctx.fillStyle = '#ffeedd'; ctx.fillRect(0, 0, W, H); }
@@ -346,22 +400,24 @@ function render() {
     if (a.noT >= 0) { const d = 1 - a.noT / 0.7; ox += Math.sin(a.noT * 28) * a.w * 0.07 * d; rot += Math.sin(a.noT * 28) * 0.07 * d; }
     if (a.jig > 0) { oy -= Math.abs(Math.sin(a.jig * 9)) * a.h * 0.09; rot += Math.sin(a.jig * 18) * 0.09; }
     if (a.eatT >= 0) {
-      if (a.eatT < 1.2) { const c = Math.abs(Math.sin(a.eatT * 11)); sy *= 1 - c * 0.07; sx *= 1 + c * 0.05; }   // mastigar
-      else { const u = (a.eatT - 1.2) / 0.8; oy -= Math.abs(Math.sin(u * Math.PI * 2)) * a.h * 0.12; rot += Math.sin(u * Math.PI * 4) * 0.08; } // comemorar
+      if (a.eatT < 1.2 && mode === 'food') { const c = Math.abs(Math.sin(a.eatT * 11)); sy *= 1 - c * 0.07; sx *= 1 + c * 0.05; }   // mastigar
+      else if (a.eatT >= 1.2) { const u = (a.eatT - 1.2) / 0.8; oy -= Math.abs(Math.sin(u * Math.PI * 2)) * a.h * 0.12; rot += Math.sin(u * Math.PI * 4) * 0.08; } // comemorar
     }
     if (!a.fed && drag) { const dx = drag.f.x - a.x, d = Math.hypot(dx, drag.f.y - (a.by - a.h * 0.5)); near = Math.max(0, 1 - d / (a.sz * 1.1)); rot += Math.max(-1, Math.min(1, dx / a.w)) * near * 0.12; sx *= 1 + near * 0.08; sy *= 1 + near * 0.08; }
     if (FR[a.k]) { ctx.fillStyle = 'rgba(120,80,60,.14)'; ctx.beginPath(); ctx.ellipse(a.x, a.by - a.h * 0.015, a.w * 0.44, a.h * 0.04, 0, 0, 7); ctx.fill(); }
     ctx.save(); ctx.translate(a.x + ox, a.by + oy); ctx.rotate(rot); ctx.scale(sx, sy);
     put(frame(a, near), -a.w / 2, -a.h, a.w, a.h); ctx.restore();
   }
-  const g = Math.min(H * 0.2, 150); ctx.fillStyle = '#f5cf9d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
+  const g = Math.min(H * (mode === 'food' ? 0.2 : 0.23), mode === 'food' ? 150 : 180); ctx.fillStyle = '#f5cf9d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
+  if (mode !== "menu") {
   const ty = H - g * 0.95; ctx.beginPath(); ctx.roundRect(W * 0.03, ty, W * 0.94, g * 0.9, 26); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fff4dc'; ctx.beginPath(); ctx.roundRect(W * 0.05, ty + g * 0.1, W * 0.9, g * 0.7, 20); ctx.fill();
+  ctx.fillStyle = '#fff4dc'; ctx.beginPath(); ctx.roundRect(W * 0.05, ty + g * 0.1, W * 0.9, g * 0.7, 20); ctx.fill(); }
   for (const f of foods) {
-    if (f.used) continue; const hop = (!f.drag && !f.fly && idle > 7 && animals.some(a => !a.fed && FOOD_OF[a.k] === f.k)) ? Math.abs(Math.sin(now * 5 + f.hx)) * f.sz * 0.18 : 0;
-    const s = f.sz * (f.drag ? 1.25 : 1) * (f.fly ? 1 - Math.min(1, f.fly.t) * 0.7 : 1);
-    if (f.drag) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(f.x, f.y + s * 0.5, s * 0.38, s * 0.1, 0, 0, 7); ctx.fill(); }
-    const im = IMG.f[f.k], ar = im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1, fw = ar >= 1 ? s : s * ar, fh = ar >= 1 ? s / ar : s;
+    if (f.used && mode !== 'mom') continue; const hop = (!f.drag && !f.fly && idle > 7 && animals.some(a => !a.fed && (mode === 'food' ? FOOD_OF[a.k] : a.k) === f.k)) ? Math.abs(Math.sin(now * 5 + f.hx)) * f.sz * 0.18 : 0;
+    const shrink = mode === 'mom' ? (f.to ? Math.max(0, 1 - f.to.h * 0.46 / f.sz) : 0) : mode === 'shadow' ? (f.to ? 1 - Math.max(f.to.w, f.to.h) / f.sz : 0) : 0.7;
+    const s = f.sz * (f.drag ? 1.2 : 1) * (f.fly ? 1 - Math.min(1, f.fly.t) * shrink : f.used ? 1 - shrink : 1);
+    if (f.drag && !f.used) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(f.x, f.y + s * 0.5, s * 0.38, s * 0.1, 0, 0, 7); ctx.fill(); }
+    const im = f.used ? (babyOf(f.k) === 'chick' ? CHICK.happy : FR[f.k].happy) : itemImg(f), ar = im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1, fw = ar >= 1 ? s : s * ar, fh = ar >= 1 ? s / ar : s;
     put(im, f.x - fw / 2, f.y - fh / 2 - hop, fw, fh);
   }
   for (const p of parts) { const k = p.t / p.life, al = 1 - k * k; if (p.heart) drawHeart(p.x, p.y, p.s, p.c, al); else drawStar(p.x, p.y, p.s, p.c, al, p.t * 4); }
@@ -371,23 +427,35 @@ function startLoop() { if (running) return; running = true; last = performance.n
 function stopLoop() { running = false; cancelAnimationFrame(rafId); }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { stopLoop(); try { speechSynthesis.cancel(); } catch (e) {} if (AC) AC.suspend().catch(() => {}); gp(false); }
-  else { startLoop(); if (AC && !muted) AC.resume().catch(() => {}); gp(true); }
+  else { startLoop(); if (AC && !muted) AC.resume().catch(() => {}); gp(mode !== 'menu'); }
 });
 window.addEventListener('resize', onResize); window.addEventListener('orientationchange', onResize);
-layout(); newRound(); startLoop();
-setTimeout(() => toast(T.hint, 3400), 600);
+let gen = 0;
+const menuEl = document.getElementById('menu'), homeEl = document.getElementById('home');
+document.getElementById('mtitle').textContent = M.title;
+function enter(m) {
+  gen++; mode = m; drag = null; parts = []; animals = []; foods = []; round = 1; bag = [];
+  clearTimeout(toastT); toastEl.style.opacity = 0; try { speechSynthesis.cancel(); } catch (e) {}
+  const inMenu = m === 'menu';
+  menuEl.style.display = inMenu ? 'flex' : 'none'; homeEl.style.display = inMenu ? 'none' : 'grid'; hudEl.style.display = inMenu ? 'none' : 'flex';
+  if (!inMenu) { newRound(); const g0 = gen; setTimeout(() => { if (g0 === gen) toast(M.hint[m], 3200); }, 400); }
+  gp(!inMenu && !document.hidden);
+}
+document.querySelectorAll('.card').forEach(c => { c.lastElementChild.textContent = M.cards[c.dataset.m]; c.addEventListener('click', () => { audio(); sPickUp(); speak(M.cards[c.dataset.m]); enter(c.dataset.m); }); });
+homeEl.addEventListener('click', () => { audio(); enter('menu'); });
+layout(); enter('menu'); startLoop();
 
 </script>
 <script>
 KruujLoader.start({
-  gameName: 'Quem Come O Quê?',
-  tagline: 'Dê a comidinha certa para cada amiguinho!',
+  gameName: 'Amiguinhos Kruuj',
+  tagline: 'Lanche, mamãe e filhote, e sombras!',
   tips: ['Arraste a comida até a boquinha do bichinho.', 'O ratinho adora queijo. E o ursinho?'],
   splash: 2200,
   minTime: 3000,
   onComplete() {
     if (window.KruujSDK) {
-      window.KruujSDK.init().then(() => { window.KruujSDK.gameLoadingFinished(); gp(!document.hidden); }).catch(() => {});
+      window.KruujSDK.init().then(() => { window.KruujSDK.gameLoadingFinished(); gp(mode !== 'menu' && !document.hidden); }).catch(() => {});
     }
     try { window.parent.postMessage({ type: 'game_loaded', gameSlug: 'kruuj-baby-feeding' }, '*'); } catch (e) {}
   }

@@ -14,6 +14,9 @@ import { DevelopersModal } from './developers/DevelopersModal';
 import { DevelopersPage } from './developers/DevelopersPage';
 import { defaultGamesCatalog, Game } from './defaultCatalog';
 
+// Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
+const publishedCatalog = defaultGamesCatalog.filter(g => g.statusEditorial === 'publicado');
+
 
 
 interface UserProfile {
@@ -575,7 +578,7 @@ export default function App() {
     }
     return 'home';
   });
-  const [games, setGames] = useState<Game[]>(defaultGamesCatalog);
+  const [games, setGames] = useState<Game[]>(publishedCatalog);
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
   const [categories, setCategories] = useState<string[]>(['Tudo', 'Arcade', 'Memória', 'Ação', 'Educacional', 'Corrida', 'Puzzle', 'Aventura']);
   const [activeCategory, setActiveCategory] = useState<string>('Tudo');
@@ -1335,10 +1338,10 @@ export default function App() {
       if (response.ok) {
         const apiGames: Game[] = await response.json();
         // Filtra estritamente os jogos físicos reais eliminando quaisquer fictícios
-        const validSlugs = new Set(defaultGamesCatalog.map(g => g.slug));
+        const validSlugs = new Set(publishedCatalog.map(g => g.slug));
         const filteredApiGames = apiGames.filter(g => validSlugs.has(g.slug));
         const apiSlugs = new Set(filteredApiGames.map(g => g.slug));
-        const missingFromApi = defaultGamesCatalog.filter(m => !apiSlugs.has(m.slug));
+        const missingFromApi = publishedCatalog.filter(m => !apiSlugs.has(m.slug));
         const defaultMap = new Map(defaultGamesCatalog.map(d => [d.slug, d]));
         const enrichedApiGames = filteredApiGames.map(g => ({
           ...g,
@@ -1350,7 +1353,7 @@ export default function App() {
       }
     } catch (err) {
       console.warn('API não disponível no momento. Utilizando catálogo base no frontend.');
-      setGames(defaultGamesCatalog);
+      setGames(publishedCatalog);
     }
   };
 
