@@ -1255,8 +1255,10 @@ function drawTitle(){
   drawAura(480,470,1.5,(Math.floor(tm/2)%3)+1,1);drawFigure(ctx,480,470,1.5,ch,pose);}
   ctx.save();ctx.shadowColor='#b36bff';ctx.shadowBlur=30;txt('KRUUJ',480,88,100,'#fff');ctx.restore();
   ctx.save();const g=ctx.createLinearGradient(0,120,0,200);g.addColorStop(0,'#fff3a8');g.addColorStop(1,'#ff9a2a');ctx.shadowColor='#ffd23f';ctx.shadowBlur=36;txt('AURA',480,172,110,g);ctx.restore();
-  txt('O campeonato de quem nasceu pra farmar aura',480,236,22,'#dfe6ff','center',null,'600');
-  button(380,268,200,58,'JOGAR',goPlay);
+  txt('O campeonato de quem nasceu pra farmar aura',480,230,22,'#dfe6ff','center',null,'600');
+  button(240,262,220,58,'JOGAR (SOLO)',goPlay);
+  button(490,262,240,58,'⚡ ONLINE (LOBBY)',()=>{initAudio();AuraLobby.open();},['#ff4fd8','#8a3bff']);
+  txt('Duelo de dança 1v1 com código de sala ou modo história solo',480,336,15,'#ffd23f','center',null,'700');
   if(G3.on)button(770,466,170,40,'GRÁFICOS: '+['BAIXO','MÉDIO','ALTO'][G3.q],()=>{G3.manual=true;setQ((G3.q+1)%3);if(G3.builtLv!=null)build3D(G3.builtLv);},['#4c5a8a','#262e50']);
   drawParts();
   txt('clique, toque ou use ESPAÇO pra dançar',480,516,16,'#aab3d8','center',null,'600');
@@ -1281,7 +1283,9 @@ function drawSelect(){
     {let fs=14;const ff=()=>'800 '+fs+'px Nunito,Arial,sans-serif';ctx.font=ff();while(fs>10&&ctx.measureText(ch.sub).width>w-24){fs--;ctx.font=ff();}txt(ch.sub,x+w/2,ty+30,fs,'#cfd6ff','center',null,'800');}
   });
   drawParts();
-  button(20,480,190,40,'MODO: '+(save.mode==='coop'?'COOP 2P':'SOLO'),()=>{save.mode=save.mode==='coop'?'solo':'coop';if(save.mode==='coop'&&save.char2==null)save.char2=(save.char+1)%4;persist();if(save.mode==='coop'&&!save.name2)openName();},['#4c5a8a','#262e50']);
+  button(20,480,180,40,'MODO: '+(save.mode==='coop'?'COOP 2P':'SOLO'),()=>{save.mode=save.mode==='coop'?'solo':'coop';if(save.mode==='coop'&&save.char2==null)save.char2=(save.char+1)%4;persist();if(save.mode==='coop'&&!save.name2)openName();},['#4c5a8a','#262e50']);
+  button(210,480,150,40,'⚡ ONLINE',()=>AuraLobby.open(),['#ff4fd8','#8a3bff']);
+  button(380,466,200,56,'BORA!',toMap);
   button(750,480,190,40,'NOME: '+(save.name||'—'),openName,['#4c5a8a','#262e50']);
   if(save.mode==='coop'){const c2=CHARS[save.char2==null?(save.char+1)%4:save.char2];button(20,432,190,40,'P2: '+c2.name.toUpperCase()+' ▸',()=>{save.char2=((save.char2==null?(save.char+1)%4:save.char2)+1)%4;persist();},['#2a6fd6','#18348a']);}
   button(380,466,200,56,'BORA!',toMap);
