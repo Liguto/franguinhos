@@ -895,6 +895,7 @@ export default function App() {
     }
   });
   const [isPartyModalOpen, setIsPartyModalOpen] = useState<boolean>(false);
+  const [partyTab, setPartyTab] = useState<'create' | 'join'>('create');
   const [partyJoinInput, setPartyJoinInput] = useState<string>('');
   const [partyError, setPartyError] = useState<string>('');
   const [isCopiedPartyLink, setIsCopiedPartyLink] = useState<boolean>(false);
@@ -5949,145 +5950,186 @@ export default function App() {
         </div>
       )}
 
-      {/* --- MODAL GLOBAL: JOGAR COM AMIGOS (LOBBY ONLINE) --- */}
+      {/* --- MODAL GLOBAL: JOGAR COM AMIGOS (LOBBY ONLINE REDESENHADO) --- */}
       {isPartyModalOpen && (
         <div className="modal-backdrop kruuj-party-backdrop" style={{ zIndex: 1000000000, position: 'fixed', inset: 0 }}>
-          <div className="glass-panel modal-content kruuj-party-modal text-center" style={{ position: 'relative', zIndex: 1000000005, maxWidth: '480px' }}>
-            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 font-black">
-                  <Users className="w-4 h-4" />
-                </div>
-                <h3 className="text-lg font-black text-white">Jogar com Amigos (Online)</h3>
+          <div className="glass-panel modal-content kruuj-party-modal-v2" style={{ position: 'relative', zIndex: 1000000005, maxWidth: '460px' }}>
+            {/* Header Gamer */}
+            <div className="kruuj-party-modal-head">
+              <div className="kruuj-party-head-badge">
+                <span className="kruuj-party-head-sparkle">⚡</span>
+                <span>MULTIPLAYER KRUUJ</span>
               </div>
               <button 
                 type="button" 
-                className="text-gray-400 hover:text-white p-1"
+                className="kruuj-party-close-icon"
                 onClick={() => { setIsPartyModalOpen(false); setPartyError(''); }}
+                title="Fechar"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {activeParty ? (
-              /* ESTADO: SALA JÁ CRIADA OU CONECTADA */
-              <div className="space-y-4 text-left">
-                <div className="p-4 rounded-2xl bg-purple-950/30 border border-purple-500/30 text-center">
-                  <span className="text-xs font-bold text-purple-300 block mb-1">CÓDIGO DA SUA SALA:</span>
-                  <div className="text-4xl font-black font-mono text-yellow-400 tracking-widest my-1">
-                    {activeParty.code}
+              /* ESTADO: SALA CRIADA OU CONECTADA (VISUAL DUELO / VS) */
+              <div className="kruuj-party-connected-view space-y-4">
+                <div className="kruuj-party-code-card">
+                  <span className="kruuj-party-code-tag">CÓDIGO DA SALA</span>
+                  <div className="kruuj-party-digits-row">
+                    {activeParty.code.split('').map((char, i) => (
+                      <div key={i} className="kruuj-party-digit-box">
+                        {char}
+                      </div>
+                    ))}
                   </div>
-                  <p className="text-xs text-gray-300 mt-2">
-                    Envie o código para seu amigo ou copie o link direto para ele abrir no navegador!
+                  <p className="kruuj-party-code-hint">
+                    Envie o código para seu amigo ou clique no botão abaixo para copiar o link direto do WhatsApp!
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-center">
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <span className="text-[10px] font-bold text-gray-400 block">JOGADOR 1 (LÍDER)</span>
-                    <strong className="text-sm font-bold text-yellow-300">{activeParty.hostName}</strong>
-                    <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
-                      {activeParty.isHost ? 'VOCÊ' : 'LÍDER'}
+                {/* Duelo / Jogadores na Sala */}
+                <div className="kruuj-party-vs-grid">
+                  <div className="kruuj-party-player-card is-host">
+                    <span className="kruuj-party-role-tag">👑 LÍDER</span>
+                    <strong className="kruuj-party-player-name">{activeParty.hostName}</strong>
+                    <span className="kruuj-party-status-tag is-ready">
+                      {activeParty.isHost ? 'VOCÊ' : 'PRONTO'}
                     </span>
                   </div>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
-                    <span className="text-[10px] font-bold text-gray-400 block">JOGADOR 2 (RIVAL)</span>
-                    <strong className="text-sm font-bold text-white">
-                      {activeParty.guestName || 'AGUARDANDO...'}
+
+                  <div className="kruuj-party-vs-badge">VS</div>
+
+                  <div className={`kruuj-party-player-card is-guest ${activeParty.guestName ? 'is-connected' : 'is-waiting'}`}>
+                    <span className="kruuj-party-role-tag">🎮 CONVIDADO</span>
+                    <strong className="kruuj-party-player-name">
+                      {activeParty.guestName || 'ESPERANDO...'}
                     </strong>
-                    <span className={`inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full font-bold ${activeParty.guestName ? 'bg-emerald-500/20 text-emerald-300' : 'bg-yellow-500/20 text-yellow-300'}`}>
-                      {activeParty.guestName ? (activeParty.isHost ? 'CONECTADO!' : 'VOCÊ') : 'ESPERANDO...'}
+                    <span className={`kruuj-party-status-tag ${activeParty.guestName ? 'is-ready' : 'is-waiting'}`}>
+                      {activeParty.guestName ? (activeParty.isHost ? 'CONECTADO!' : 'VOCÊ') : 'AGUARDANDO...'}
                     </span>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2">
+                <div className="space-y-2.5 pt-2">
                   <button
                     type="button"
-                    className="btn-primary w-full justify-center py-2.5 rounded-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-white flex items-center gap-2"
+                    className="kruuj-party-btn-primary"
                     onClick={() => copyPartyInviteLink(activeParty.code)}
                   >
                     <Share2 className="w-4 h-4" />
-                    <span>{isCopiedPartyLink ? 'LINK COPIADO COM SUCESSO! ✓' : 'COPIAR LINK DE CONVITE'}</span>
+                    <span>{isCopiedPartyLink ? 'LINK COPIADO COM SUCESSO! ✓' : 'COPIAR LINK DO WHATSAPP'}</span>
                   </button>
 
                   <button
                     type="button"
-                    className="btn-secondary w-full justify-center py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-white border-white/10"
+                    className="kruuj-party-btn-catalog"
                     onClick={() => setIsPartyModalOpen(false)}
                   >
-                    Escolher Jogo no Catálogo
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>BORA! ESCOLHER JOGO NO CATÁLOGO</span>
                   </button>
 
                   <button
                     type="button"
-                    className="text-xs text-red-400 hover:text-red-300 underline block mx-auto pt-1"
+                    className="kruuj-party-btn-leave-link"
                     onClick={handleLeaveParty}
                   >
-                    Encerrar / Sair da Sala
+                    Encerrar e Sair da Sala
                   </button>
                 </div>
               </div>
             ) : (
-              /* ESTADO: NENHUMA SALA ATIVA AINDA (CRIAR OU ENTRAR) */
-              <div className="space-y-4">
-                <p className="text-xs text-gray-300 text-left">
-                  Conecte-se com um amigo para jogar os títulos multiplayer do KRUUJ juntos em tempo real!
-                </p>
-
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-950/40 to-black/60 border border-purple-500/20 text-left">
-                  <h4 className="text-sm font-black text-purple-300 flex items-center gap-1.5 mb-1">
-                    <span>👑</span> Criar uma Nova Sala
-                  </h4>
-                  <p className="text-xs text-gray-400 mb-3">
-                    Gera um código e link exclusivo para convidar alguém no WhatsApp ou Discord.
-                  </p>
+              /* ESTADO: NENHUMA SALA ATIVA (ABAS TÁTEIS: CRIAR SALA vs ENTRAR COM CÓDIGO) */
+              <div className="kruuj-party-initial-view space-y-4">
+                {/* Seletor de Abas Gamer */}
+                <div className="kruuj-party-tab-selector">
                   <button
                     type="button"
-                    className="btn-primary w-full justify-center py-2.5 rounded-xl font-extrabold bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20"
-                    onClick={handleCreateParty}
+                    className={`kruuj-party-tab-item ${partyTab === 'create' ? 'is-active' : ''}`}
+                    onClick={() => { setPartyTab('create'); setPartyError(''); }}
                   >
-                    ⚡ CRIAR SALA ONLINE
+                    <span>👑</span>
+                    <span>Criar Sala</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`kruuj-party-tab-item ${partyTab === 'join' ? 'is-active' : ''}`}
+                    onClick={() => { setPartyTab('join'); setPartyError(''); }}
+                  >
+                    <span>🎮</span>
+                    <span>Entrar com Código</span>
                   </button>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-black/40 border border-white/10 text-left">
-                  <h4 className="text-sm font-black text-cyan-300 flex items-center gap-1.5 mb-1">
-                    <span>🎮</span> Entrar com Código
-                  </h4>
-                  <p className="text-xs text-gray-400 mb-2">
-                    Recebeu um código de 4 dígitos de um amigo? Digite abaixo:
-                  </p>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      maxLength={4}
-                      className="input-field text-center font-mono font-black text-lg tracking-widest uppercase py-2 flex-1 bg-black/60 border-cyan-500/30 text-cyan-300 rounded-xl"
-                      placeholder="EX: AURA"
-                      value={partyJoinInput}
-                      onChange={(e) => {
-                        setPartyJoinInput(e.target.value.toUpperCase());
-                        setPartyError('');
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleJoinParty(partyJoinInput);
-                        }
-                      }}
-                    />
+                {partyTab === 'create' ? (
+                  /* ABA: CRIAR SALA */
+                  <div className="kruuj-party-tab-content space-y-4 text-center">
+                    <div className="kruuj-party-feature-card">
+                      <div className="kruuj-party-icon-circle">
+                        <Users className="w-6 h-6 text-purple-300" />
+                      </div>
+                      <h4 className="text-base font-black text-white mt-2">Batalha em Tempo Real</h4>
+                      <p className="text-xs text-gray-300 mt-1 leading-relaxed">
+                        Crie uma sala exclusiva com 1 clique e compartilhe o link de convite no WhatsApp para jogarem juntos em 2 segundos!
+                      </p>
+                    </div>
+
                     <button
                       type="button"
-                      className="btn-secondary px-4 font-black rounded-xl border-cyan-500/30 hover:border-cyan-500 text-cyan-300"
-                      onClick={() => handleJoinParty(partyJoinInput)}
+                      className="kruuj-party-btn-epic"
+                      onClick={handleCreateParty}
                     >
-                      ENTRAR
+                      <Zap className="w-5 h-5 fill-current" />
+                      <span>CRIAR SALA ONLINE AGORA</span>
                     </button>
                   </div>
-                  {partyError && (
-                    <p className="text-xs font-bold text-red-400 mt-2">{partyError}</p>
-                  )}
-                </div>
+                ) : (
+                  /* ABA: ENTRAR COM CÓDIGO */
+                  <div className="kruuj-party-tab-content space-y-4 text-center">
+                    <div className="kruuj-party-feature-card">
+                      <h4 className="text-base font-black text-cyan-300">Digite o Código da Sala</h4>
+                      <p className="text-xs text-gray-300 mt-1">
+                        Recebeu um código de 4 letras de um amigo? Digite abaixo:
+                      </p>
+
+                      <div className="mt-4">
+                        <input
+                          type="text"
+                          maxLength={4}
+                          className="kruuj-party-pin-input"
+                          placeholder="EX: AURA"
+                          autoFocus
+                          value={partyJoinInput}
+                          onChange={(e) => {
+                            setPartyJoinInput(e.target.value.toUpperCase());
+                            setPartyError('');
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleJoinParty(partyJoinInput);
+                            }
+                          }}
+                        />
+                      </div>
+
+                      {partyError && (
+                        <div className="kruuj-party-error-badge mt-2">
+                          {partyError}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="kruuj-party-btn-cyan"
+                      onClick={() => handleJoinParty(partyJoinInput)}
+                    >
+                      <span>CONECTAR NA SALA</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

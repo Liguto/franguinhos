@@ -7963,3 +7963,388 @@ html, body {
     justify-content: flex-start;
   }
 }
+
+/* ==========================================================================
+   MODAL JOGAR COM AMIGOS (REDESENHO PREMIUM V2)
+   ========================================================================== */
+.kruuj-party-modal-v2 {
+  background: linear-gradient(145deg, rgba(24, 18, 48, 0.96) 0%, rgba(10, 8, 22, 0.98) 100%) !important;
+  border: 1.5px solid rgba(168, 85, 247, 0.4) !important;
+  border-radius: 28px !important;
+  padding: 24px !important;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 45px rgba(168, 85, 247, 0.22) !important;
+}
+
+.kruuj-party-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.kruuj-party-head-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 99px;
+  padding: 5px 14px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #e9d5ff;
+}
+
+.kruuj-party-head-sparkle {
+  color: #ffd23f;
+}
+
+.kruuj-party-close-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kruuj-party-close-icon:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+/* Seletor de Abas Gamer */
+.kruuj-party-tab-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 4px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kruuj-party-tab-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kruuj-party-tab-item.is-active {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35) 0%, rgba(236, 72, 153, 0.25) 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.25);
+}
+
+.kruuj-party-feature-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 20px 16px;
+}
+
+.kruuj-party-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.3) 0%, rgba(236, 72, 153, 0.2) 100%);
+  border: 1.5px solid rgba(168, 85, 247, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+}
+
+.kruuj-party-btn-epic {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #8338fc 0%, #ff4fd8 100%);
+  border: none;
+  color: #ffffff;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 8px 25px rgba(131, 56, 252, 0.35);
+}
+
+.kruuj-party-btn-epic:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(255, 79, 216, 0.45);
+}
+
+.kruuj-party-btn-epic:active {
+  transform: scale(0.98);
+}
+
+/* Input PIN Arcade */
+.kruuj-party-pin-input {
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  text-align: center;
+  font-family: 'Outfit', monospace, sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.35em;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 2px solid rgba(40, 154, 253, 0.45);
+  color: #7be3ff;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 20px rgba(40, 154, 253, 0.15);
+  outline: none;
+  text-transform: uppercase;
+}
+
+.kruuj-party-pin-input:focus {
+  border-color: #289afd;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 25px rgba(40, 154, 253, 0.35);
+}
+
+.kruuj-party-error-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.kruuj-party-btn-cyan {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  border: none;
+  color: #ffffff;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.3);
+}
+
+.kruuj-party-btn-cyan:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(2, 132, 199, 0.45);
+}
+
+/* Card de Código de Sala Ativa */
+.kruuj-party-code-card {
+  background: rgba(131, 56, 252, 0.12);
+  border: 1.5px solid rgba(131, 56, 252, 0.35);
+  border-radius: 20px;
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.kruuj-party-code-tag {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #d8b4fe;
+}
+
+.kruuj-party-digits-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+
+.kruuj-party-digit-box {
+  width: 52px;
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255, 210, 63, 0.6);
+  color: #ffd23f;
+  font-family: 'Outfit', monospace, sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(255, 210, 63, 0.25);
+}
+
+.kruuj-party-code-hint {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Duelo VS Grid */
+.kruuj-party-vs-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.kruuj-party-player-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kruuj-party-player-card.is-host {
+  border-color: rgba(255, 210, 63, 0.3);
+  background: rgba(255, 210, 63, 0.04);
+}
+
+.kruuj-party-player-card.is-connected {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.kruuj-party-role-tag {
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.kruuj-party-player-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kruuj-party-status-tag {
+  display: inline-block;
+  align-self: center;
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.kruuj-party-status-tag.is-ready {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.kruuj-party-status-tag.is-waiting {
+  background: rgba(255, 210, 63, 0.15);
+  color: #fde047;
+}
+
+.kruuj-party-vs-badge {
+  font-family: 'Lilita One', 'Arial Black', sans-serif;
+  font-size: 1.1rem;
+  color: #ff4fd8;
+  text-shadow: 0 0 12px rgba(255, 79, 216, 0.5);
+}
+
+.kruuj-party-btn-primary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+  color: #ffffff;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.kruuj-party-btn-primary:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+}
+
+.kruuj-party-btn-catalog {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #8338fc 0%, #6366f1 100%);
+  border: none;
+  color: #ffffff;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 4px 15px rgba(131, 56, 252, 0.25);
+}
+
+.kruuj-party-btn-catalog:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(131, 56, 252, 0.4);
+}
+
+.kruuj-party-btn-leave-link {
+  background: none;
+  border: none;
+  color: #f87171;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  display: block;
+  margin: 6px auto 0;
+  padding: 4px;
+  transition: color 0.15s ease;
+}
+
+.kruuj-party-btn-leave-link:hover {
+  color: #ef4444;
+}
