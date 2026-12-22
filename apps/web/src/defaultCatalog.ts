@@ -127,7 +127,7 @@ export   const defaultGamesCatalog: Game[] = [
       controls: { mouse: true, teclado: false, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',
-      statusEditorial: 'publicado',
+      statusEditorial: 'arquivado',
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
@@ -295,7 +295,7 @@ export   const defaultGamesCatalog: Game[] = [
       controls: { mouse: true, teclado: false, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',
-      statusEditorial: 'publicado',
+      statusEditorial: 'arquivado',
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
@@ -484,7 +484,7 @@ export   const defaultGamesCatalog: Game[] = [
       controls: { mouse: true, teclado: false, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',
-      statusEditorial: 'publicado',
+      statusEditorial: 'arquivado',
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
