@@ -1,1213 +1,795 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <title>KRUUJ SEARCH – Kruuj Studio</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <script src="/sdk/v1/kruuj-sdk.js"></script>
-  <script src="/sdk/v1/kruuj-loader.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>KRUUJ Search</title>
+<script src="/sdk/v1/kruuj-sdk.js"></script>
+<script src="/sdk/v1/kruuj-loader.js"></script>
+<style>
+:root{--bg:#080b24;--pur:#8338fc;--blu:#289afd;--amb:#fda41d;--lav:#d9d4fd;--ink:#1a214c;--tc:#8338fc;--cs:36px}
+*{box-sizing:border-box;margin:0;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:'Outfit',system-ui,sans-serif}
+body{background:radial-gradient(700px 420px at 10% -5%,rgba(131,56,252,.55),transparent),radial-gradient(620px 420px at 100% 10%,rgba(40,154,253,.32),transparent),radial-gradient(600px 400px at 50% 115%,color-mix(in srgb,var(--tc) 30%,transparent),transparent),var(--bg)}
+button{font:inherit;color:#fff;border:0;cursor:pointer;background:rgba(217,212,253,.12);border-radius:14px;font-weight:800;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+[hidden]{display:none!important}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#app{height:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
+header{display:flex;align-items:center;gap:8px;padding-left:56px;height:44px;flex:none}
+#tname{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-weight:800;font-size:1.05rem;white-space:nowrap;overflow:hidden}
+.pill{background:rgba(22,27,72,.75);border:1px solid rgba(131,56,252,.5);border-radius:999px;padding:5px 10px;font-weight:800;font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:420px){#tname{font-size:.86rem;white-space:normal;line-height:1.1}header{gap:5px}.pill{padding:4px 7px;font-size:.74rem}}
+#lv{background:linear-gradient(90deg,var(--pur),var(--blu));border:0}
+#bMenu{width:44px;height:40px;font-size:1.2rem}
+#prog{height:8px;border-radius:9px;background:rgba(217,212,253,.15);flex:none;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--tc),#3ddc97);transition:width .4s}
+#main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#board{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+#grid{display:grid;gap:3px}
+.cell{position:relative;width:var(--cs);height:var(--cs);border-radius:calc(var(--cs)*.2);background:linear-gradient(160deg,#fff,#e8e3ff);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--cs)*.56);box-shadow:0 3px 0 rgba(10,12,45,.6);cursor:pointer}.cell.in{animation:pop .35s backwards}
+.cell.no{visibility:hidden}
+.cell sup{position:absolute;top:1px;left:3px;font-size:max(8px,calc(var(--cs)*.24));color:#6a5aa8;font-weight:800;line-height:1}
+.cell.hl{background:linear-gradient(160deg,#d6ecff,#aed6ff)}
+.cell.cur{background:linear-gradient(160deg,#ffe38a,var(--amb));box-shadow:0 0 0 3px #fff,0 0 18px var(--amb);z-index:2}
+.cell.given{color:#7a3ff2}
+.cell.ok{background:linear-gradient(160deg,#c9ffe4,#5fe3a6);color:#064a2c}
+.cell.ok.cur{box-shadow:0 0 0 3px var(--amb)}
+.cell.win{animation:jump .5s}
+.cell.bad{animation:shake .4s;background:#ffc4c4}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes jump{50%{transform:translateY(-8px) scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#side{flex:none;display:flex;flex-direction:column;gap:8px}
+#clue{display:flex;gap:6px;align-items:stretch;min-height:62px}
+#clue button{width:40px;flex:none;font-size:1.2rem}
+#ctext{flex:1;display:flex;align-items:center;gap:10px;background:rgba(22,27,72,.85);border:2px solid var(--tc);border-radius:14px;padding:6px 10px;cursor:pointer;line-height:1.25}
+#cnum{flex:none;background:var(--tc);color:#0c1030;border-radius:9px;padding:3px 7px;font-weight:900;text-align:center;font-size:.9rem}
+#clab{font-size:1.02rem;font-weight:600}
+#tools{display:flex;gap:6px}
+#tools button{flex:1;padding:10px 4px;font-size:.85rem}
+#bTheme{background:linear-gradient(135deg,var(--pur),var(--blu))}
+#kb{display:flex;flex-direction:column;gap:5px}
+.kr{display:flex;gap:4px;justify-content:center}
+.kr button{flex:1;max-width:52px;height:46px;font-size:1.1rem;background:rgba(217,212,253,.16);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.kr button.w{max-width:80px;flex:1.6;background:rgba(253,164,29,.3)}
+#list{display:none}
+@media (max-height:700px) and (orientation:portrait){#app{gap:6px}.kr button{height:40px}#clue{min-height:52px}#clab{font-size:.9rem}#tools button{padding:7px 4px}}
+@media (orientation:landscape){
+  #main{flex-direction:row;gap:12px}
+  #side{width:min(46%,480px);justify-content:center;min-height:0}
+}
+@media (orientation:landscape) and (min-height:620px) and (min-width:900px){
+  #list{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0;overflow:auto;touch-action:pan-y;background:rgba(22,27,72,.5);border-radius:14px;padding:10px;font-size:.82rem;line-height:1.3}
+  #list *{touch-action:pan-y}#list h3{color:var(--tc);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+  #list p{padding:3px 5px;border-radius:7px;cursor:pointer}#list p.on{background:rgba(253,164,29,.25)}#list p.ok{opacity:.45;text-decoration:line-through}
+}
+@media (orientation:landscape) and (max-height:480px){
+  #app{gap:4px;padding-top:4px;padding-bottom:4px}header{height:34px}#bMenu{height:32px}#prog{height:5px}
+  #side{gap:4px}#clue{min-height:46px}#clab{font-size:.86rem}#tools button{padding:6px 2px;font-size:.75rem}.kr{gap:3px}#kb{gap:3px}.kr button{height:36px;font-size:.95rem}
+}
+.ov{position:fixed;inset:0;z-index:50;display:flex;overflow:auto;touch-action:pan-y;padding:16px;background:rgba(7,9,32,.93)}
+.ov *{touch-action:pan-y}.ov input{touch-action:none}
+.card{margin:auto;width:100%;max-width:380px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.logo svg{height:62px;width:auto;filter:drop-shadow(0 0 12px rgba(131,56,252,.95))}
+.sub{font-weight:900;letter-spacing:.22em;font-size:1.15rem;color:var(--lav);text-transform:uppercase}
+.big{padding:15px;font-size:1.2rem;background:linear-gradient(135deg,var(--pur),var(--blu));box-shadow:0 5px 0 #3b2090,0 0 24px rgba(131,56,252,.6)}
+.sec{padding:12px;border:1px solid rgba(217,212,253,.35)}
+#stat{display:flex;gap:8px}#stat div{flex:1;background:rgba(131,56,252,.18);border-radius:14px;padding:8px 4px;font-size:.72rem;color:var(--lav);font-weight:600}#stat b{display:block;font-size:1.4rem;color:#fff}
+.vols{background:rgba(217,212,253,.08);border-radius:14px;padding:6px 12px}
+.vols label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.85rem;color:var(--lav)}
+.vols span{width:56px;text-align:left}.vols input{flex:1;min-width:0;height:30px;accent-color:#9a6dff}
+.row{display:flex;gap:8px}.row>*{flex:1;font-size:.82rem}
+.how{font-size:.8rem;opacity:.7;line-height:1.45}
+@media (max-height:640px){.card{gap:6px}.logo svg{height:40px}.how{display:none}.big{padding:11px}.sec{padding:8px}}
+#spin{align-items:center;justify-content:center;text-align:center}
+#sicon{font-size:6rem;line-height:1.2}#sname{font-size:1.8rem;font-weight:900;margin-top:8px}#slab{color:var(--lav);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;font-weight:800}
+.pop{animation:pop .45s}
+#stars{font-size:2.6rem}#wmsg{font-weight:800;color:#ffd27a}#wsum{color:var(--lav)}
+#wbox{background:linear-gradient(160deg,#1c2160,#12163a);border:2px solid var(--pur);border-radius:22px;padding:22px 18px;box-shadow:0 0 50px rgba(131,56,252,.7)}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:70;background:rgba(14,18,56,.96);border:2px solid var(--tc);border-radius:999px;padding:10px 20px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+#tools button.off{opacity:.4}
+@media (max-height:520px) and (orientation:landscape){
+#menu .card{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;max-width:680px;width:100%;align-content:center}
+#menu .card>*{margin:0;grid-column:2}
+#menu .card>.logo,#menu .card>.sub,#menu .card>#stat,#menu .card>.how{grid-column:1}
+#menu .card>.logo{grid-row:1}#menu .card>.sub{grid-row:2}#menu .card>#stat{grid-row:3}#menu .how{grid-row:4/span 3;align-self:start}
+}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+/* ---------- Cores do jogo original: azul-marinho e dourado ---------- */
+:root{--bg:#0f1424;--card:#182038;--line:#2e3b66;--gold:#f4c462;--gold2:#b8861e;--cell:#222d4f;--black:#090d18;--txt:#f5f7fc;--muted:#abb5cf;--serif:'Playfair Display',Georgia,serif}
+html,body{background:var(--bg);color:var(--txt)}
+body{background:radial-gradient(circle at 50% 15%,#1d2847 0%,var(--bg) 85%)}
+button{color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:10px}
+#tname{font-family:var(--serif);font-size:1.2rem;font-weight:700}
+@media (max-width:420px){#tname{font-size:1.02rem}}
+.pill,#lv{background:var(--card);border:1px solid var(--line);color:var(--gold);font-size:.88rem}
+#prog{height:4px;background:rgba(255,255,255,.08)}#prog i{background:var(--gold)}
+#grid{gap:3px;padding:5px;background:#111729;border:2px solid var(--line);border-radius:12px}
+.cell{background:var(--cell);color:var(--txt);border:1px solid #3a4a7d;border-radius:6px;box-shadow:none;font-size:calc(var(--cs)*.6)}
+.cell.no{visibility:visible;background:var(--black);border-color:transparent;pointer-events:none}
+.cell sup{color:var(--muted);font-size:max(10px,calc(var(--cs)*.24))}
+.cell.hl{background:#4a4238;border-color:var(--gold2)}
+.cell.cur{background:var(--gold);color:#11162a;border-color:#ffd987;box-shadow:0 0 12px rgba(244,196,98,.7)}.cell.cur sup{color:#11162a}
+.cell.given{color:var(--gold)}.cell.cur.given{color:#11162a}
+.cell.ok{background:#2e7d32;color:#fff;border-color:#57a85b}.cell.ok sup{color:#e3f4e4}
+.cell.ok.cur{box-shadow:0 0 0 3px var(--gold);background:#2e7d32;color:#fff}
+.cell.bad{background:#8d2f2f}
+.cell.in{animation:fade .4s backwards}@keyframes fade{from{opacity:0}}
+.cell.win{animation:none}
+#ctext{background:var(--card);border:2px solid var(--gold);border-radius:14px}
+#cnum{background:var(--gold);color:#11162a;font-size:1rem}
+#clab{font-size:1.12rem}
+#tools button{font-size:.95rem}
+#bTheme,.big{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:var(--gold);color:#11162a;box-shadow:none}
+.kr button{background:var(--cell);border:1px solid var(--line);box-shadow:0 2px 0 rgba(0,0,0,.4);font-size:1.25rem}
+.kr button.w{background:#2f3a60}
+.ov{background:rgba(9,13,24,.96)}
+.logo svg{filter:none}
+.sub{font-family:var(--serif);color:var(--gold);letter-spacing:.18em}
+.sec{border:1px solid var(--line)}
+#stat div{background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:.82rem}#stat b{color:var(--gold);font-family:var(--serif);font-size:1.5rem}
+.vols{background:var(--card);border:1px solid var(--line)}.vols label{color:var(--muted);font-size:.95rem}.vols input{accent-color:var(--gold)}
+.how{font-size:.9rem;color:var(--muted);opacity:1}
+#sicon{display:none}#sname{font-family:var(--serif);font-size:2.2rem;color:var(--gold)}#slab{color:var(--muted)}
+#stars{color:var(--gold)}#wbox h2{font-family:var(--serif)}#wsum{color:var(--muted)}#wmsg{color:var(--gold)}
+#wbox{background:var(--card);border:2px solid var(--gold);box-shadow:0 0 30px rgba(244,196,98,.25)}
+#toast{background:var(--card);border:2px solid var(--gold);color:var(--txt)}
+@media (orientation:landscape) and (min-height:620px) and (min-width:900px){#list{background:var(--card);border:1px solid var(--line)}#list h3{color:var(--gold)}#list p.on{background:rgba(244,196,98,.25)}}
+@media (max-height:700px) and (orientation:portrait){#clab{font-size:1rem}.kr button{font-size:1.15rem}}
+@media (orientation:landscape) and (max-height:480px){#clab{font-size:.98rem}#tools button{font-size:.85rem}.kr button{font-size:1.1rem}}
+@media (max-height:640px){.how{display:none}}
+.logo img{width:220px;max-width:70%;height:auto}
+#owl{height:44px;width:auto;flex:none}
+@media (max-height:640px){.logo img{width:150px}}
+@media (orientation:landscape) and (max-height:480px){#owl{height:34px}}
 
-  <script>
-    /* Loader ativo no iframe */
-
-    const URL_LANG = (new URLSearchParams(window.location.search).get('lang') || 'pt').toLowerCase();
-    const IS_PT = !URL_LANG.startsWith('en') && !URL_LANG.startsWith('es');
-    const IS_ES = URL_LANG.startsWith('es');
-    const CURRENT_LANG = IS_PT ? 'pt' : (IS_ES ? 'es' : 'en');
-  </script>
-
-  <style>
-    :root {
-      --bg: #0c1222;
-      --card-bg: #151e36;
-      --card-border: #28365e;
-      --gold: #f5c462;
-      --gold-hover: #ffda8b;
-      --gold-dark: #b8861e;
-      --navy-light: #223055;
-      --text-white: #f5f7fc;
-      --text-muted: #a8b4d0;
-      --cell-bg: #1d294a;
-      --cell-border: rgba(255, 255, 255, 0.1);
-      --font-ui: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-title: 'Playfair Display', Georgia, serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden; /* ZERO SCROLLBARS NO IFRAME */
-      background: radial-gradient(circle at 50% 10%, #1a2545 0%, var(--bg) 85%);
-      color: var(--text-white);
-      font-family: var(--font-ui);
-    }
-
-    /* LAYOUT PRINCIPAL */
-    .app-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 100%;
-      height: 100vh;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 6px 14px;
-      box-sizing: border-box;
-      overflow: hidden;
-    }
-
-    /* TOP HEADER & POKI RECUO */
-    .top-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 4px 0 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-    }
-
-    .game-main-content {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      width: 100%;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .side-controls-wrapper {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-      flex: 1;
-      max-width: 440px;
-      height: 100%;
-    }
-
-    @media (min-width: 769px) {
-      .game-board-area {
-        margin: 0 !important;
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100%;
-      }
-      .letter-cell {
-        width: clamp(24px, 4.4vh, 46px) !important;
-        height: clamp(24px, 4.4vh, 46px) !important;
-        font-size: clamp(0.95rem, 2.2vh, 1.4rem) !important;
-      }
-      .word-list-card {
-        margin-bottom: 0 !important;
-        padding: 8px 12px !important;
-      }
-      .word-pill {
-        padding: 4px 8px !important;
-        font-size: 0.85rem !important;
-      }
-      .action-bar {
-        margin-top: 2px !important;
-      }
-      .btn-action {
-        min-height: 36px !important;
-        font-size: 0.82rem !important;
-      }
-    }
-
-    @media (max-width: 768px) {
-      html, body {
-        overflow-y: auto;
-      }
-      .app-container {
-        height: auto;
-        min-height: 100dvh;
-        overflow-y: auto;
-      }
-      .game-main-content {
-        flex-direction: column;
-      }
-      .side-controls-wrapper {
-        max-width: 100%;
-      }
-    }
-      gap: 12px;
-      padding: 8px 0 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-    }
-    @media (max-width: 768px) {
-      .top-header {
-        padding-left: 68px !important;
-      }
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .game-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #26355d, #12192e);
-      border: 1px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    }
-    .game-titles h1 {
-      margin: 0;
-      font-family: var(--font-title);
-      font-size: 1.35rem;
-      color: var(--text-white);
-      letter-spacing: 0.02em;
-    }
-    .game-titles span {
-      font-size: 0.8rem;
-      color: var(--gold);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-top {
-      min-height: 44px;
-      min-width: 44px;
-      padding: 0 14px;
-      border-radius: 10px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text-white);
-      font-family: var(--font-ui);
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-    .btn-top:hover {
-      background: var(--navy-light);
-      border-color: var(--gold);
-    }
-    .btn-top:active {
-      transform: scale(0.96);
-    }
-
-    /* SELETOR DE TEMAS (GRID 2x2: 100% VISÍVEL, ZERO CORTE, ZERO SCROLL) */
-    .themes-bar {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      padding: 4px 0 8px;
-    }
-    .theme-chip {
-      min-height: 38px;
-      padding: 0 8px;
-      border-radius: 12px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: all 0.2s;
-    }
-    .theme-chip.active {
-      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
-      color: #0c1222;
-      border-color: var(--gold-hover);
-      box-shadow: 0 4px 14px rgba(245, 196, 98, 0.35);
-      font-weight: 700;
-    }
-
-    /* ÁREA DO CAÇA-PALAVRAS */
-    .game-board-area {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 8px auto 14px;
-      touch-action: none;
-    }
-
-    .word-grid {
-      display: grid;
-      gap: 4px;
-      background: rgba(12, 18, 34, 0.8);
-      padding: 8px;
-      border-radius: 14px;
-      border: 2px solid var(--card-border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      position: relative;
-      z-index: 2;
-    }
-
-    .letter-cell {
-      width: clamp(34px, 8.5vw, 50px);
-      height: clamp(34px, 8.5vw, 50px);
-      background: var(--cell-bg);
-      border: 1px solid var(--cell-border);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(1.2rem, 4vw, 1.65rem);
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      transition: background-color 0.15s, transform 0.1s, color 0.15s;
-    }
-    .letter-cell.selecting {
-      background: rgba(245, 196, 98, 0.4);
-      color: #fff;
-      border-color: var(--gold);
-    }
-    .letter-cell.found {
-      color: #ffffff !important;
-      font-weight: 900 !important;
-      border-color: rgba(255, 255, 255, 0.45) !important;
-      animation: cellPop 0.3s ease;
-    }
-    @keyframes cellPop {
-      0% { transform: scale(0.92); }
-      50% { transform: scale(1.12); }
-      100% { transform: scale(1); }
-    }
-    .letter-cell.found-color-0 {
-      background: linear-gradient(135deg, rgba(245, 196, 98, 0.75), rgba(217, 119, 6, 0.55)) !important;
-      border-color: #f5c462 !important;
-      box-shadow: 0 0 12px rgba(245, 196, 98, 0.4) !important;
-    }
-    .letter-cell.found-color-1 {
-      background: linear-gradient(135deg, rgba(74, 222, 128, 0.75), rgba(16, 185, 129, 0.55)) !important;
-      border-color: #4ade80 !important;
-      box-shadow: 0 0 12px rgba(74, 222, 128, 0.4) !important;
-    }
-    .letter-cell.found-color-2 {
-      background: linear-gradient(135deg, rgba(96, 165, 250, 0.75), rgba(59, 130, 246, 0.55)) !important;
-      border-color: #60a5fa !important;
-      box-shadow: 0 0 12px rgba(96, 165, 250, 0.4) !important;
-    }
-    .letter-cell.found-color-3 {
-      background: linear-gradient(135deg, rgba(244, 114, 182, 0.75), rgba(236, 72, 153, 0.55)) !important;
-      border-color: #f472b6 !important;
-      box-shadow: 0 0 12px rgba(244, 114, 182, 0.4) !important;
-    }
-    .letter-cell.found-color-4 {
-      background: linear-gradient(135deg, rgba(192, 132, 252, 0.75), rgba(168, 85, 247, 0.55)) !important;
-      border-color: #c084fc !important;
-      box-shadow: 0 0 12px rgba(192, 132, 252, 0.4) !important;
-    }
-    .letter-cell.found-color-5 {
-      background: linear-gradient(135deg, rgba(251, 146, 60, 0.75), rgba(234, 88, 12, 0.55)) !important;
-      border-color: #fb923c !important;
-      box-shadow: 0 0 12px rgba(251, 146, 60, 0.4) !important;
-    }
-    .letter-cell.hint-pulse {
-      animation: hintGlow 1.2s infinite ease-in-out;
-    }
-    @keyframes hintGlow {
-      0%, 100% { background: var(--cell-bg); transform: scale(1); }
-      50% { background: var(--gold); color: #0c1222; transform: scale(1.1); box-shadow: 0 0 16px var(--gold); }
-    }
-
-    /* LISTA DE PALAVRAS A ENCONTRAR */
-    .word-list-card {
-      width: 100%;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-    }
-    .word-list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    .word-list-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--gold);
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-    }
-    .word-counter {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
-    .words-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .word-pill {
-      padding: 8px 14px;
-      border-radius: 8px;
-      background: #1e2a4a;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: var(--text-white);
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.25s;
-    }
-    .word-pill.found {
-      background: rgba(46, 125, 50, 0.25);
-      border-color: #4ade80;
-      color: #86efac;
-      text-decoration: line-through;
-      opacity: 0.85;
-    }
-
-    /* BARRA DE AÇÕES INFERIOR */
-    .action-bar {
-      width: 100%;
-      display: flex;
-      gap: 10px;
-      margin-top: auto;
-    }
-    .btn-action {
-      flex: 1;
-      min-height: 48px;
-      border-radius: 12px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      color: var(--text-white);
-      font-family: var(--font-ui);
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s;
-    }
-    .btn-action:hover {
-      background: var(--navy-light);
-      border-color: var(--gold);
-    }
-    .btn-action.gold {
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    /* MODAL DE VITÓRIA */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 12, 22, 0.85);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 20px;
-    }
-    .modal-overlay.active {
-      display: flex;
-      animation: modalFadeIn 0.3s ease;
-    }
-    @keyframes modalFadeIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .win-card {
-      background: linear-gradient(145deg, #1d2747, #131a30);
-      border: 2px solid var(--gold);
-      border-radius: 24px;
-      padding: 32px 24px;
-      max-width: 440px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-    }
-    .win-owl {
-      font-size: 64px;
-      margin-bottom: 8px;
-      animation: bounce 2s infinite ease-in-out;
-    }
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    .win-title {
-      font-family: var(--font-title);
-      font-size: 1.8rem;
-      color: var(--gold);
-      margin: 0 0 10px;
-    }
-    .win-desc {
-      font-size: 1.05rem;
-      line-height: 1.5;
-      color: var(--text-white);
-      margin-bottom: 24px;
-    }
-    .btn-win-next {
-      width: 100%;
-      min-height: 52px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
-      color: #0c1222;
-      font-family: var(--font-ui);
-      font-size: 1.15rem;
-      font-weight: 800;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(245, 196, 98, 0.4);
-      transition: all 0.2s;
-    }
-    .btn-win-next:hover {
-      background: var(--gold-hover);
-      transform: translateY(-2px);
-    }
-  </style>
+/* ---------- Caça-palavras ---------- */
+#grid{display:block;position:relative;padding:0;background:var(--card);border:2px solid var(--line);border-radius:14px;cursor:pointer;touch-action:none}
+#lines{position:absolute;left:0;top:0;pointer-events:none}
+#cells{position:relative;display:grid;gap:2px;padding:6px}
+.cell{background:transparent;border:0;font-size:calc(var(--cs)*.66);font-weight:800;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cell.win{animation:jump .5s}
+.mark{fill:rgba(244,196,98,.25);stroke:var(--gold);stroke-width:3;animation:pulse 1.1s infinite alternate}
+@keyframes pulse{to{stroke-width:6;opacity:.55}}
+#panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 8px 8px}
+#phead{display:flex;justify-content:space-between;font-size:.82rem;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+#words{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+#words .w{padding:5px 10px;font-size:1.02rem;font-weight:800;background:var(--cell);border:1px solid var(--line);border-radius:9px;letter-spacing:.02em}
+#words .w.on{border:2px solid var(--gold);color:var(--gold);padding:4px 9px}
+#words .w.ok{text-decoration:line-through;text-decoration-thickness:2px;border-color:transparent;opacity:.8}
+#toast{top:auto;bottom:6px;transform:translateX(-50%)}
+#tools button{padding:11px 4px}
+@media (max-width:420px){#words .w{font-size:.94rem;padding:4px 8px}}
+@media (max-height:700px) and (orientation:portrait){#words .w{font-size:.86rem;padding:3px 7px}#words{gap:4px}#phead{display:none}#panel{padding:5px}#tools button{padding:8px 4px}}
+@media (orientation:landscape) and (max-height:480px){#words .w{font-size:.86rem;padding:3px 7px}#words{gap:4px}#tools button{padding:7px 2px}}
+@media (min-width:900px) and (min-height:600px){#words .w{font-size:1.2rem;padding:7px 14px}#phead{font-size:1rem}#tools button{font-size:1.1rem;padding:14px 4px}#tname{font-size:1.6rem}.pill{font-size:1.1rem}}
+@media (orientation:landscape){#side{width:min(40%,420px)}#words .w{font-size:clamp(.86rem,2.4vh,1.15rem)}}
+</style>
 </head>
 <body>
-
-  <!-- KruujLoader Fallback Standalone -->
-  <div id="kl" role="status" aria-label="Carregando">
-    <div class="ph splash">
-      <div class="owl-icon">🦉</div>
-      <h1 class="logo-title">KRUUJ MESTRES</h1>
-      <p class="sub">Caça-Palavras Zen</p>
-      <div class="track"><div class="fill" id="kl-fill"></div></div>
-      <div class="pct" id="kl-pct">0%</div>
-      <p class="tip" id="kl-tip">Exercitando a percepção visual e o foco com elegância...</p>
+<div id="app">
+  <header><img id="owl" src="data:image/webp;base64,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" alt="Coruja Kruuj"><div id="tname"></div><div class="pill" id="lv"></div><div class="pill" id="time">0:00</div><button id="bMenu" aria-label="Menu">☰</button></header>
+  <div id="prog"><i></i></div>
+  <div id="main">
+    <div id="board"><div id="grid"><svg id="lines"></svg><div id="cells"></div></div></div>
+    <div id="side">
+      <div id="panel"><div id="phead"><span>Palavras</span><span id="count"></span></div><div id="words"></div></div>
+      <div id="tools"><button id="bLetter">Dica</button><button id="bWord">Palavra</button><button id="bTheme">Mudar tema</button></div>
     </div>
   </div>
+</div>
+<div class="ov" id="menu"><div class="card">
+  <div class="logo"><img src="data:image/webp;base64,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" alt="KRUUJ"></div><div class="sub">Caça-Palavras</div>
+  <div id="stat"><div>Nível<b id="sLv"></b></div><div>Jogos<b id="sDone"></b></div><div>Estrelas<b id="sStar"></b></div></div>
+  <button class="big" id="bCont">Continuar</button>
+  <button class="big" id="bPlay">Sortear tema e jogar</button>
+  <button class="sec" id="bRand">Jogar no tema Aleatório</button>
+  <button class="sec" id="bMode"></button>
+  <div class="vols"><label><span>Música</span><input type="range" id="vMus" min="0" max="100" step="5"></label><label><span>Efeitos</span><input type="range" id="vSfx" min="0" max="100" step="5"></label></div>
+  <button class="sec" id="bSnd"></button>
+  <p class="how">Arraste o dedo sobre a palavra, ou toque na primeira e depois na última letra. Quanto mais rápido e com menos ajuda, mais depressa o nível sobe. Ajudas por jogo: 3 dicas e 1 palavra. Não há limite de tempo.</p>
+</div></div>
+<div class="ov" id="spin" hidden><div><div id="slab">Sorteando o tema</div><div id="sname"></div></div></div>
+<div class="ov" id="win" hidden><div class="card"><div id="wbox" class="card pop"><div id="stars"></div><h2>Muito bem!</h2><p id="wsum"></p><p id="wmsg"></p><button class="big" id="bAgain">Próximo jogo</button><button class="sec" id="bWMenu">Menu</button></div></div></div>
+<div id="toast"></div>
+<script>
+(()=>{
+'use strict';
+/* ---------- Banco de palavras ---------- */
+const DATA={"themes":[{"id":"viagem","n":"Viagens","c":"#289afd","w":"MALA|HOTEL|PRAIA|MAPA|AVIÃO|NAVIO|TREM|ÔNIBUS|PASSAPORTE|BILHETE|ROTEIRO|TURISTA|GUIA|MUSEU|MOCHILA|RESERVA|DESTINO|EMBARQUE|PORTO|ESTRADA|FOTO|FÉRIAS|ILHA|SERRA|POUSADA|CAMPING|BARRACA|PASSEIO|LEMBRANÇA|FRONTEIRA|CIDADE|TÁXI|BALSA|PILOTO|CAIS|TRILHA|CRUZEIRO|AGÊNCIA|ALFÂNDEGA|CÂMBIO|DÓLAR|EURO|VISTO|BAGAGEM|FRASQUEIRA|ALBERGUE|DIÁRIA|EXCURSÃO|FERIADO|SOUVENIR|POSTAL|MIRANTE|PARIS|LONDRES|ROMA|LISBOA|VENEZA|GÔNDOLA|MADRI|TÓQUIO|CAIRO|GRAMADO|OURO PRETO|NORONHA|BONITO|ITINERÁRIO|CAMINHO|PARTIDA|CHEGADA|ESCALA|POLTRONA|JANELINHA|BINÓCULO|CANTIL|TRAILER|CHALÉ|RESORT|RECEPÇÃO|HÓSPEDE|GORJETA|DESEMBARQUE|HOSPEDAGEM|ESTADIA|TRASLADO|MOCHILEIRO|PEDALINHO"},{"id":"natureza","n":"Natureza","c":"#3ddc97","w":"FLOR|FOLHA|RAIZ|TRONCO|GALHO|SEMENTE|FRUTO|RIO|LAGO|MONTE|VALE|FLORESTA|CAMPO|ORVALHO|VENTO|CHUVA|NUVEM|SOL|LUA|ESTRELA|CACHOEIRA|GRUTA|PEDRA|AREIA|TERRA|MUSGO|CACTO|PALMEIRA|BAMBU|ORQUÍDEA|ROSA|LÍRIO|IPÊ|SERRA|DUNA|MANGUE|BROTO|PÓLEN|RIACHO|CÓRREGO|FONTE|BRISA|PRADO|BOSQUE|SELVA|CLAREIRA|TRILHA|CAVERNA|ROCHEDO|PENHASCO|BARRO|LAMA|RELVA|FLORADA|AURORA|OCASO|MARÉ|CORAL|MATA|CAPIM|PASTO|SERENO|CERRAÇÃO|RELÂMPAGO|TROVOADA|TEMPORAL|ESTIAGEM|ENCHENTE|SOMBRA|MINA|REMANSO|CORREDEIRA|POÇO|NASCENTE|PLANALTO|BREJO|LAGOA|PEDREGULHO|CIPÓ|SERENIDADE|ARVOREDO|BARRANCO|GAROA"},{"id":"animais","n":"Animais","c":"#fda41d","w":"GATO|CAO|CAVALO|VACA|OVELHA|CABRA|PORCO|GALO|PATO|PEIXE|LEÃO|TIGRE|ONÇA|ELEFANTE|GIRAFA|ZEBRA|MACACO|URSO|LOBO|RAPOSA|COELHO|TARTARUGA|JACARÉ|COBRA|SAPO|ABELHA|FORMIGA|BORBOLETA|CORUJA|ARARA|TUCANO|PINGUIM|BALEIA|GOLFINHO|POLVO|CAMELO|CAPIVARA|TATU|CACHORRO|BOI|ÉGUA|BURRO|BODE|CARNEIRO|GALINHA|RATO|MORCEGO|JABUTI|LAGARTO|VEADO|ANTA|TAMANDUÁ|PREGUIÇA|DROMEDÁRIO|CANGURU|PANDA|HIPOPÓTAMO|RINOCERONTE|JAGUAR|PANTERA|LEOPARDO|GUEPARDO|HIENA|CHACAL|GORILA|MICO|SAGUI|BUGIO|LONTRA|ARIRANHA|GAMBÁ|ESQUILO|OURIÇO|CASTOR|ALCE|BÚFALO|JUMENTO|MULA|LHAMA|FOCA|MORSA|SUCURI|JIBOIA|CASCAVEL|IGUANA|ORNITORRINCO|SURICATO|JAGUATIRICA|QUATI|TEXUGO|ALPACA|BISÃO|COALA|CHIMPANZÉ|ORANGOTANGO|BABUÍNO|FURÃO"},{"id":"cozinha","n":"Cozinha","c":"#ff7a5c","w":"PANELA|COLHER|GARFO|FACA|PRATO|COPO|XÍCARA|FORNO|FOGÃO|ARROZ|FEIJÃO|FARINHA|AÇÚCAR|SAL|ALHO|CEBOLA|TOMATE|BATATA|CENOURA|OVO|LEITE|QUEIJO|PÃO|BOLO|DOCE|SOPA|MOLHO|AZEITE|PIMENTA|CANELA|MANJERICÃO|SALSA|FRIGIDEIRA|PUDIM|MILHO|MANDIOCA|AVENTAL|RECEITA|CAÇAROLA|TAMPA|CONCHA|ESCUMADEIRA|TIGELA|TRAVESSA|FORMA|ASSADEIRA|PIA|TOALHA|GUARDANAPO|PENEIRA|RALADOR|ESPREMEDOR|FUNIL|TÁBUA|TEMPERO|LOURO|ORÉGANO|VINAGRE|FERMENTO|GEMA|CLARA|REFOGAR|FERVER|ESCORREDOR|BATEDEIRA|GELADEIRA|FREEZER|TORRADEIRA|CÚRCUMA|PÁPRICA|COMINHO|SALSINHA|CEBOLINHA|COENTRO|ALECRIM|SÁLVIA|TOMILHO|NOZ-MOSCADA|BAUNILHA|GENGIBRE"},{"id":"frutas","n":"Frutas","c":"#ff5d8f","w":"BANANA|MAÇÃ|PERA|UVA|MANGA|MAMÃO|ABACAXI|LARANJA|LIMÃO|MELANCIA|MELÃO|MORANGO|CAJU|GOIABA|MARACUJÁ|ABACATE|COCO|FIGO|KIWI|AMEIXA|PÊSSEGO|CEREJA|JABUTICABA|PITANGA|ACEROLA|CAQUI|JACA|GRAVIOLA|ROMA|AMORA|TÂMARA|CARAMBOLA|LICHIA|PITAYA|CUPUAÇU|AÇAÍ|TAMARINDO|PEQUI|UMBU|SERIGUELA|PINHÃO|TANGERINA|BERGAMOTA|DAMASCO|FRAMBOESA|MIRTILO|JENIPAPO|MANGABA|BURITI|CAGAITA|NECTARINA|PINHA|ATEMOIA|GUAVIRA|BACURI|MURICI"},{"id":"musica","n":"Música","c":"#b06cff","w":"PIANO|VIOLÃO|VIOLINO|FLAUTA|BATERIA|TAMBOR|PANDEIRO|SANFONA|TROMPETE|HARPA|SAMBA|BOSSA|FORRÓ|VALSA|BOLERO|CHORO|FREVO|ÓPERA|CORO|CANTOR|MAESTRO|ORQUESTRA|BANDA|RITMO|MELODIA|HARMONIA|REFRÃO|LETRA|NOTA|ACORDE|DISCO|RÁDIO|PALCO|PLATEIA|SERENATA|CAVAQUINHO|VIOLA|BANDOLIM|ACORDEÃO|CLARINETE|SAXOFONE|TUBA|ZABUMBA|TRIÂNGULO|BERIMBAU|TANGO|BAIÃO|MARCHINHA|SERTANEJO|BATUTA|PARTITURA|TENOR|SOPRANO|GUITARRA|CONTRABAIXO|VIOLONCELO|OBOÉ|FAGOTE|TROMBONE|CORNETA|GAITA|CUÍCA|TAMBORIM|AGOGÔ|CHOCALHO|ATABAQUE|SURDO|LAMBADA|XOTE|MARACATU|CARIMBÓ|MODINHA|BANJO|CÍTARA|MARACAS|XILOFONE|COMPASSO|SINFONIA|CHORINHO|SERESTA|BARÍTONO"},{"id":"corpo","n":"Corpo e Saúde","c":"#ff6b6b","w":"CABEÇA|OLHO|NARIZ|BOCA|ORELHA|DENTE|LÍNGUA|PESCOÇO|OMBRO|BRAÇO|COTOVELO|MÃO|DEDO|PERNA|JOELHO|CORAÇÃO|PULMÃO|ESTÔMAGO|FÍGADO|RIM|CÉREBRO|PELE|OSSO|MÚSCULO|SANGUE|VEIA|SONO|ÁGUA|DIETA|CAMINHADA|VACINA|MÉDICO|REMEDIO|UNHA|CABELO|MEMÓRIA|RESPIRAR|TESTA|LÁBIO|QUEIXO|PUNHO|PEITO|COSTAS|BARRIGA|UMBIGO|CINTURA|QUADRIL|COXA|CANELA|TORNOZELO|CALCANHAR|CÍLIO|SOBRANCELHA|CLAVÍCULA|FÊMUR|TÍBIA|ESTERNO|PÁLPEBRA|GARGANTA|LARINGE|TRAQUEIA|INTESTINO|PÂNCREAS|ARTÉRIA|CARTILAGEM|TENDÃO|RETINA|TÍMPANO|GENGIVA"},{"id":"casa","n":"Casa","c":"#7ad1ff","w":"SALA|QUARTO|COZINHA|BANHEIRO|QUINTAL|VARANDA|JANELA|PORTA|TELHADO|PAREDE|PISO|ESCADA|SOFÁ|MESA|CADEIRA|CAMA|ARMÁRIO|ESTANTE|ESPELHO|TAPETE|CORTINA|LÂMPADA|TOMADA|TORNEIRA|PIA|GELADEIRA|RELÓGIO|QUADRO|VASO|ALMOFADA|LENÇOL|COBERTOR|TOALHA|VASSOURA|BALDE|CHAVE|PORTÃO|MURO|JARDIM|PORÃO|SÓTÃO|TELHA|TETO|CERCA|POLTRONA|COLCHÃO|COBERTA|TRAVESSEIRO|GAVETA|ABAJUR|CHUVEIRO|INTERFONE|CAMPAINHA|VIZINHO|SACADA|DESPENSA|LAVANDERIA|GARAGEM|CORREDOR|LUSTRE|EDREDOM|GUARDA-ROUPA|CÔMODA|CRIADO-MUDO|ESCRIVANINHA|PRATELEIRA|BANHEIRA|AZULEJO"},{"id":"profissoes","n":"Profissões","c":"#9be15d","w":"MÉDICO|DENTISTA|PROFESSOR|PADEIRO|PEDREIRO|PINTOR|MARCENEIRO|COSTUREIRA|ALFAIATE|SAPATEIRO|BARBEIRO|FEIRANTE|GARÇOM|COZINHEIRO|MOTORISTA|CARTEIRO|BOMBEIRO|POLICIAL|JUIZ|ADVOGADO|ENGENHEIRO|ARQUITETO|ENFERMEIRO|JARDINEIRO|AGRICULTOR|PESCADOR|ATOR|ESCRITOR|JORNALISTA|FOTÓGRAFO|ELETRICISTA|ENCANADOR|BANCÁRIO|PILOTO|VETERINÁRIO|AÇOUGUEIRO|RELOJOEIRO|OURIVES|LOCUTOR|ASTRÔNOMO|CONTADOR|SECRETARIA|PORTEIRO|CONFEITEIRO|FARMACÊUTICO|AGRÔNOMO|PSICÓLOGO|LEILOEIRO|TRADUTOR|GEÓLOGO"},{"id":"brasil","n":"Brasil","c":"#4be07a","w":"BAHIA|CEARÁ|PARÁ|ACRE|AMAPÁ|PIAUÍ|GOIÁS|PARANÁ|SERGIPE|ALAGOAS|PARAÍBA|MARANHÃO|AMAZONAS|TOCANTINS|RONDÔNIA|RORAIMA|NATAL|RECIFE|MANAUS|BRASÍLIA|VITÓRIA|CUIABÁ|SANTOS|OLINDA|GRAMADO|PANTANAL|AMAZÔNIA|CAATINGA|CERRADO|SERTÃO|IGUAÇU|FEIJOADA|TAPIOCA|CAPOEIRA|BERIMBAU|CARNAVAL|JANGADA|SAUDADE|SALVADOR|FORTALEZA|MACEIÓ|ARACAJU|TERESINA|BELÉM|MACAPÁ|PALMAS|GOIÂNIA|CURITIBA|MINAS|PELOURINHO|CORCOVADO|COPACABANA|IPANEMA|PARINTINS|APARECIDA|PERNAMBUCO"},{"id":"mundo","n":"Países e Capitais","c":"#5aa9ff","w":"FRANÇA|ITÁLIA|ESPANHA|PORTUGAL|ALEMANHA|INGLATERRA|GRÉCIA|EGITO|JAPÃO|CHINA|ÍNDIA|RÚSSIA|CANADÁ|MÉXICO|PERU|CHILE|URUGUAI|PARAGUAI|ARGENTINA|BOLÍVIA|COLÔMBIA|CUBA|SUÍÇA|HOLANDA|PARIS|ROMA|LISBOA|MADRI|LONDRES|BERLIM|ATENAS|CAIRO|TÓQUIO|LIMA|QUITO|ANGOLA|MARROCOS|NORUEGA|BÉLGICA|VENEZUELA|ISRAEL|TURQUIA|IRLANDA|POLÔNIA|VIENA|MOSCOU|PEQUIM|HAVANA|OSLO|DUBLIN|EQUADOR|DINAMARCA|ESCÓCIA|NIGÉRIA|MOÇAMBIQUE|AUSTRÁLIA|TAILÂNDIA|VIETNÃ|PRAGA|VARSÓVIA|AMSTERDÃ|SANTIAGO|MONTEVIDÉU|BOGOTÁ|CARACAS"},{"id":"esporte","n":"Esportes","c":"#ffd23f","w":"FUTEBOL|VÔLEI|BASQUETE|TÊNIS|NATAÇÃO|CORRIDA|CICLISMO|JUDÔ|BOXE|GINÁSTICA|ATLETISMO|SURFE|SKATE|GOLFE|XADREZ|PETECA|BOCHA|REMO|VELA|HIPISMO|ESGRIMA|GOL|BOLA|REDE|APITO|JUIZ|TORCIDA|ESTÁDIO|QUADRA|PISCINA|TROFÉU|MEDALHA|ATLETA|TÉCNICO|PLACAR|EMPATE|OLIMPÍADA|CAMPEÃO|MARATONA|CARATÊ|HANDEBOL|RUGBY|BEISEBOL|SINUCA|DAMAS|PILATES|CAMINHADA|HIDRO|ALONGAMENTO|RAQUETE|CESTA|SAQUE"},{"id":"escola","n":"Escola e Letras","c":"#c79bff","w":"LIVRO|CADERNO|LÁPIS|CANETA|BORRACHA|RÉGUA|GIZ|LOUSA|AULA|PROVA|NOTA|RECREIO|MERENDA|UNIFORME|DIPLOMA|ALUNO|MESTRE|TURMA|LETRA|PALAVRA|FRASE|TEXTO|POEMA|VERSO|RIMA|CONTO|ROMANCE|FÁBULA|AUTOR|CAPÍTULO|TÍTULO|PÁGINA|DICIONÁRIO|MAPA|TABUADA|HISTÓRIA|CARTA|BIBLIOTECA|SALA|APAGADOR|APONTADOR|COMPASSO|ESTOJO|MOCHILA|DIRETORA|BOLETIM|LIÇÃO|DITADO|REDAÇÃO|LEITURA|ALFABETO|VOGAL|SÍLABA|VERBO|SUJEITO|PONTUAÇÃO|ATLAS|FORMATURA|SINETA|CARTEIRA|TRANSFERIDOR|FICHÁRIO|APOSTILA|MERENDEIRA|MATRÍCULA|SUBSTANTIVO|ADJETIVO|PRONOME|ADVÉRBIO|SINÔNIMO|ANTÔNIMO|CONSOANTE"},{"id":"mar","n":"Mar e Praia","c":"#38d6e0","w":"ONDA|MARÉ|AREIA|CONCHA|ESTRELA|CORAL|RECIFE|FAROL|BARCO|VELA|REDE|ANZOL|ISCA|SARDINHA|ATUM|TUBARAO|BALEIA|GOLFINHO|POLVO|LULA|CAMARÃO|SIRI|LAGOSTA|OSTRA|PÉROLA|ALGA|ÂNCORA|PORTO|BAÍA|ILHA|SAL|SOL|BOIA|PRANCHA|QUIOSQUE|MARINHEIRO|PEIXE|CARANGUEJO|MARISCO|ÁGUA-VIVA|ARRAIA|SALMÃO|ROBALO|PRAIA|CAIS|LEME|REMO|MASTRO|PROA|POPA|CONVÉS|PESCADOR|CONCHINHA|ESTRELA-DO-MAR|OURIÇO|GUARDA-SOL|PROTETOR|BRONZEADO|NAVIO|VELEIRO|CANOA|MARESIA|ENSEADA|RESSACA"},{"id":"tempo","n":"Festas e Tradições","c":"#ff9f43","w":"NATAL|PÁSCOA|CARNAVAL|QUADRILHA|FOGUEIRA|BALÃO|BANDEIRINHA|QUENTÃO|PAMONHA|CANJICA|PAÇOCA|FANTASIA|MÁSCARA|CONFETE|SERPENTINA|PRESENTE|PINHEIRO|PRESÉPIO|SINO|CEIA|PANETONE|ANIVERSÁRIO|VELINHA|CONVITE|CASAMENTO|NOIVA|ALIANÇA|BUQUÊ|BATIZADO|FORMATURA|RÉVEILLON|BRINDE|FOGOS|FAMÍLIA|AVÔ|NETO|ROMARIA|FERIADO|BOLO|VELA|CONVIDADO|ENFEITE|SALÃO|BAILE|DANÇA|DESFILE|ALEGORIA|BATERIA|PASSISTA|ENREDO|FOGUETE|COELHO|PERU|ÁRVORE|GUIRLANDA|ARRAIAL|NOIVOS|BODAS|IEMANJÁ"},{"id":"ceu","n":"Céu e Universo","c":"#8f8cff","w":"SOL|LUA|TERRA|MARTE|VÊNUS|JÚPITER|SATURNO|URANO|NETUNO|MERCÚRIO|ESTRELA|PLANETA|COMETA|METEORO|GALÁXIA|UNIVERSO|ÓRBITA|ECLIPSE|AURORA|CREPÚSCULO|ALVORADA|NUVEM|ARCO-ÍRIS|RAIO|TROVÃO|GRANIZO|NEBLINA|GEADA|FOGUETE|SATÉLITE|ASTRONAUTA|TELESCÓPIO|CRATERA|NEBULOSA|ASTRO|CONSTELAÇÃO|ZÊNITE|HORIZONTE|PLUTÃO|ASTEROIDE|COSMOS|CRESCENTE|MINGUANTE|CHEIA|CRUZEIRO|ORION|MARIAS|ANEL|GRAVIDADE|SONDA|NAVE|ESTAÇÃO|METEORITO|SUPERNOVA|QUASAR|PULSAR|ANDRÔMEDA|OBSERVATÓRIO|PLANETÁRIO|SOLSTÍCIO|EQUINÓCIO|ALVORECER|ENTARDECER"},{"id":"religiao","n":"Religião","c":"#b39ddb","w":"BÍBLIA|ALTAR|TERÇO|MISSA|PADRE|PASTOR|BISPO|PAPA|FREIRA|MONGE|CONVENTO|MOSTEIRO|IGREJA|CAPELA|CATEDRAL|BASÍLICA|SINAGOGA|MESQUITA|TEMPLO|ROMARIA|PROCISSÃO|ANDOR|ORAÇÃO|PRECE|SALMO|HINO|LOUVOR|SERMÃO|PÚLPITO|PARÁBOLA|MILAGRE|ANJO|ARCANJO|APÓSTOLO|PROFETA|SANTO|MÁRTIR|DÍZIMO|OFERTA|BATISMO|CRISMA|COMUNHÃO|HÓSTIA|CÁLICE|INCENSO|VITRAL|CRUZ|PRESÉPIO|ADVENTO|QUARESMA|PÁSCOA|PARAÍSO|ÉDEN|ADÃO|EVA|NOÉ|ARCA|DILÚVIO|MOISÉS|ABRAÃO|DAVI|GOLIAS|SANSÃO|SALOMÃO|JONAS|JOSÉ|MARIA|BELÉM|NAZARÉ|JORDÃO|SINAI|GRAÇA|AMÉM|ALELUIA|VIGÍLIA|JEJUM|RETIRO|PARÓQUIA|CORAL|SACRISTIA|ISAQUE|JACÓ|RUTE|ESTER|ELIAS|DANIEL|PAULO|PEDRO|JUDAS|LUCAS|MARCOS|MATEUS|GÊNESIS|ÊXODO|SALMOS|BÊNÇÃO|SINO|TURÍBULO|OSTENSÓRIO|LADAINHA|NOVENA|PROMESSA|DEVOTO|PADROEIRO|ROSÁRIO|PEREGRINO|EUCARISTIA|CAMPANÁRIO|SANTUÁRIO|DIÁCONO|RABINO|EVANGELHO|PROVÉRBIOS|SALVAÇÃO|CARIDADE"},{"id":"inverno","n":"Esportes de Inverno","c":"#90caf9","w":"ESQUI|TRENÓ|PATIM|NEVE|GELO|PISTA|SLALOM|SALTO|RAMPA|BIATLO|HÓQUEI|DISCO|TACO|CURLING|VASSOURA|BOBSLED|LUGE|SKELETON|PATINAÇÃO|PIRUETA|LÂMINA|ALPES|ANDES|MONTANHA|TELEFÉRICO|ESTAÇÃO|GORRO|LUVA|CACHECOL|CASACO|BOTAS|ÓCULOS|CAPACETE|BASTÃO|NEVASCA|FLOCO|AVALANCHE|IGLU|GELEIRA|MEDALHA|PÓDIO|ÁRBITRO|TREINADOR|EQUIPE|RECORDE|OLIMPÍADA|NORUEGA|CANADÁ|SUÍÇA|ÁUSTRIA|FINLÂNDIA|SUÉCIA|FRIO|LAREIRA|CHALÉ|DESCIDA|CURVA|QUEDA|SNOWBOARD|ESQUIADOR|PATINADOR|GOLEIRO|MÁSCARA|FAIXA|MEIÃO|TERMÔMETRO|GEADA|GRANIZO|CRISTAL|ENCOSTA|CUME|BANDEIRA|CRONÔMETRO|LARGADA|CHEGADA|CAMPEÃO"},{"id":"filmes","n":"Cinema e Filmes","c":"#ef9a9a","w":"TITANIC|AVATAR|ROCKY|GHOST|TUBARAO|GLADIADOR|PSICOSE|CASABLANCA|MATRIX|AMADEUS|GANDHI|EVITA|GREASE|FLASHDANCE|DUNA|ALIEN|PLATOON|RAMBO|ROBOCOP|BATMAN|SUPERMAN|TARZAN|DRÁCULA|ZORRO|BAMBI|DUMBO|FANTASIA|CINDERELA|PINÓQUIO|ALADDIN|SHREK|CARROS|FROZEN|CENA|ROTEIRO|DIRETOR|ATOR|ATRIZ|ELENCO|DUBLÊ|FIGURANTE|CÂMERA|CLAQUETE|TELA|PIPOCA|BILHETERIA|INGRESSO|POLTRONA|ESTREIA|CARTAZ|TRAILER|LEGENDA|DUBLAGEM|FAROESTE|COMÉDIA|DRAMA|TERROR|SUSPENSE|MUSICAL|ANIMAÇÃO|OSCAR|HOLLYWOOD|CANNES|VILÃO|MOCINHO|ENREDO|FINAL|CHAPLIN|CARLITOS|MAZZAROPI|OSCARITO|CHANCHADA|VERTIGO|BEN-HUR|SPARTACUS|GODZILLA|JUMANJI|GREMLINS|BEETLEJUICE|HIGHLANDER|RATATOUILLE|MADAGASCAR|ENCANTO|COCO|MOANA|MULAN|POCAHONTAS|ANASTASIA|PLATEIA|SESSÃO|PROJETOR|PELÍCULA|PRODUTOR|CENÁRIO|FIGURINO|MONTAGEM"},{"id":"series","n":"Séries e TV","c":"#80deea","w":"FRIENDS|LOST|DALLAS|DINASTIA|CHAVES|CHAPOLIN|KOJAK|COLUMBO|MAGNUM|BONANZA|FLIPPER|LASSIE|MANIMAL|MACGYVER|DEXTER|HOUSE|SUITS|VIKINGS|NARCOS|OUTLANDER|SUPERNATURAL|GLEE|SEINFELD|FRASIER|ALF|ZORRO|JORNAL|NOVELA|CAPÍTULO|EPISÓDIO|TEMPORADA|CANAL|CONTROLE|ANTENA|PLATEIA|ESTÚDIO|AUDITÓRIO|APRESENTADOR|CALOURO|JURADO|PRÊMIO|SORTEIO|REPRISE|ABERTURA|VINHETA|COMERCIAL|INTERVALO|DETETIVE|MISTÉRIO|SEGREDO|SERIADO|ARQUIVO X|SHERLOCK|FAUDA|DARK|OZARK|MADMEN|BONES|MONK|SMALLVILLE|CHARMED|HEROES|ROMA|ZAPPING|EMISSORA|AUDIÊNCIA|MARATONA|ESPECTADOR|ELENCO|GALA"},{"id":"novelas","n":"Novelas do Brasil","c":"#f48fb1","w":"PANTANAL|TIETA|GABRIELA|VAMP|RENASCER|ESCALADA|SELVA|ANJO|BEBÊ|VIÚVA|PORCINA|SINHOZINHO|ODETE|NAZARÉ|CARMINHA|TUFÃO|JADE|JUMA|PERPETUA|NACIB|ILHÉUS|ASA BRANCA|MOCINHA|GALA|VILA|FAZENDA|HERANÇA|CASAMENTO|BEIJO|TRAIÇÃO|VINGANÇA|INTRIGA|FOFOCA|AUTOR|CENÁRIO|FIGURINO|TRILHA|PAIXÃO|GÊMEAS|PROTAGONISTA|MALHAÇÃO|CHOCOLATE|MULHERES|RAQUEL|RUTH|CLONE|DANCIN|BETOROCK|IRMÃOS|CORAGEM|SASSÁ|ROQUE|NOIVADO|MANSÃO|CORTIÇO|EMPRESA|GOLPE|MENTIRA|PERDÃO|REENCONTRO|TESTAMENTO"},{"id":"carros","n":"Carros","c":"#cfd8dc","w":"FUSCA|OPALA|CHEVETTE|MONZA|KOMBI|BRASÍLIA|VARIANT|PASSAT|GOL|PARATI|SANTANA|CORCEL|MAVERICK|DELREY|ESCORT|GALAXIE|DODGE|CHARGER|GORDINI|SIMCA|PUMA|MIURA|GURGEL|JIPE|VOLANTE|PNEU|RODA|ESTEPE|MACACO|MOTOR|RADIADOR|BATERIA|FREIO|EMBREAGEM|CÂMBIO|MARCHA|FAROL|LANTERNA|BUZINA|RETROVISOR|CAPÔ|PARACHOQUE|PARABRISA|LIMPADOR|PLACA|TANQUE|GASOLINA|ETANOL|DIESEL|ÓLEO|VELA|PISTÃO|CILINDRO|ESCAPE|CINTO|BANCO|ACELERADOR|CHASSI|LATARIA|GARAGEM|OFICINA|MECÂNICO|CONVERSÍVEL|SEDÃ|PICAPE|CAÇAMBA|FERRARI|PORSCHE|HONDA|TOYOTA|FIAT|UNO|LANDAU|BELINA|PAMPA|CARAVAN|MARAJÓ|APOLLO|VOYAGE|SAVEIRO|LOGUS|VERONA|CORSA|VECTRA|ÔMEGA|KADETT|TEMPRA|PALIO|FIESTA|CIVIC|COROLLA|JAGUAR|BENTLEY|MERCEDES|VOLVO|RENAULT|PEUGEOT|NISSAN|AIRBAG|ALARME|VOLKS|CALOTA"},{"id":"ferramentas","n":"Ferramentas","c":"#ffcc80","w":"ALICATE|SERROTE|SERRA|FURADEIRA|BROCA|LIXA|LIMA|PLAINA|FORMÃO|GOIVA|TRENA|RÉGUA|ESQUADRO|NÍVEL|PRUMO|ENXADA|PICARETA|MACHADO|FOICE|FACÃO|ANCINHO|RASTELO|ARADO|CARRINHO|ESCADA|MARRETA|TORNO|MORSA|BANCADA|GRAMPO|PINÇA|ESTILETE|CANIVETE|PINCEL|ROLO|BROXA|ESPÁTULA|COLHER|ARRUELA|PORCA|BUCHA|ARAME|CORDA|ROLDANA|GUINCHO|COMPASSO|MOLA|SOLDA|SOLDADOR|FOLE|BIGORNA|TORQUÊS|CUNHA|PEDREIRO|MARCENEIRO|CARPINTEIRO|ENCANADOR|SERRALHEIRO|CHAVE|FENDA|LIXADEIRA|ESMERIL|ROMPEDOR|BETONEIRA|ANDAIME|PENEIRA|BALDE|MANGUEIRA|TESOURÃO|REGADOR|PULVERIZADOR|GADANHO|FORCADO|MARTELETE|PUNÇÃO|TALHADEIRA|MARTELO|REBITE|LUBRIFICANTE|COLA|FITA|MAÇARICO|PODÃO|MACACO|CHAVE-INGLESA|PÉ-DE-CABRA|PONTEIRO|PAQUÍMETRO"},{"id":"masculino","n":"Universo Masculino","c":"#81d4fa","w":"BARBA|BIGODE|NAVALHA|BARBEIRO|LOÇÃO|GRAVATA|TERNO|PALETÓ|COLETE|CAMISA|CALÇA|BERMUDA|CUECA|MEIA|SAPATO|SUSPENSÓRIO|CINTO|FIVELA|CARTEIRA|RELÓGIO|CHAPÉU|BONÉ|BOINA|BENGALA|CACHIMBO|ABOTOADURA|LENÇO|SMOKING|PIJAMA|ROUPÃO|PAI|AVÔ|TIO|IRMÃO|FILHO|NETO|SOBRINHO|PRIMO|SOGRO|GENRO|CUNHADO|PADRINHO|NOIVO|MARIDO|VIÚVO|SOLTEIRO|CAVALHEIRO|RAPAZ|MENINO|SENHOR|COMPADRE|PESCARIA|CHURRASCO|DOMINÓ|PELADA|GRAXA|ENGRAXATE|ALFAIATE|PENTE|CALVÍCIE|TOPETE|COSTELETA|COLÔNIA|SUNGA|REGATA|JAQUETA|SOBRETUDO|CACHECOL|CHINELO|BOTINA|MOCASSIM|CADARÇO|LÂMINA|ESPUMA|CAVANHAQUE|GOVERNANTA|ANFITRIÃO|PATRIARCA|BISAVÔ|ENTEADO"},{"id":"feminino","n":"Universo Feminino","c":"#f8bbd0","w":"BATOM|ESMALTE|BLUSH|RÍMEL|SOMBRA|DELINEADOR|PERFUME|CREME|SAIA|VESTIDO|BLUSA|ANÁGUA|SUTIÃ|CAMISOLA|XALE|ECHARPE|TAILLEUR|BOLSA|SALTO|SANDÁLIA|SAPATILHA|BRINCO|COLAR|PULSEIRA|ANEL|BROCHE|TIARA|GRAMPO|LAÇO|PRESILHA|COQUE|TRANÇA|FRANJA|PERMANENTE|TINTURA|BOBE|SECADOR|MANICURE|MAQUIAGEM|ESPELHO|MÃE|AVOZINHA|TIA|IRMA|FILHA|NETA|SOBRINHA|PRIMA|SOGRA|NORA|CUNHADA|MADRINHA|NOIVA|ESPOSA|VIÚVA|DAMA|MOÇA|MENINA|SENHORA|COMADRE|GESTANTE|BUQUÊ|VÉU|GRINALDA|BORDADO|CROCHÊ|TRICÔ|LINGERIE|BIQUÍNI|MAIÔ|CANGA|BOLERO|MANTILHA|LEQUE|SOMBRINHA|NECESSAIRE|PINÇA|ACETONA|PINGENTE|ARGOLA|ALIANÇA|CAMAFEU|PÉROLA|RENDA|SEDA|CETIM|BISAVÓ|ENTEADA|MATRIARCA|DEBUTANTE|PARTEIRA"},{"id":"comidas","n":"Comidas","c":"#ffab91","w":"FEIJOADA|ARROZ|FAROFA|PICANHA|COSTELA|LINGUIÇA|FRANGO|PEIXE|BACALHAU|MOQUECA|VATAPÁ|ACARAJÉ|TAPIOCA|CUSCUZ|POLENTA|ANGU|PIRÃO|TUTU|TORRESMO|COXINHA|PASTEL|EMPADA|ESFIHA|QUIBE|RISOLE|CROQUETE|PIZZA|LASANHA|NHOQUE|MACARRÃO|RISOTO|SOPA|CANJA|SALADA|MAIONESE|OMELETE|PANQUECA|PUDIM|QUINDIM|COCADA|PAÇOCA|GOIABADA|QUEIJO|CANJICA|PAMONHA|CURAU|MINGAU|RAPADURA|MELADO|COMPOTA|GELEIA|MANTEIGA|REQUEIJÃO|IOGURTE|PRESUNTO|SALAME|MORTADELA|BISCOITO|ROSCA|SONHO|BROA|CHURROS|SORVETE|MOUSSE|PAVÊ|MANJAR|GALINHADA|CHURRASCO|BUCHADA|SARAPATEL|BARREADO|BOBÓ|XINXIM|MANIÇOBA|TACACÁ|TUCUPI|JAMBU|CHARQUE|JABÁ|PACA|VIRADO|MOCOTÓ|DOBRADINHA|RABADA|CUXÁ|CHIPA|SARDELA|BISTECA|ALCATRA|FRALDINHA|MAMINHA|CUPIM|EMPADÃO|CALDO|CUCA|AMBROSIA|PUXA-PUXA|SUSPIRO|ROCAMBOLE|ESCONDIDINHO|SAGU|BOLINHO"},{"id":"famosos","n":"Famosos do Brasil","c":"#ffd54f","w":"PELÉ|GARRINCHA|SENNA|PIQUET|OSCAR|GUGA|HORTÊNCIA|MARTA|ZICO|ROMÁRIO|RONALDO|TOSTÃO|JAIRZINHO|RIVELLINO|CARTOLA|PIXINGUINHA|CAYMMI|GONZAGA|ELIS|GIL|GAL|BETHÂNIA|CHICO|JOBIM|VINÍCIUS|ROBERTO|ERASMO|WANDERLEA|TIM|RAUL|CAZUZA|MARISA|ALCIONE|MARTINHO|NOEL|DALVA|EMILINHA|MARLENE|CAUBY|ÂNGELA|NELSON|INEZITA|TONICO|TINOCO|FERNANDA|GRANDE|TARCÍSIO|GLÓRIA|REGINA|SÔNIA|LIMA|CHACRINHA|HEBE|SILVIO|DIDI|DEDÉ|MUSSUM|ZACARIAS|SANTOS DUMONT|NIEMEYER|PORTINARI|ALEIJADINHO|TARSILA|ANITA|OSWALDO|RONDON|BARBOSA|IRMÃ DULCE|CHICO ANYSIO|ZIRALDO|MAURÍCIO|LEÔNIDAS|SÓCRATES|FALCÃO|CAFU|DUNGA|BEBETO|KAKÁ|NEYMAR|FITTIPALDI|DAIANE|GIBA|BERNARDINHO|MAGUILA|POPÓ|ADONIRAN|LUPICÍNIO|ATAULFO|BRAGUINHA|DOLORES|MAYSA|NARA|CLARA|BETH|IVETE|DJAVAN|MILTON|ALCEU|ELBA|FAGNER|BELCHIOR"},{"id":"historia","n":"História","c":"#bcaaa4","w":"IMPÉRIO|REPÚBLICA|COLÔNIA|REINO|MONARQUIA|DINASTIA|FARAÓ|PIRÂMIDE|MÚMIA|ESFINGE|NILO|PAPIRO|ROMA|CÉSAR|SENADO|COLISEU|LEGIÃO|GRÉCIA|ATENAS|ESPARTA|SÓCRATES|PLATÃO|CASTELO|FEUDO|SERVO|NOBRE|CRUZADA|CAVALEIRO|ARMADURA|CARAVELA|CABRAL|COLOMBO|CAMINHA|PAU-BRASIL|ENGENHO|SENZALA|QUILOMBO|ZUMBI|PALMARES|BANDEIRANTE|TIRADENTES|DERRAMA|PEDRO|IPIRANGA|ISABEL|ÁUREA|DEODORO|GETÚLIO|JUSCELINO|BASTILHA|NAPOLEÃO|WATERLOO|TRATADO|ARMISTÍCIO|REVOLUÇÃO|REFORMA|LUTERO|RENASCENÇA|GUTENBERG|MUSEU|ARQUIVO|SÉCULO|DÉCADA|ERA|ANTIGUIDADE|IMPERADOR|REI|TRONO|CETRO|BRASÃO|MAIAS|ASTECAS|INCAS|VIKING|MESOPOTÂMIA|BABILÔNIA|HAMURÁBI|FENÍCIOS|PÉRSIA|CARTAGO|ANÍBAL|NERO|CLEÓPATRA|ALEXANDRE|BIZÂNCIO|MURALHA|PESTE|INQUISIÇÃO|ILUMINISMO|NAVEGAÇÕES|TORDESILHAS|CAPITANIA|DONATÁRIO|JESUÍTA|ANCHIETA|GARIMPO|REGÊNCIA|FARRAPOS|CANUDOS|CANGAÇO|LAMPIÃO|VOTO|URNA"},{"id":"fisica","n":"Física","c":"#9fa8da","w":"ÁTOMO|MASSA|PESO|FORCA|ENERGIA|CALOR|LUZ|SOM|ONDA|ECO|VÁCUO|GRAVIDADE|NEWTON|EINSTEIN|GALILEU|ARQUIMEDES|INÉRCIA|ATRITO|VELOCIDADE|ACELERAÇÃO|VOLUME|DENSIDADE|PRESSÃO|EMPUXO|ALAVANCA|ROLDANA|PÊNDULO|ÍMÃ|POLO|MAGNETISMO|CORRENTE|TENSÃO|VOLT|AMPERE|WATT|OHM|JOULE|HERTZ|METRO|GRAMA|SEGUNDO|GRAU|FUSÃO|EBULIÇÃO|VAPOR|GÁS|LÍQUIDO|SÓLIDO|PLASMA|LENTE|PRISMA|REFLEXÃO|REFRAÇÃO|FOCO|ESPECTRO|LASER|RADAR|NÚCLEO|ELÉTRON|PRÓTON|NÊUTRON|FÓTON|ÓRBITA|QUEDA|TRABALHO|POTÊNCIA|IMPULSO|CIRCUITO|TOMADA|FUSÍVEL|PILHA|RESISTOR|ISOLANTE|CONDUTOR|MOVIMENTO|REPOUSO|TRAJETÓRIA|DISTÂNCIA|VETOR|SENTIDO|DIREÇÃO|EQUILÍBRIO|TORQUE|IMPACTO|COLISÃO|VIBRAÇÃO|FREQUÊNCIA|AMPLITUDE|PERÍODO|INTENSIDADE|RADIAÇÃO|ULTRAVIOLETA|CINÉTICA|TERMÔMETRO|CELSIUS|KELVIN|PASCAL|DÍNAMO|BOBINA|ANTENA|ÓPTICA|ACÚSTICA|MECÂNICA"},{"id":"quimica","n":"Química","c":"#a5d6a7","w":"OXIGÊNIO|HIDROGÊNIO|CARBONO|NITROGÊNIO|HÉLIO|FERRO|COBRE|OURO|PRATA|ZINCO|CHUMBO|ESTANHO|ALUMÍNIO|NÍQUEL|CÁLCIO|SÓDIO|CLORO|IODO|ENXOFRE|FÓSFORO|MERCÚRIO|URÂNIO|NEÔNIO|ÁCIDO|BASE|SAL|ÁGUA|MOLÉCULA|ELEMENTO|TABELA|REAÇÃO|MISTURA|SOLUÇÃO|SOLVENTE|FILTRO|CRISTAL|LIGA|AÇO|LATÃO|FERRUGEM|COMBUSTÃO|CHAMA|GÁS|PROVETA|BÉQUER|PIPETA|BALANÇA|AMÔNIA|METANO|OZÔNIO|ÁLCOOL|GLICOSE|AMIDO|PETRÓLEO|PLÁSTICO|BORRACHA|LÁTEX|SABAO|SODA|CAL|ARGÔNIO|XENÔNIO|LÍTIO|POTÁSSIO|MAGNÉSIO|SILÍCIO|BORO|ARSÊNIO|PLATINA|TITÂNIO|CROMO|COBALTO|MANGANÊS|BRONZE|QUARTZO|GRAFITE|DIAMANTE|ACETONA|GLICERINA|PARAFINA|NAFTALINA|BICARBONATO|FERMENTAÇÃO|OXIDAÇÃO|EVAPORAÇÃO|DESTILAÇÃO|DECANTAÇÃO|ÁTOMO|ÍON"},{"id":"matematica","n":"Matemática","c":"#ffe082","w":"SOMA|ADIÇÃO|SUBTRAÇÃO|PRODUTO|DIVISÃO|QUOCIENTE|RESTO|FRAÇÃO|METADE|DOBRO|TRIPLO|DÚZIA|DEZENA|CENTENA|MILHAR|MILHÃO|ZERO|UNIDADE|NÚMERO|ALGARISMO|PAR|ÍMPAR|PRIMO|TABUADA|CONTA|CÁLCULO|ÁBACO|PORCENTO|MÉDIA|RAIZ|POTÊNCIA|EQUAÇÃO|INCÓGNITA|PONTO|RETA|CURVA|ÂNGULO|CÍRCULO|ARO|RAIO|DIÂMETRO|TRIÂNGULO|QUADRADO|RETÂNGULO|LOSANGO|TRAPÉZIO|PENTÁGONO|HEXÁGONO|CUBO|ESFERA|CONE|CILINDRO|PIRÂMIDE|ÁREA|PERÍMETRO|VOLUME|LITRO|METRO|QUILO|GEOMETRIA|ÁLGEBRA|ROMANOS|PROVA|OITAVO|DÉCIMO|DECIMAL|VÍRGULA|SINAL|MAIS|MENOS|VEZES|IGUAL|MAIOR|MENOR|INTEIRO|NEGATIVO|POSITIVO|PARCELA|FATOR|DIVISOR|MÚLTIPLO|DIAGONAL|VÉRTICE|LADO|BASE|ALTURA|LARGURA|HIPOTENUSA|CATETO|PITÁGORAS|TEOREMA|FÓRMULA|GRÁFICO|JUROS|DESCONTO"},{"id":"geografia","n":"Geografia","c":"#80cbc4","w":"MAPA|GLOBO|EQUADOR|TRÓPICO|MERIDIANO|LATITUDE|LONGITUDE|POLO|OCEANO|MAR|BAÍA|GOLFO|ESTREITO|CANAL|ISTMO|CABO|PENÍNSULA|ILHA|ARQUIPÉLAGO|DELTA|FOZ|NASCENTE|AFLUENTE|LAGO|LAGOA|CASCATA|CACHOEIRA|RIO|SERRA|MONTE|PICO|VALE|PLANÍCIE|PLANALTO|DEPRESSÃO|DESERTO|OÁSIS|DUNA|FLORESTA|CERRADO|CAATINGA|PAMPA|MANGUE|SAVANA|TUNDRA|TAIGA|VULCÃO|LAVA|TERREMOTO|AMAZONAS|SAARA|EVEREST|HIMALAIA|ÁFRICA|ÁSIA|EUROPA|OCEANIA|ANTÁRTIDA|AMÉRICA|ATLÂNTICO|PACÍFICO|ÍNDICO|FRONTEIRA|CAPITAL|METRÓPOLE|ALDEIA|LITORAL|SERTÃO|CLIMA|BÚSSOLA|MORRO|COLINA|CHAPADA|FALÉSIA|RESTINGA|ENSEADA|CORRENTEZA|REPRESA|AÇUDE|BARRAGEM|IGARAPÉ|BREJO|PÂNTANO|GEADA|MONÇÃO|FURACÃO|TORNADO|TSUNAMI|EROSÃO|SOLO|RELEVO|FUSO|ESCALA|LEGENDA|URBANO|RURAL|SUBÚRBIO|POVOADO|MUNICÍPIO|ESTADO|NAÇÃO|HEMISFÉRIO"},{"id":"literatura","n":"Literatura","c":"#d1c4e9","w":"LIVRO|PÁGINA|CAPA|TÍTULO|AUTOR|LEITOR|EDITORA|POEMA|VERSO|ESTROFE|RIMA|SONETO|TROVA|CORDEL|CONTO|CRÔNICA|ROMANCE|NOVELA|FÁBULA|LENDA|MITO|EPOPEIA|PROSA|ENREDO|PERSONAGEM|NARRADOR|PRÓLOGO|EPÍLOGO|CAPÍTULO|BIOGRAFIA|DIÁRIO|CARTA|ESTANTE|BIBLIOTECA|LIVRARIA|MACHADO|CAPITU|BENTINHO|ALENCAR|IRACEMA|PERI|AMADO|LOBATO|EMÍLIA|NARIZINHO|VISCONDE|CUCA|DRUMMOND|BANDEIRA|CECÍLIA|CLARICE|GRACILIANO|ROSA|CAMÕES|PESSOA|CERVANTES|QUIXOTE|SANCHO|ROMEU|JULIETA|HAMLET|ULISSES|ASSIS|ACADEMIA|ROMANCISTA|POETA|CRONISTA|DRAMATURGO|TRADUTOR|REVISOR|PARÁGRAFO|FRASE|METÁFORA|IRONIA|HIPÉRBOLE|PSEUDÔNIMO|PREFÁCIO|ÍNDICE|VOLUME|COLEÇÃO|GIBI|FOLHETIM|SEBO|MARCADOR|DIADORIM|RIOBALDO|MACUNAÍMA|GABRIELA|AURÉLIA|MOACIR|QUINTANA|ANDRADE|SUASSUNA|VERÍSSIMO|SARAMAGO"},{"id":"mitologia","n":"Mitologia","c":"#ce93d8","w":"ZEUS|HERA|ATENA|APOLO|ÁRTEMIS|ARES|AFRODITE|HERMES|POSEIDON|HADES|DIONÍSIO|CRONOS|ATLAS|HÉRCULES|AQUILES|ULISSES|TROIA|HELENA|PERSEU|MEDUSA|TESEU|MINOTAURO|LABIRINTO|ÍCARO|DÉDALO|PANDORA|NARCISO|ECO|ORFEU|EROS|CUPIDO|PÉGASO|CENTAURO|SEREIA|CICLOPE|FÊNIX|HIDRA|GRIFO|MUSA|NINFA|OLIMPO|ORÁCULO|DELFOS|THOR|ODIN|LOKI|VALHALA|ÍSIS|OSÍRIS|ANÚBIS|SACI|CURUPIRA|IARA|BOITATÁ|BOTO|CAIPORA|LOBISOMEM|HEFESTO|DEMÉTER|PERSÉFONE|HÉSTIA|NÊMESIS|NIKE|MORFEU|MIDAS|SÍSIFO|TÂNTALO|PROMETEU|CÉRBERO|CARONTE|QUIMERA|SÁTIRO|AMAZONAS|JASÃO|HEITOR|PÁRIS|PENÉLOPE|NETUNO|JÚPITER|VÊNUS|MARTE|BACO|MINERVA|FREYA|HÓRUS|TUPÃ|JACI"},{"id":"flores","n":"Flores e Plantas","c":"#aed581","w":"ROSA|MARGARIDA|GIRASSOL|ORQUÍDEA|VIOLETA|LÍRIO|CRAVO|JASMIM|TULIPA|HORTÊNSIA|AZALEIA|BEGÔNIA|CAMÉLIA|DÁLIA|GERÂNIO|PETÚNIA|HIBISCO|BROMÉLIA|ANTÚRIO|SAMAMBAIA|AVENCA|HERA|CACTO|BAMBU|PALMEIRA|COQUEIRO|IPÊ|JEQUITIBÁ|CEDRO|PINHEIRO|ARAUCÁRIA|CARVALHO|SERINGUEIRA|MANGUEIRA|FIGUEIRA|PARREIRA|ERVA|HORTELÃ|ALECRIM|MANJERICÃO|SALSA|COENTRO|ARRUDA|BOLDO|CAMOMILA|LAVANDA|BABOSA|RAIZ|CAULE|FOLHA|PÉTALA|PÓLEN|SEMENTE|BROTO|BOTÃO|ESPINHO|GALHO|TRONCO|CANTEIRO|VASO|ADUBO|REGADOR|MIMOSA|ACÁCIA|PRIMAVERA|COPO-DE-LEITE|GARDÊNIA|MAGNÓLIA|MADRESSILVA|LÓTUS|PAPOULA|VERBENA|ZÍNIA|ÍRIS|PEÔNIA|SUCULENTA|COMIGO|JIBOIA|PAINEIRA|QUARESMEIRA|FLAMBOYANT|OLIVEIRA|AMOREIRA|LARANJEIRA|LIMOEIRO|ABACATEIRO|GOIABEIRA|BANANEIRA|MUDA|ENXERTO|PODA|HORTA|BUGANVÍLIA|EUCALIPTO|MOGNO|PEROBA|JACARANDÁ"},{"id":"antigamente","n":"No Tempo Antigo","c":"#d7ccc8","w":"VITROLA|RADIOLA|VINIL|AGULHA|FITA|GRAVADOR|DATILOGRAFIA|TELEGRAMA|TELÉGRAFO|ORELHÃO|FICHA|LISTA|CARTÃO|LAMPIÃO|QUEROSENE|CANDEEIRO|FOGAREIRO|LENHA|PILÃO|MOINHO|COADOR|BULE|MORINGA|TALHA|BACIA|PÊNICO|BAÚ|ENXOVAL|CRISTALEIRA|PENTEADEIRA|MOSQUITEIRO|CARROÇA|CHARRETE|BONDE|JARDINEIRA|LAMBRETA|CALHAMBEQUE|MATINÊ|FOOTING|SERENATA|QUERMESSE|BOTICA|VENDA|CADERNETA|FIADO|CRUZEIRO|CRUZADO|RÉIS|TOSTÃO|VINTÉM|TINTEIRO|CANETA|LOUSA|CARTILHA|PALMATÓRIA|PETECA|BILBOQUÊ|AMARELINHA|CIRANDA|ALMANAQUE|FOTONOVELA|RADIONOVELA|LAMBE-LAMBE|LEITEIRO|AMOLADOR|MASCATE|TROPEIRO|CARREIRO|BENZEDEIRA|DATILÓGRAFO|TELEFONISTA|ASCENSORISTA|PALHETA|CARTOLA|POLAINA|ANQUINHA|BRILHANTINA|LAQUÊ|MIMEÓGRAFO|CARBONO|MATA-BORRÃO|SIFÃO|FILTRO|FOGÃO|MONJOLO|BROCHURA|CARRETEL|DEDAL|PEDAL|GRAMOFONE|LAMPARINA|MOEDOR|CARROCINHA|FONÓGRAFO|DISQUETE|WALKMAN"},{"id":"futebol","n":"Futebol","c":"#81c784","w":"BOLA|GOL|TRAVE|REDE|GRAMADO|ESTÁDIO|TORCIDA|JUIZ|APITO|BANDEIRINHA|IMPEDIMENTO|PÊNALTI|FALTA|ESCANTEIO|LATERAL|GOLEIRO|ZAGUEIRO|VOLANTE|MEIA|PONTA|ATACANTE|ARTILHEIRO|CAPITÃO|TÉCNICO|RESERVA|CRAQUE|PERNA|DRIBLE|CHUTE|CABEÇADA|BICICLETA|LENÇOL|CANETA|PASSE|LANÇAMENTO|TABELA|EMPATE|VITÓRIA|DERROTA|PLACAR|TAÇA|COPA|SELEÇÃO|CLÁSSICO|RIVAL|CARTÃO|EXPULSÃO|CHUTEIRA|CANELEIRA|UNIFORME|CAMISA|MARACANÃ|MORUMBI|MINEIRÃO|FLAMENGO|PALMEIRAS|CORINTHIANS|SANTOS|GRÊMIO|CRUZEIRO|BOTAFOGO|VASCO|FLUMINENSE|BAHIA|ARENA|VESTIÁRIO|BANCO|SUBSTITUIÇÃO|PRORROGAÇÃO|INTERVALO|ACRÉSCIMO|BARREIRA|MARCAÇÃO|RETRANCA|GOLEADA|FRANGO|GAVETA|TRIVELA|MATADA|PEDALADA|ELÁSTICO|FINTA|CARTOLA|OLHEIRO|MASSAGISTA|GANDULA|LOCUTOR|COMENTARISTA|CAMPEONATO|TURNO|LÍDER|LANTERNA|SUL-AMERICANA"},{"id":"artes","n":"Artes e Pintura","c":"#f8a5c2","w":"TELA|PINCEL|TINTA|PALETA|CAVALETE|AQUARELA|ÓLEO|GUACHE|PASTEL|CARVÃO|ESBOÇO|DESENHO|GRAVURA|MOSAICO|AFRESCO|MURAL|QUADRO|MOLDURA|RETRATO|PAISAGEM|ESCULTURA|ESTÁTUA|BUSTO|ARGILA|CERÂMICA|PORCELANA|MÁRMORE|CINZEL|ARTESANATO|MUSEU|GALERIA|ACERVO|CURADOR|ARTISTA|MODELO|ATELIÊ|TEATRO|PALCO|CORTINA|PLATEIA|BALÉ|BAILARINA|ÓPERA|FOTOGRAFIA|LEONARDO|PICASSO|MONET|RENOIR|DALI|FRIDA|GOYA|REMBRANDT|VAN GOGH|RODIN|BARROCO|CUBISMO|TINTEIRO|GODÊ|ESPÁTULA|VERNIZ|COLAGEM|DOBRADURA|ORIGAMI|BORDADO|TAPEÇARIA|VITRAL|ENTALHE|FUNDIÇÃO|PERSPECTIVA|CONTRASTE|SOMBRA|CORES|AZUL|VERMELHO|AMARELO|VERDE|LARANJA|ROXO|MARROM|BEGE|TURQUESA|VIOLETA|ESTREIA|ENSAIO|CENÓGRAFO|COREÓGRAFO|ESCULTOR|NANQUIM|XILOGRAVURA|SURREALISMO|EXPOSIÇÃO|VERNISSAGE|CARICATURA|ILUSTRAÇÃO"},{"id":"tecnologia","n":"Tecnologia","c":"#4fc3f7","w":"TELEFONE|CELULAR|TELA|TECLADO|MOUSE|MONITOR|IMPRESSORA|CÂMERA|SENHA|ARQUIVO|PASTA|MEMÓRIA|PROGRAMA|APLICATIVO|INTERNET|REDE|SITE|LINK|EMAIL|MENSAGEM|VÍDEO|FOTO|ÁUDIO|BATERIA|CARREGADOR|CABO|TOMADA|ANTENA|SATÉLITE|ROBÔ|DRONE|RADAR|MOTOR|TURBINA|ELEVADOR|GELADEIRA|FOGÃO|MICRO-ONDAS|BATEDEIRA|FERRO|ASPIRADOR|VENTILADOR|LÂMPADA|INTERRUPTOR|TELEVISÃO|RÁDIO|RELÓGIO|CALCULADORA|TERMÔMETRO|ÓCULOS|BINÓCULO|LUPA|TREM|AVIÃO|FOGUETE|VACINA|BÚSSOLA|NOTEBOOK|TABLET|FONE|MICROFONE|ALTO-FALANTE|PROJETOR|ROTEADOR|SERVIDOR|NUVEM|DOWNLOAD|BACKUP|VÍRUS|ANTIVÍRUS|CHIP|SENSOR|GPS|TECLA|ÍCONE|JANELA|CURSOR|PIXEL|BYTE|CÓDIGO|ALGORITMO|BUSCADOR|PERFIL|CHAMADA|TORRADEIRA|BARBEADOR"},{"id":"transportes","n":"Transportes","c":"#b0bec5","w":"CARRO|MOTO|BICICLETA|TRICICLO|ÔNIBUS|METRÔ|TREM|VAGÃO|LOCOMOTIVA|BONDE|CAMINHÃO|CARRETA|REBOQUE|GUINCHO|TRATOR|AMBULÂNCIA|TÁXI|BALSA|BARCA|BARCO|NAVIO|LANCHA|CANOA|JANGADA|VELEIRO|IATE|SUBMARINO|AVIÃO|JATO|PLANADOR|HELICÓPTERO|BALÃO|DIRIGÍVEL|FOGUETE|TELEFÉRICO|ELEVADOR|CARRUAGEM|LIMUSINE|PATINETE|SKATE|AEROPORTO|RODOVIÁRIA|ESTAÇÃO|PORTO|PISTA|TRILHO|PEDÁGIO|VIADUTO|TÚNEL|PILOTO|MAQUINISTA|MOTORISTA|COBRADOR|MARINHEIRO|FRETE|CARGA|PASSAGEIRO|ASSENTO|BAGAGEIRO|CATRACA|BILHETE|PARADA|ROTA|TRÁFEGO|SEMÁFORO|FAIXA|CALÇADA|CICLOVIA|RODOVIA|FERROVIA|HIDROVIA|HANGAR|ESTALEIRO|CARROCERIA|BOLEIA|CARONA|TROLEIBUS|MONOTRILHO|FURGÃO|ULTRALEVE|GÔNDOLA|CATAMARÃ|ESCUNA|CARAVELA"},{"id":"bebidas","n":"Bebidas e Café","c":"#d4a373","w":"ÁGUA|CAFÉ|LEITE|CHÁ|MATE|CHIMARRÃO|TERERÉ|SUCO|LIMONADA|LARANJADA|VITAMINA|GARAPA|GUARANÁ|REFRESCO|XAROPE|GROSELHA|CACAU|CHOCOLATE|CAPUCCINO|EXPRESSO|PINGADO|MÉDIA|QUENTÃO|VINHO|CERVEJA|CHOPE|LICOR|SIDRA|CACHAÇA|XÍCARA|PIRES|COPO|TAÇA|CANECA|JARRA|GARRAFA|BULE|CHALEIRA|COADOR|AÇÚCAR|ADOÇANTE|GELO|CANUDO|ROLHA|GOLE|BRINDE|ESPUMANTE|CHAMPANHE|CONHAQUE|VODCA|UÍSQUE|RUM|GIM|TEQUILA|SAQUÊ|AGUARDENTE|CAIPIRINHA|BATIDA|COQUETEL|PONCHE|ALUÁ|CAJUÍNA|TÔNICA|GASOSA|SODA|ERVA|CUIA|BOMBA|CANTIL|FILTRO|ADEGA|SAFRA|PIPA|BARRIL|ENGENHO"},{"id":"sentimentos","n":"Sentimentos","c":"#ff8a80","w":"AMOR|CARINHO|TERNURA|AFETO|PAIXÃO|ALEGRIA|FELICIDADE|JÚBILO|ENTUSIASMO|ESPERANÇA|CONFIANÇA|CALMA|SERENIDADE|SOSSEGO|ALÍVIO|GRATIDÃO|ORGULHO|ADMIRAÇÃO|RESPEITO|SIMPATIA|EMPATIA|COMPAIXÃO|BONDADE|PIEDADE|SAUDADE|NOSTALGIA|TRISTEZA|MÁGOA|RAIVA|MEDO|SUSTO|ANSIEDADE|TIMIDEZ|VERGONHA|CIÚME|INVEJA|TÉDIO|SURPRESA|CURIOSIDADE|CORAGEM|PACIÊNCIA|HUMILDADE|SOLIDÃO|EUFORIA|REMORSO|PERDÃO|AMIZADE|DEVOÇÃO|ENCANTO|FASCÍNIO|DESEJO|ESPANTO|PAVOR|ANGÚSTIA|AFLIÇÃO|PREOCUPAÇÃO|IMPACIÊNCIA|IRRITAÇÃO|FÚRIA|DESGOSTO|PESAR|MELANCOLIA|DESÂNIMO|ÂNIMO|BOM HUMOR|MAU HUMOR|DOÇURA|FIRMEZA|PRUDÊNCIA|SABEDORIA|LEALDADE|HONRA|LIBERDADE|SATISFAÇÃO|CONFORTO|GENTILEZA|CUMPLICIDADE|SINCERIDADE|OTIMISMO"},{"id":"aves","n":"Bichos Miúdos e Aves","c":"#c5e1a5","w":"ABELHA|FORMIGA|BORBOLETA|MARIPOSA|GRILO|CIGARRA|JOANINHA|LIBÉLULA|BESOURO|VAGALUME|MOSCA|MOSQUITO|PERNILONGO|GAFANHOTO|LAGARTA|CUPIM|BARATA|PULGA|MARIMBONDO|VESPA|ARANHA|ESCORPIÃO|CARAMUJO|MINHOCA|LESMA|SABIÁ|CANÁRIO|PARDAL|BEIJA-FLOR|BEM-TE-VI|CORUJA|GAVIÃO|ÁGUIA|URUBU|PAPAGAIO|ARARA|TUCANO|PERIQUITO|POMBA|ANDORINHA|CEGONHA|GARÇA|TUIUIÚ|SERIEMA|QUERO-QUERO|CURIÓ|AVESTRUZ|EMA|PINGUIM|PAVÃO|CISNE|PERU|GANSO|ZANGÃO|TRAÇA|PERCEVEJO|CENTOPEIA|CARRAPATO|PIOLHO|TARÂNTULA|SAÚVA|MAMANGAVA|CALOPSITA|TICO-TICO|ROLINHA|CODORNA|PERDIZ|FAISÃO|FLAMINGO|PELICANO|GAIVOTA|ALBATROZ|FALCÃO|CONDOR|CORVO|PICA-PAU|SANHAÇO|TIZIU|SAÍRA|JACUTINGA|MACUCO|MARRECO"},{"id":"calendario","n":"Tempo e Calendário","c":"#ffcc66","w":"RELÓGIO|PONTEIRO|AMPULHETA|HORA|MINUTO|DIA|SEMANA|MÊS|ANO|BIMESTRE|TRIMESTRE|SEMESTRE|MILÊNIO|SÉCULO|DÉCADA|MANHÃ|TARDE|NOITE|MADRUGADA|ONTEM|HOJE|AMANHÃ|PASSADO|FUTURO|PRESENTE|AGENDA|CALENDÁRIO|JANEIRO|FEVEREIRO|MARÇO|ABRIL|MAIÔ|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO|PRIMAVERA|VERÃO|OUTONO|INVERNO|JORNADA|TURNO|INSTANTE|MOMENTO|ÉPOCA|FASE|PRAZO|DATA|ANIVERSÁRIO|BISSEXTO|QUINZENA|TRIÊNIO|QUINQUÊNIO|SEGUNDA|TERÇA|QUARTA|QUINTA|SEXTA|SÁBADO|DOMINGO|FERIADO|VÉSPERA|ALVORADA|CREPÚSCULO|AMANHECER|ENTARDECER|MEIO-DIA|MEIA-NOITE|DESPERTADOR|CRONÔMETRO|CUCO|ALMANAQUE"}],"extra":""};
+const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').toUpperCase();
+const THEMES=DATA.themes.map(t=>{const seen=new Set(); return {id:t.id,n:t.n,c:t.c,list:t.w.split('|').map(w=>({w,a:bare(w)})).filter(x=>!seen.has(x.a)&&seen.add(x.a))};});
+{ const seen=new Set(); THEMES.push({id:'aleatorio',n:'Aleatório',c:'#f4c462',list:THEMES.flatMap(t=>t.list).filter(x=>!seen.has(x.a)&&seen.add(x.a))}); }
 
-  <div class="app-container">
-    <!-- TOP HEADER -->
-    <header class="top-header">
-      <div class="brand-group">
-        <div class="game-logo">🔍</div>
-        <div class="game-titles">
-          <h1 id="ui-title">Caça-Palavras dos Mestres</h1>
-          <span id="ui-subtitle">KRUUJ Studio 60+</span>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="btn-top" id="btn-sound" title="Som">🔊</button>
-        <button class="btn-top" id="btn-lang" title="Idioma">🌐 <span id="txt-lang">PT</span></button>
-      </div>
-    </header>
+/* ---------- Áudio ---------- */
+/**
+ * Módulo de Áudio Procedural (SFX + Piano/Chuva) para Palavras Cruzadas
+ * Sem dependências externas — usa apenas Web Audio API.
+ */
+class KruujCrosswordAudio {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.sfxGain = null;
+    this.ambienceGain = null;
+    this.reverbNode = null;
+    this.noiseBuffer = null;
 
-    <div class="game-main-content">
-      <!-- TABULEIRO DO CAÇA-PALAVRAS -->
-      <main class="game-board-area" id="board-container">
-        <div class="word-grid" id="grid"></div>
-      </main>
+    this.isPlaying = false;
+    this.noteTimer = null;
+    this.rainSource = null;
 
-      <div class="side-controls-wrapper">
-        <!-- SELETOR DE TEMAS -->
-        <nav class="themes-bar" id="themes-list" aria-label="Temas"></nav>
-
-        <!-- LISTA DE PALAVRAS -->
-        <section class="word-list-card">
-          <div class="word-list-header">
-            <span class="word-list-title" id="txt-words-title">Palavras a encontrar</span>
-            <span class="word-counter" id="txt-word-counter">0 / 6</span>
-          </div>
-          <div class="words-container" id="words-container"></div>
-        </section>
-
-        <!-- AÇÕES INFERIORES -->
-        <footer class="action-bar">
-          <button class="btn-action gold" id="btn-hint">
-            💡 <span id="txt-hint">Dica Amiga</span>
-          </button>
-          <button class="btn-action" id="btn-restart">
-            ↻ <span id="txt-restart">Reiniciar</span>
-          </button>
-        </footer>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE VITÓRIA ZEN -->
-  <div class="modal-overlay" id="win-modal">
-    <div class="win-card">
-      <div class="win-owl">🦉</div>
-      <h2 class="win-title" id="win-title">Excelente Percepção!</h2>
-      <p class="win-desc" id="win-desc">Você localizou todas as palavras com serenidade e concentração. Um treino maravilhoso para a mente!</p>
-      <button class="btn-win-next" id="btn-win-next">Próximo Tema ➔</button>
-    </div>
-  </div>
-
-  <script>
-    /* =========================================================
-       ÁUDIO SINTETIZADO (WebAudio API)
-       ========================================================= */
-    class WordSearchAudio {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-      }
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-      letterTap() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(360, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(440, this.ctx.currentTime + 0.05);
-        gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.05);
-      }
-      wordFound() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        // Chime suave e pacífico
-        const freqs = [523.25, 659.25, 783.99, 1046.50];
-        freqs.forEach((f, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.07);
-          gain.gain.setValueAtTime(0.08, this.ctx.currentTime + i * 0.07);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.07 + 0.4);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + i * 0.07);
-          osc.stop(this.ctx.currentTime + i * 0.07 + 0.4);
-        });
-      }
-      celebrate() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const chords = [440, 554.37, 659.25, 880];
-        chords.forEach((f, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.1);
-          gain.gain.setValueAtTime(0.1, this.ctx.currentTime + i * 0.1);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.1 + 0.7);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + i * 0.1);
-          osc.stop(this.ctx.currentTime + i * 0.1 + 0.7);
-        });
-      }
-    }
-    const audio = new WordSearchAudio();
-
-    /* =========================================================
-       BANCO DE DADOS TEMÁTICOS & LOCALIZAÇÃO (PT / EN / ES)
-       ========================================================= */
-    const I18N_DATA = {
-      pt: {
-        title: "KRUUJ SEARCH",
-        subtitle: "KRUUJ Studio 60+",
-        wordsTitle: "Palavras a encontrar",
-        hint: "Dica Amiga",
-        restart: "Reiniciar",
-        winTitle: "Excelente Percepção!",
-        winDesc: "Você encontrou todas as palavras com calma e atenção. Uma mente ativa é uma mente jovem!",
-        winNext: "Próximo Tema ➔",
-        themes: [
-          {
-            id: 'cidades',
-            name: '🌍 Cidades Históricas',
-            size: 9,
-            words: ['PARIS', 'ROMA', 'LISBOA', 'ATENAS', 'MADRI', 'TÓQUIO']
-          },
-          {
-            id: 'ervas',
-            name: '🌿 Ervas & Especiarias',
-            size: 9,
-            words: ['ALECRIM', 'CANELA', 'CRAVO', 'HORTELÃ', 'SÁLVIA', 'LOURO']
-          },
-          {
-            id: 'musica',
-            name: '🎻 Instrumentos Nobres',
-            size: 9,
-            words: ['VIOLINO', 'PIANO', 'FLAUTA', 'HARPA', 'VIOLÃO', 'CELLO']
-          },
-          {
-            id: 'jardim',
-            name: '🌸 Aves & Flores',
-            size: 9,
-            words: ['CORUJA', 'CANÁRIO', 'ROSA', 'JASMIM', 'BEIJAFLOR', 'ORQUÍDEA']
-          }
-        ]
-      },
-      en: {
-        title: "KRUUJ SEARCH",
-        subtitle: "KRUUJ Studio 60+",
-        wordsTitle: "Words to find",
-        hint: "Gentle Hint",
-        restart: "Restart",
-        winTitle: "Splendid Focus!",
-        winDesc: "You discovered every single word with peaceful mindfulness. Keeping the mind vibrant and happy!",
-        winNext: "Next Theme ➔",
-        themes: [
-          {
-            id: 'cidades',
-            name: '🌍 Classic Cities',
-            size: 9,
-            words: ['PARIS', 'ROME', 'ATHENS', 'MADRID', 'TOKYO', 'LONDON']
-          },
-          {
-            id: 'ervas',
-            name: '🌿 Herbs & Spices',
-            size: 9,
-            words: ['BASIL', 'GINGER', 'CLOVE', 'MINT', 'CINNAMON', 'THYME']
-          },
-          {
-            id: 'musica',
-            name: '🎻 Musical Instruments',
-            size: 9,
-            words: ['VIOLIN', 'PIANO', 'FLUTE', 'HARP', 'GUITAR', 'CELLO']
-          },
-          {
-            id: 'jardim',
-            name: '🌸 Birds & Flowers',
-            size: 9,
-            words: ['OWL', 'CANARY', 'ROBIN', 'ROSE', 'JASMINE', 'ORCHID']
-          }
-        ]
-      },
-      es: {
-        title: "KRUUJ SEARCH",
-        subtitle: "KRUUJ Studio 60+",
-        wordsTitle: "Palabras a buscar",
-        hint: "Pista Amiga",
-        restart: "Reiniciar",
-        winTitle: "¡Excelente Concentración!",
-        winDesc: "Encontraste todas las palabras con serenidad. ¡Un ejercicio enriquecedor para tu memoria y agilidad!",
-        winNext: "Siguiente Tema ➔",
-        themes: [
-          {
-            id: 'cidades',
-            name: '🌍 Ciudades del Mundo',
-            size: 9,
-            words: ['PARIS', 'ROMA', 'ATENAS', 'MADRID', 'TOKIO', 'LIMA']
-          },
-          {
-            id: 'ervas',
-            name: '🌿 Hierbas & Especias',
-            size: 9,
-            words: ['ROMERO', 'CANELA', 'CLAVO', 'MENTA', 'SALVIA', 'LAUREL']
-          },
-          {
-            id: 'musica',
-            name: '🎻 Instrumentos',
-            size: 9,
-            words: ['VIOLIN', 'PIANO', 'FLAUTA', 'ARPA', 'GUITARRA', 'CHELO']
-          },
-          {
-            id: 'jardim',
-            name: '🌸 Aves & Flores',
-            size: 9,
-            words: ['BUHO', 'CANARIO', 'ROSA', 'JAZMIN', 'COLIBRI', 'ORQUIDEA']
-          }
-        ]
-      }
-    };
-
-    const HIGHLIGHT_COLORS = [
-      'rgba(245, 196, 98, 0.45)', // Ouro
-      'rgba(74, 222, 128, 0.45)', // Esmeralda
-      'rgba(96, 165, 250, 0.45)', // Azul sereno
-      'rgba(244, 114, 182, 0.45)', // Rosa suave
-      'rgba(192, 132, 252, 0.45)', // Lavanda
-      'rgba(251, 146, 60, 0.45)'  // Âmbar
+    // Escala pentatônica/lídiada calma (Dó maior com 7ª e 9ª) para arpejos sem tensão
+    this.notes = [
+      261.63, // C4
+      293.66, // D4
+      329.63, // E4
+      392.00, // G4
+      440.00, // A4
+      493.88, // B4
+      523.25, // C5
+      587.33, // D5
+      659.25, // E5
     ];
 
-    let currentLang = CURRENT_LANG;
-    let currentThemeIndex = 0;
-    let currentTheme = null;
-    let gridLetters = [];
-    let placedWords = [];
-    let foundWords = new Set();
-    let isSelecting = false;
-    let startCell = null;
-    let endCell = null;
+    // Centros harmônicos suaves (alternam a cada poucos segundos)
+    this.anchors = [261.63, 220.00, 174.61, 196.00]; // C, A, F, G
+    this.anchorIdx = 0;
+  }
 
-    function getTexts() {
-      return I18N_DATA[currentLang] || I18N_DATA.pt;
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return;
     }
 
-    function initUI() {
-      const texts = getTexts();
-      document.getElementById('ui-title').textContent = texts.title;
-      document.getElementById('ui-subtitle').textContent = texts.subtitle;
-      document.getElementById('txt-lang').textContent = currentLang.toUpperCase();
-      document.getElementById('txt-words-title').textContent = texts.wordsTitle;
-      document.getElementById('txt-hint').textContent = texts.hint;
-      document.getElementById('txt-restart').textContent = texts.restart;
-      document.getElementById('win-title').textContent = texts.winTitle;
-      document.getElementById('win-desc').textContent = texts.winDesc;
-      document.getElementById('btn-win-next').textContent = texts.winNext;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AudioCtx();
 
-      const themesNav = document.getElementById('themes-list');
-      themesNav.innerHTML = '';
-      texts.themes.forEach((th, idx) => {
-        const chip = document.createElement('button');
-        chip.className = `theme-chip ${idx === currentThemeIndex ? 'active' : ''}`;
-        chip.textContent = th.name;
-        chip.onclick = () => {
-          audio.letterTap();
-          currentThemeIndex = idx;
-          initUI();
-          loadTheme(idx);
-        };
-        themesNav.appendChild(chip);
-      });
+    this.masterGain = this.ctx.createGain();
+    this.masterGain.gain.value = 0.8;
+    this.masterGain.connect(this.ctx.destination);
+
+    this.sfxGain = this.ctx.createGain();
+    this.sfxGain.gain.value = 0.55;
+
+    this.ambienceGain = this.ctx.createGain();
+    this.ambienceGain.gain.value = 0.35;
+
+    // Reverb curto via resposta ao impulso sintética
+    this.reverbNode = this._createReverb(1.35, 3.2);
+
+    this.sfxGain.connect(this.masterGain);
+    this.sfxGain.connect(this.reverbNode.input);
+
+    this.ambienceGain.connect(this.masterGain);
+    this.ambienceGain.connect(this.reverbNode.input);
+
+    this.reverbNode.output.connect(this.masterGain);
+
+    this._createNoiseBuffer();
+  }
+
+  _createNoiseBuffer() {
+    const length = this.ctx.sampleRate * 3;
+    const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = Math.random() * 2 - 1;
     }
+    this.noiseBuffer = buffer;
+  }
 
-    function cleanString(s) {
-      return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-    }
+  _createReverb(seconds = 1.3, decay = 3.0) {
+    const rate = this.ctx.sampleRate;
+    const length = Math.floor(rate * seconds);
+    const impulse = this.ctx.createBuffer(2, length, rate);
 
-    function loadTheme(idx) {
-      const texts = getTexts();
-      currentTheme = texts.themes[idx];
-      const size = currentTheme.size;
-      foundWords.clear();
-
-      gridLetters = Array(size).fill(null).map(() => Array(size).fill(''));
-      placedWords = [];
-
-      // Tenta posicionar cada palavra
-      const directions = [
-        { dr: 0, dc: 1 },  // horizontal
-        { dr: 1, dc: 0 },  // vertical
-        { dr: 1, dc: 1 },  // diagonal sudeste
-        { dr: -1, dc: 1 }  // diagonal nordeste
-      ];
-
-      currentTheme.words.forEach(w => {
-        const word = cleanString(w);
-        let placed = false;
-        let attempts = 0;
-
-        while (!placed && attempts < 200) {
-          attempts++;
-          const dir = directions[Math.floor(Math.random() * directions.length)];
-          const r = Math.floor(Math.random() * size);
-          const c = Math.floor(Math.random() * size);
-
-          const endR = r + dir.dr * (word.length - 1);
-          const endC = c + dir.dc * (word.length - 1);
-
-          if (endR >= 0 && endR < size && endC >= 0 && endC < size) {
-            let fits = true;
-            for (let i = 0; i < word.length; i++) {
-              const curR = r + dir.dr * i;
-              const curC = c + dir.dc * i;
-              if (gridLetters[curR][curC] !== '' && gridLetters[curR][curC] !== word[i]) {
-                fits = false;
-                break;
-              }
-            }
-
-            if (fits) {
-              const cells = [];
-              for (let i = 0; i < word.length; i++) {
-                const curR = r + dir.dr * i;
-                const curC = c + dir.dc * i;
-                gridLetters[curR][curC] = word[i];
-                cells.push({ r: curR, c: curC });
-              }
-              placedWords.push({
-                original: w,
-                cleaned: word,
-                cells: cells,
-                start: { r, c },
-                end: { r: endR, c: endC }
-              });
-              placed = true;
-            }
-          }
-        }
-      });
-
-      // Preenche espaços vazios com letras aleatórias
-      const ALPHABET = "ABCDEFGHILMNOPQRSTUVZ";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (!gridLetters[r][c]) {
-            gridLetters[r][c] = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
-          }
-        }
-      }
-
-      renderGrid();
-      renderWordList();
-      drawFoundHighlights();
-    }
-
-    function renderGrid() {
-      const gridEl = document.getElementById('grid');
-      const size = currentTheme.size;
-      gridEl.innerHTML = '';
-      gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const cell = document.createElement('div');
-          cell.className = 'letter-cell';
-          cell.dataset.r = r;
-          cell.dataset.c = c;
-          cell.textContent = gridLetters[r][c];
-
-          // Eventos de clique e toque com excelente sensibilidade para 60+
-          cell.addEventListener('pointerdown', (e) => onPointerDown(r, c, e));
-          cell.addEventListener('pointerenter', (e) => onPointerEnter(r, c, e));
-          cell.addEventListener('pointerup', () => onPointerUp());
-
-          gridEl.appendChild(cell);
-        }
-      }
-
-      window.addEventListener('pointerup', onPointerUp);
-    }
-
-    function renderWordList() {
-      const container = document.getElementById('words-container');
-      container.innerHTML = '';
-
-      currentTheme.words.forEach(w => {
-        const isFound = foundWords.has(cleanString(w));
-        const pill = document.createElement('div');
-        pill.className = `word-pill ${isFound ? 'found' : ''}`;
-        pill.id = `pill-${cleanString(w)}`;
-        pill.innerHTML = `<span>${w}</span> ${isFound ? '✓' : ''}`;
-        container.appendChild(pill);
-      });
-
-      document.getElementById('txt-word-counter').textContent = `${foundWords.size} / ${currentTheme.words.length}`;
-    }
-
-    /* =========================================================
-       SELEÇÃO DE PALAVRAS (ARRASTO CONTÍNUO OU 2 CLIQUES)
-       ========================================================= */
-    function onPointerDown(r, c, e) {
-      if (e) {
-        try {
-          if (e.target && e.target.releasePointerCapture && e.pointerId !== undefined) {
-            e.target.releasePointerCapture(e.pointerId);
-          }
-        } catch(err) {}
-      }
-      audio.letterTap();
-      // Modo de 2 cliques: Se já havia um startCell selecionado e clica em outra célula válida
-      if (startCell && !isSelecting && (startCell.r !== r || startCell.c !== c)) {
-        endCell = { r, c };
-        checkSelectedWord();
-        startCell = null;
-        endCell = null;
-        clearSelectingStyles();
-        drawFoundHighlights();
-        return;
-      }
-
-      isSelecting = true;
-      startCell = { r, c };
-      endCell = { r, c };
-      highlightSelectingCells();
-    }
-
-    function onPointerEnter(r, c, e) {
-      if (!isSelecting || !startCell) return;
-      endCell = { r, c };
-      highlightSelectingCells();
-    }
-
-    function handlePointerMoveSelection(clientX, clientY) {
-      if (!isSelecting || !startCell) return;
-      const el = document.elementFromPoint(clientX, clientY);
-      if (el) {
-        const cell = el.closest('.letter-cell');
-        if (cell && cell.dataset.r !== undefined && cell.dataset.c !== undefined) {
-          const r = parseInt(cell.dataset.r, 10);
-          const c = parseInt(cell.dataset.c, 10);
-          if (!endCell || endCell.r !== r || endCell.c !== c) {
-            endCell = { r, c };
-            highlightSelectingCells();
-          }
-        }
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
       }
     }
 
-    window.addEventListener('pointermove', (e) => {
-      if (isSelecting) {
-        handlePointerMoveSelection(e.clientX, e.clientY);
-      }
-    }, { passive: true });
+    const convolver = this.ctx.createConvolver();
+    convolver.buffer = impulse;
 
-    window.addEventListener('touchmove', (e) => {
-      if (isSelecting && e.touches && e.touches[0]) {
-        handlePointerMoveSelection(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
+    const wet = this.ctx.createGain();
+    wet.gain.value = 0.25;
+    convolver.connect(wet);
+    return { input: convolver, output: wet };
+  }
 
-    function onPointerUp() {
-      if (!isSelecting) return;
-      isSelecting = false;
-      if (startCell && endCell) {
-        if (startCell.r === endCell.r && startCell.c === endCell.c) {
-          // Clique único: deixa selecionada aguardando o segundo clique
-          highlightSelectingCells();
-          return;
-        }
-        // Arrastou entre células: valida a palavra instantaneamente!
-        checkSelectedWord();
-      }
-      startCell = null;
-      endCell = null;
-      clearSelectingStyles();
-      drawFoundHighlights();
-    }
+  // --- SFX DE PALAVRAS CRUZADAS ---
 
-    function getLineCells(start, end) {
-      if (!start || !end) return [];
-      const dr = end.r - start.r;
-      const dc = end.c - start.c;
-      const steps = Math.max(Math.abs(dr), Math.abs(dc));
-      if (steps === 0) return [{ r: start.r, c: start.c }];
+  /** Toque de lápis/tecla ao preencher uma célula */
+  playLetterType() {
+    this.init();
+    const now = this.ctx.currentTime;
 
-      const stepR = dr === 0 ? 0 : dr / steps;
-      const stepC = dc === 0 ? 0 : dc / steps;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
 
-      // Só aceita horizontal, vertical ou diagonal perfeita (45º)
-      if (Math.abs(stepR) !== 0 && Math.abs(stepR) !== 1) return [];
-      if (Math.abs(stepC) !== 0 && Math.abs(stepC) !== 1) return [];
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1800 + Math.random() * 600, now);
+    filter.Q.value = 3.2;
 
-      const cells = [];
-      for (let i = 0; i <= steps; i++) {
-        cells.push({
-          r: Math.round(start.r + stepR * i),
-          c: Math.round(start.c + stepC * i)
-        });
-      }
-      return cells;
-    }
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
 
-    function highlightSelectingCells() {
-      clearSelectingStyles();
-      const cells = getLineCells(startCell, endCell);
-      cells.forEach(pos => {
-        const el = document.querySelector(`.letter-cell[data-r="${pos.r}"][data-c="${pos.c}"]`);
-        if (el) el.classList.add('selecting');
-      });
-    }
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
 
-    function clearSelectingStyles() {
-      document.querySelectorAll('.letter-cell').forEach(el => {
-        el.classList.remove('selecting');
-      });
-    }
+    src.start(now);
+    src.stop(now + 0.04);
+  }
 
-    function checkSelectedWord() {
-      const line = getLineCells(startCell, endCell);
-      if (line.length < 2) return;
+  /** Borracha suave ao apagar uma letra */
+  playErase() {
+    this.init();
+    const now = this.ctx.currentTime;
 
-      let forward = "";
-      let reverse = "";
-      line.forEach(pt => {
-        forward += gridLetters[pt.r][pt.c];
-      });
-      reverse = forward.split("").reverse().join("");
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
 
-      placedWords.forEach((pw, colorIdx) => {
-        if (!foundWords.has(pw.cleaned) && (pw.cleaned === forward || pw.cleaned === reverse)) {
-          foundWords.add(pw.cleaned);
-          pw.colorIndex = colorIdx % HIGHLIGHT_COLORS.length;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, now);
 
-          // Pinta as células da palavra encontrada na grade imediatamente!
-          const wordCells = getLineCells(pw.start, pw.end);
-          wordCells.forEach(pt => {
-            const el = document.querySelector(`.letter-cell[data-r="${pt.r}"][data-c="${pt.c}"]`);
-            if (el) {
-              el.classList.add('found', `found-color-${pw.colorIndex}`);
-            }
-          });
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
 
-          audio.wordFound();
-          renderWordList();
-          drawFoundHighlights();
-          checkVictory();
-        }
-      });
-    }
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
 
-    function drawFoundHighlights() {
-      // Garante que todas as palavras já encontradas continuem pintadas diretamente nas células com suas cores temáticas
-      placedWords.forEach((pw, colorIdx) => {
-        if (foundWords.has(pw.cleaned)) {
-          const cIdx = pw.colorIndex !== undefined ? pw.colorIndex : (colorIdx % HIGHLIGHT_COLORS.length);
-          const wordCells = getLineCells(pw.start, pw.end);
-          wordCells.forEach(pt => {
-            const el = document.querySelector(`.letter-cell[data-r="${pt.r}"][data-c="${pt.c}"]`);
-            if (el) {
-              el.classList.add('found', `found-color-${cIdx}`);
-            }
-          });
-        }
-      });
-    }
+    src.start(now);
+    src.stop(now + 0.075);
+  }
 
-    function checkVictory() {
-      if (foundWords.size === currentTheme.words.length) {
-        audio.celebrate();
-        setTimeout(() => {
-          document.getElementById('win-modal').classList.add('active');
-        }, 500);
-      }
-    }
+  /** Clique discreto ao mudar de célula ou direção (horizontal/vertical) */
+  playSelectCell() {
+    this.init();
+    const now = this.ctx.currentTime;
 
-    // BOTÃO DICA: destaca a primeira letra de uma palavra ainda não encontrada
-    document.getElementById('btn-hint').onclick = () => {
-      audio.letterTap();
-      const unplaced = placedWords.find(pw => !foundWords.has(pw.cleaned));
-      if (!unplaced) return;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.025);
 
-      const firstCell = unplaced.cells[0];
-      const el = document.querySelector(`.letter-cell[data-r="${firstCell.r}"][data-c="${firstCell.c}"]`);
-      if (el) {
-        el.classList.add('hint-pulse');
-        setTimeout(() => el.classList.remove('hint-pulse'), 3500);
-      }
-    };
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
 
-    // BOTÃO REINICIAR
-    document.getElementById('btn-restart').onclick = () => {
-      audio.letterTap();
-      loadTheme(currentThemeIndex);
-    };
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.035);
+  }
 
-    // SOM
-    document.getElementById('btn-sound').onclick = () => {
-      audio.muted = !audio.muted;
-      document.getElementById('btn-sound').textContent = audio.muted ? '🔇' : '🔊';
-    };
-
-    // IDIOMA
-    document.getElementById('btn-lang').onclick = () => {
-      audio.letterTap();
-      if (currentLang === 'pt') currentLang = 'en';
-      else if (currentLang === 'en') currentLang = 'es';
-      else currentLang = 'pt';
-      initUI();
-      loadTheme(0);
-    };
-
-    // PRÓXIMO TEMA
-    document.getElementById('btn-win-next').onclick = () => {
-      audio.letterTap();
-      document.getElementById('win-modal').classList.remove('active');
-      const texts = getTexts();
-      currentThemeIndex = (currentThemeIndex + 1) % texts.themes.length;
-      initUI();
-      loadTheme(currentThemeIndex);
-    };
-
-    window.addEventListener('resize', () => {
-      drawFoundHighlights();
+  /** Acorde curto e quente quando uma palavra fecha corretamente */
+  playWordComplete() {
+    this.init();
+    const chord = [523.25, 659.25, 783.99]; // C5, E5, G5
+    chord.forEach((freq, i) => {
+      const now = this.ctx.currentTime + i * 0.055;
+      this._triggerElectricPianoNote(freq, 0.7, 0.11, now);
     });
+  }
 
-    /* =========================================================
-       KRUUJ LOADER E SDK INITIALIZATION
-       ========================================================= */
-    window.addEventListener('DOMContentLoaded', () => {
-      initUI();
-      loadTheme(0);
+  /** Dica discreta */
+  playHint() {
+    this.init();
+    const now = this.ctx.currentTime;
+    this._triggerElectricPianoNote(587.33, 0.45, 0.09, now);
+  }
 
-      if (window.KruujSDK) {
-        window.KruujSDK.init().then(() => {
-          window.KruujSDK.gameLoadingFinished();
-          window.KruujSDK.gameplayStart();
-        }).catch(() => {});
-      }
-
-      if (window.self === window.top) {
-        let p = 0;
-        const fill = document.getElementById('kl-fill');
-        const pct = document.getElementById('kl-pct');
-        const interval = setInterval(() => {
-          p += 20;
-          if (fill) fill.style.width = p + '%';
-          if (pct) pct.textContent = p + '%';
-          if (p >= 100) {
-            clearInterval(interval);
-            const kl = document.getElementById('kl');
-            if (kl) {
-              kl.classList.add('out');
-              setTimeout(() => kl.style.display = 'none', 600);
-            }
-          }
-        }, 150);
-      }
+  /** Grade concluída */
+  playPuzzleComplete() {
+    this.init();
+    const seq = [261.63, 329.63, 392.00, 493.88, 587.33, 783.99];
+    seq.forEach((freq, i) => {
+      const now = this.ctx.currentTime + i * 0.14;
+      this._triggerElectricPianoNote(freq, 1.4, 0.12, now);
     });
-  </script>
+  }
+
+  // --- AMBIENTE: PIANO ELÉTRICO SUAVE + CHUVA BAIXA ---
+
+  startAmbience() {
+    this.init();
+    if (this.isPlaying) return;
+    this.isPlaying = true;
+
+    this._startSoftRain();
+
+    const step = () => {
+      if (!this.isPlaying) return;
+      if (this.ctx.state !== 'running') { this.noteTimer = setTimeout(step, 1000); return; }
+
+      // Em 25% das batidas, deixa um respiro (silêncio ajuda na memória verbal)
+      if (Math.random() > 0.25) {
+        const note = this.notes[Math.floor(Math.random() * this.notes.length)];
+        const duration = 1.6 + Math.random() * 1.8;
+        const vel = 0.05 + Math.random() * 0.05;
+        this._triggerElectricPianoNote(note, duration, vel);
+      }
+
+      // A cada 6 notas, troca o baixo suave de apoio
+      if (Math.random() < 0.22) {
+        this.anchorIdx = (this.anchorIdx + 1) % this.anchors.length;
+        this._triggerElectricPianoNote(this.anchors[this.anchorIdx] / 2, 3.6, 0.06);
+      }
+
+      const nextDelay = 1100 + Math.random() * 1500;
+      this.noteTimer = setTimeout(step, nextDelay);
+    };
+
+    step();
+  }
+
+  stopAmbience() {
+    this.isPlaying = false;
+    if (this.noteTimer) {
+      clearTimeout(this.noteTimer);
+      this.noteTimer = null;
+    }
+    if (this.rainSource) {
+      this.rainSource.stop();
+      this.rainSource = null;
+    }
+  }
+
+  _triggerElectricPianoNote(freq, duration = 1.8, velocity = 0.08, startTime = null) {
+    const now = startTime ?? this.ctx.currentTime;
+
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq, now);
+    osc2.detune.setValueAtTime((Math.random() - 0.5) * 7, now);
+
+    // Filtro abre rápido no ataque e fecha para o timbre de Rhodes/EP
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(freq * 3.2, now);
+    filter.frequency.exponentialRampToValueAtTime(freq * 1.15, now + duration);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(velocity, now + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    const mix2 = this.ctx.createGain();
+    mix2.gain.value = 0.25;
+
+    osc1.connect(filter);
+    osc2.connect(mix2);
+    mix2.connect(filter);
+
+    filter.connect(env);
+    env.connect(this.ambienceGain);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.05);
+    osc2.stop(now + duration + 0.05);
+  }
+
+  _startSoftRain() {
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+
+    const lowpass = this.ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 1400;
+
+    const highpass = this.ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 350;
+
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.035; // Bem baixo, só textura
+
+    src.connect(lowpass);
+    lowpass.connect(highpass);
+    highpass.connect(gain);
+    gain.connect(this.ambienceGain);
+
+    src.start();
+    this.rainSource = src;
+  }
+
+  setAmbienceVolume(val) {
+    if (this.ambienceGain) this.ambienceGain.gain.value = val;
+  }
+
+  setSfxVolume(val) {
+    if (this.sfxGain) this.sfxGain.gain.value = val;
+  }
+}
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const KEY='kruuj-word-search-v2';
+let SAVE={level:1,half:0,done:0,stars:0,seen:[],bag:[],recent:[],mode:'mix',muted:false,vMus:45,vSfx:70,cur:null};
+try{Object.assign(SAVE,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}};
+
+/* ---------- Dificuldade ---------- */
+const DIRS=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+function diff(L){return {words:Math.min(5+Math.floor((L-1)*.6),12), size:Math.min(8+Math.floor((L-1)/3),12), dirs:L<3?2:L<5?3:L<8?4:8};}
+
+/* ---------- Gerador da grade ---------- */
+const FILL='AAAAAAAAEEEEEEEOOOOOOIIIIISSSSRRRRNNNDDDMMMTTTCCCLLUUPPBGVFHQZJX';
+const BAD=['PUTA','PUTO','PORRA','MERDA','BOSTA','CARALH','FODA','FODE','BUCETA','BOCETA','PIROCA','VIADO','CUZAO','PENIS','ANUS','XOXOTA','ROLA','PINTO','CAGA','MIJO','ESTUPR','NAZI','CORNO','VACA'];
+const lines=(g,cols,rows,fn)=>{ for(const [dr,dc] of DIRS) for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+  if(r-dr>=0&&r-dr<rows&&c-dc>=0&&c-dc<cols) continue;
+  const path=[]; for(let y=r,x=c;y>=0&&y<rows&&x>=0&&x<cols;y+=dr,x+=dc) path.push(y*cols+x);
+  if(fn(path.map(i=>g[i]).join(''),path)) return true; } return false; };
+function place(cands,D,cols,rows){
+  const g=Array(cols*rows).fill(''), words=[];
+  for(const it of cands){
+    if(words.length>=D.words) break;
+    const w=it.a, rw=[...w].reverse().join('');
+    if(words.some(p=>p.a.includes(w)||w.includes(p.a)||p.a.includes(rw))) continue;
+    let best=null, n=0;
+    for(const [dr,dc] of DIRS.slice(0,D.dirs)) for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      const er=r+dr*(w.length-1), ec=c+dc*(w.length-1); if(er<0||er>=rows||ec<0||ec>=cols) continue;
+      let x=0, ok=true;
+      for(let i=0;i<w.length;i++){ const ch=g[(r+dr*i)*cols+c+dc*i]; if(ch){ if(ch!==w[i]){ok=false;break;} x++; } }
+      if(!ok||x>w.length-2) continue;
+      // sorteio entre todas as posições, com preferência leve por cruzar e por usar direções variadas
+      const s=Math.random()+x*.25-words.filter(p=>p.dr===dr&&p.dc===dc).length*.3; n++;
+      if(!best||s>best.s) best={s,r,c,dr,dc};
+    }
+    if(!best) continue;
+    for(let i=0;i<w.length;i++) g[(best.r+best.dr*i)*cols+best.c+best.dc*i]=w[i];
+    words.push({w:it.w,a:w,r:best.r,c:best.c,dr:best.dr,dc:best.dc});
+  }
+  return {g,words};
+}
+function fillGrid(g,words,cols,rows){
+  const free=g.map(x=>!x); let out;
+  for(let t=0;t<60;t++){
+    out=g.map((x,i)=>x||FILL[Math.random()*FILL.length|0]);
+    const ruim=lines(out,cols,rows,(s,path)=>BAD.concat(words.map(w=>w.a)).some((b,bi)=>{
+      for(let i=s.indexOf(b);i>=0;i=s.indexOf(b,i+1)) if(path.slice(i,i+b.length).some(k=>free[k])) return true; return false; }));
+    if(!ruim) break;
+  }
+  return out;
+}
+function build(theme){
+  const D=diff(SAVE.level); if(Math.min(innerWidth,innerHeight)<380) D.words=Math.min(D.words,10);
+  const bd=$('board'), land=innerWidth>innerHeight;
+  // a lista de palavras ocupa espaço: reserva antes de medir o tabuleiro
+  $('words').innerHTML=Array.from({length:D.words},(_,i)=>`<button class="w">${i%2?'CONSTELAÇÃO':'PALAVRAS'}</button>`).join('');
+  const min=32, maxC=Math.max(7,Math.floor((bd.clientWidth-14)/min)), maxR=Math.max(7,Math.floor((bd.clientHeight-14)/min));
+  const cols=Math.min(D.size+(land?2:0),maxC), rows=Math.min(D.size+(land?0:2),maxR);
+  // palavra já jogada (em qualquer tema) só volta quando o tema esgota, começando pela mais antiga
+  const rank=new Map(SAVE.seen.map((a,i)=>[a,i]));
+  const cabe=theme.list.filter(x=>x.a.length<=Math.max(cols,rows));
+  const novas=shuffle(cabe.filter(x=>!rank.has(x.a)));
+  const velhas=cabe.filter(x=>rank.has(x.a)).sort((a,b)=>rank.get(a.a)-rank.get(b.a));
+  let best=null;
+  for(let t=0;t<25&&(!best||best.words.length<D.words);t++){
+    const escolha=shuffle(novas.slice()).slice(0,D.words+4).sort((a,b)=>b.a.length-a.a.length);
+    const L=place(escolha.concat(shuffle(novas.slice()),velhas),D,cols,rows);
+    if(!best||L.words.length>best.words.length) best=L;
+  }
+  best.words.sort((a,b)=>a.a.localeCompare(b.a));
+  return {t:theme.id,level:SAVE.level,cols,rows,grid:fillGrid(best.g,best.words,cols,rows).join(''),words:best.words,found:[],marks:[],secs:0,hints:0,lets:0,wrd:0};
+}
+
+/* ---------- Estado e desenho ---------- */
+let P=null, T=null, cells=[], cs=36, target=-1, anchor=null, drag=null, locked=false;
+const GAP=2, PAD=6, COLORS=['#2e7d32','#8a6414','#2c5aa8','#8a3b6b','#1f7a78','#8d3f2f'];
+const path=w=>Array.from({length:w.a.length},(_,i)=>(w.r+w.dr*i)*P.cols+w.c+w.dc*i);
+function open(p){
+  P=p; T=THEMES.find(t=>t.id===P.t); locked=false; anchor=drag=null; target=-1;
+  $('tname').textContent=T.n; $('lv').textContent='Nível '+P.level;
+  const G=$('cells'); G.innerHTML=''; G.style.gridTemplateColumns=`repeat(${P.cols},var(--cs))`;
+  cells=[...P.grid].map((ch,i)=>{const d=document.createElement('div'); d.className='cell in'; d.textContent=ch; d.style.animationDelay=((i%P.cols)+(i/P.cols|0))*18+'ms'; d.addEventListener('animationend',()=>d.classList.remove('in'),{once:true}); G.appendChild(d); return d;});
+  const L=$('words'); L.innerHTML='';
+  P.words.forEach((w,i)=>{const b=document.createElement('button'); b.className='w'; b.textContent=w.w; b.onclick=()=>{ if(P.found.includes(i)) return; target=target===i?-1:i; sfx('tap'); paint(); if(target===i) toast(`Procure: ${w.w}`); }; w.el=b; L.appendChild(b);});
+  SAVE.cur=P; hintUI(); fit(); paint(); clock();
+}
+function fit(){
+  if(!P) return; const b=$('board');
+  cs=Math.floor(Math.min((b.clientWidth-PAD*2-4-(P.cols-1)*GAP)/P.cols,(b.clientHeight-PAD*2-4-(P.rows-1)*GAP)/P.rows,58));
+  document.documentElement.style.setProperty('--cs',cs+'px'); lineUp();
+}
+const mid=i=>[PAD+(i%P.cols)*(cs+GAP)+cs/2, PAD+(i/P.cols|0)*(cs+GAP)+cs/2];
+function capsule(a,b,color,extra){ const [x1,y1]=mid(a),[x2,y2]=mid(b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${cs*.82}" stroke-linecap="round" ${extra||''}/>`; }
+function lineUp(){
+  const s=$('lines'), W=P.cols*(cs+GAP)-GAP+PAD*2, H=P.rows*(cs+GAP)-GAP+PAD*2;
+  s.setAttribute('width',W); s.setAttribute('height',H);
+  let h=P.found.map((i,n)=>{const p=path(P.words[i]); return capsule(p[0],p[p.length-1],COLORS[n%COLORS.length]);}).join('');
+  P.marks.forEach(i=>{ if(P.found.includes(i)) return; const [x,y]=mid(path(P.words[i])[0]); h+=`<circle class="mark" cx="${x}" cy="${y}" r="${cs*.43}"/>`; });
+  if(drag) h+=capsule(drag.a,drag.b,'#f4c462','opacity=".55"');
+  else if(anchor!==null) h+=capsule(anchor,anchor,'#f4c462','opacity=".7"');
+  s.innerHTML=h;
+}
+function paint(){
+  P.words.forEach((w,i)=>{ const n=P.found.indexOf(i); w.el.classList.toggle('ok',n>=0); w.el.classList.toggle('on',i===target&&n<0); w.el.style.background=n>=0?COLORS[n%COLORS.length]:''; });
+  $('count').textContent=`${P.found.length} de ${P.words.length}`;
+  $('prog').firstChild.style.width=(P.found.length/P.words.length*100)+'%';
+  lineUp();
+}
+
+/* ---------- Seleção: arrastar ou tocar na primeira e na última letra ---------- */
+function at(e){
+  const r=$('cells').getBoundingClientRect();
+  const c=Math.floor((e.clientX-r.left+GAP/2)/(cs+GAP)), y=Math.floor((e.clientY-r.top+GAP/2)/(cs+GAP));
+  return {r:Math.max(0,Math.min(P.rows-1,y)),c:Math.max(0,Math.min(P.cols-1,c))};
+}
+function snap(a,p){   // alinha o dedo a uma das 8 direções
+  const r0=a/P.cols|0, c0=a%P.cols, dr=p.r-r0, dc=p.c-c0; if(!dr&&!dc) return a;
+  const k=Math.round(Math.atan2(dr,dc)/(Math.PI/4)), sr=Math.round(Math.sin(k*Math.PI/4)), sc=Math.round(Math.cos(k*Math.PI/4));
+  let n=sr&&sc?Math.round((Math.abs(dr)+Math.abs(dc))/2):sr?Math.abs(dr):Math.abs(dc);
+  while(n>0&&(r0+sr*n<0||r0+sr*n>=P.rows||c0+sc*n<0||c0+sc*n>=P.cols)) n--;
+  return (r0+sr*n)*P.cols+c0+sc*n;
+}
+const grid=$('grid');
+grid.addEventListener('pointerdown',e=>{
+  if(locked||!P||drag) return; e.preventDefault(); startMusic();
+  const p=at(e), i=p.r*P.cols+p.c; drag={a:i,b:i,id:e.pointerId,moved:false};
+  try{grid.setPointerCapture(e.pointerId);}catch(_){}
+  sfx('tap'); lineUp();
+});
+grid.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  const b=snap(drag.a,at(e)); if(b!==drag.b){ drag.b=b; drag.moved=true; sfx('tap'); lineUp(); }
+});
+grid.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  const {a,b,moved}=drag; drag=null;
+  if(moved&&a!==b){ anchor=null; return tryLine(a,b); }
+  if(anchor===null||anchor===a){ anchor=anchor===a?null:a; if(anchor!==null) toast('Agora toque na última letra'); return lineUp(); }
+  const from=anchor; anchor=null; tryLine(from,a);
+});
+grid.addEventListener('pointercancel',()=>{drag=null; if(P) lineUp();});
+function tryLine(a,b){
+  const r0=a/P.cols|0,c0=a%P.cols,dr=(b/P.cols|0)-r0,dc=b%P.cols-c0;
+  if(dr&&dc&&Math.abs(dr)!==Math.abs(dc)){ toast('As palavras seguem em linha reta'); sfx('err'); return lineUp(); }
+  const n=Math.max(Math.abs(dr),Math.abs(dc)), sr=Math.sign(dr), sc=Math.sign(dc);
+  const s=Array.from({length:n+1},(_,i)=>P.grid[(r0+sr*i)*P.cols+c0+sc*i]).join(''), rs=[...s].reverse().join('');
+  const i=P.words.findIndex((w,i)=>!P.found.includes(i)&&(w.a===s||w.a===rs));
+  if(i<0){ sfx('err'); return lineUp(); }
+  // a linha é desenhada onde a pessoa marcou
+  const w=P.words[i], fwd=w.a===s; Object.assign(w,{r:fwd?r0:r0+sr*n,c:fwd?c0:c0+sc*n,dr:fwd?sr:-sr,dc:fwd?sc:-sc});
+  got(i);
+}
+function got(i){
+  P.found.push(i); if(target===i) target=-1; const w=P.words[i];
+  path(w).forEach((k,n)=>setTimeout(()=>flash(cells[k],'win'),n*55));
+  sfx('ok'); toast(`✓ ${w.w}`); paint(); save();
+  if(P.found.length===P.words.length) finish();
+}
+function flash(e,c){ e.classList.remove(c); void e.offsetWidth; e.classList.add(c); setTimeout(()=>e.classList.remove(c),600); }
+function toast(m){const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1500);}
+
+/* ---------- Ajudas limitadas ---------- */
+const MAXL=3, MAXW=1;
+function hintUI(){
+  [['bLetter','Dica',MAXL-(P.lets||0)],['bWord','Palavra',MAXW-(P.wrd||0)]].forEach(([id,n,left])=>{ const b=$(id); b.textContent=`${n} (${left})`; b.classList.toggle('off',left<=0); });
+}
+function hint(whole){
+  if(locked||!P) return;
+  if(whole?P.wrd>=MAXW:P.lets>=MAXL){ sfx('tap'); return toast(whole?'A ajuda de palavra já foi usada':'As 3 dicas já foram usadas'); }
+  const falta=P.words.map((w,i)=>i).filter(i=>!P.found.includes(i)&&(whole||!P.marks.includes(i)));
+  if(!falta.length){ sfx('tap'); return toast('Os círculos já mostram onde começa'); }
+  const i=falta.includes(target)?target:falta[0];
+  if(whole){ P.wrd++; P.hints+=3; sfx('hint'); hintUI(); got(i); }
+  else { P.lets++; P.hints++; P.marks.push(i); target=i; sfx('hint'); hintUI(); paint(); toast(`${P.words[i].w} começa no círculo`); save(); }
+}
+
+/* ---------- Vitória e nível ---------- */
+function finish(){
+  locked=true; anchor=drag=null;
+  const meta=P.words.length*20+P.cols*P.rows*.5;
+  const stars=P.secs<=meta&&P.hints<=1?3:P.secs<=meta*1.8&&P.hints<=4?2:1;
+  const before=SAVE.level;
+  if(stars===3){SAVE.level++;SAVE.half=0;}
+  else if(stars===2){ if(++SAVE.half>=2){SAVE.level++;SAVE.half=0;} }
+  else if(SAVE.level>1&&(P.secs>meta*3||P.hints>=6)){SAVE.level--;SAVE.half=0;}
+  SAVE.level=Math.min(SAVE.level,20); SAVE.done++; SAVE.stars+=stars; SAVE.cur=null; save();
+  $('stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('wsum').textContent=`${T.n} · ${fmt(P.secs)} · ${P.hints?P.hints+' de ajuda':'sem ajuda'}`;
+  const nv=SAVE.level, novaDir=diff(nv).dirs>diff(before).dirs?({3:' Agora há palavras na diagonal.',4:' Agora há diagonais subindo.',8:' Agora há palavras de trás para frente.'})[diff(nv).dirs]:'';
+  $('wmsg').textContent=(nv>before?`Você subiu para o nível ${nv}!`:nv<before?`Vamos com calma: nível ${nv}`:SAVE.half?'Mais uma assim e você sobe de nível':`Nível ${nv}`)+novaDir;
+  setTimeout(()=>{$('win').hidden=false; sfx('win'); gp();},1100);
+}
+
+/* ---------- Sorteio de tema ---------- */
+function draw(){
+  // cada tema sai uma vez antes de qualquer um voltar
+  let bag=SAVE.bag.filter(id=>THEMES.some(t=>t.id===id));
+  if(!bag.length) bag=THEMES.map(t=>t.id).filter(id=>!SAVE.recent.includes(id));
+  const seen=new Set(SAVE.seen), min=diff(SAVE.level).words*2;
+  const temNovas=id=>THEMES.find(t=>t.id===id).list.filter(x=>!seen.has(x.a)).length>=min;
+  let cheios=bag.filter(temNovas);
+  if(!cheios.length) cheios=THEMES.map(t=>t.id).filter(id=>!SAVE.recent.includes(id)&&temNovas(id));
+  const pool=cheios.length?cheios:bag, id=pool[Math.random()*pool.length|0];
+  SAVE.bag=bag.filter(x=>x!==id); SAVE.recent=SAVE.recent.concat(id).slice(-8);
+  return THEMES.find(t=>t.id===id);
+}
+function mark(words){ const now=new Set(words.map(w=>w.a)); SAVE.seen=SAVE.seen.filter(a=>!now.has(a)).concat([...now]); }
+let spinning=false;
+function newGame(theme){
+  if(spinning) return; spinning=true; locked=true;
+  const t=theme||draw(); $('menu').hidden=$('win').hidden=true; $('spin').hidden=false; gp();
+  $('slab').textContent=theme?'Novo caça-palavras':'Sorteando o tema';
+  let n=0; const N=theme?0:14;
+  (function roll(){
+    const s=n<N?THEMES[Math.random()*THEMES.length|0]:t;
+    $('sname').textContent=s.n;
+    if(n<N){ n++; sfx('tap'); return setTimeout(roll,60+n*7); }
+    $('sname').classList.add('pop'); sfx('ok');
+    setTimeout(()=>{ $('spin').hidden=true; $('sname').classList.remove('pop'); spinning=false; open(build(t)); mark(P.words); save(); gp(); },theme?500:900);
+  })();
+}
+
+/* ---------- Tempo ---------- */
+const fmt=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+const clock=()=>$('time').textContent=fmt(P?P.secs:0);
+const active=()=>!document.hidden&&$('menu').hidden&&$('spin').hidden&&$('win').hidden&&!!P&&!locked;
+setInterval(()=>{ if(active()){P.secs++; clock(); if(P.secs%5===0) save();} },1000);
+
+/* ---------- Som ---------- */
+const audio=new KruujCrosswordAudio(); let musicOn=false;
+function wake(){ audio.init(); audio.masterGain.gain.value=SAVE.muted?0:.8; audio.setAmbienceVolume(SAVE.vMus*.0078); audio.setSfxVolume(SAVE.vSfx*.0085); }
+const SFX={tap:()=>audio.playSelectCell(),hint:()=>audio.playHint(),ok:()=>audio.playWordComplete(),err:()=>audio.playErase(),win:()=>audio.playPuzzleComplete()};
+function sfx(k){ if(SAVE.muted) return; try{wake(); SFX[k]();}catch(e){} }
+function startMusic(){ if(musicOn||SAVE.muted) return; try{wake(); audio.startAmbience(); musicOn=true;}catch(e){} }
+
+/* ---------- Menu ---------- */
+function menu(){
+  $('sLv').textContent=SAVE.level; $('sDone').textContent=SAVE.done; $('sStar').textContent=SAVE.stars;
+  $('bCont').hidden=!SAVE.cur;
+  $('bMode').textContent=SAVE.mode==='mix'?'Ao completar: sorteia outro tema':'Ao completar: continua no mesmo tema';
+  $('bSnd').textContent=SAVE.muted?'Som: desligado':'Som: ligado';
+  $('vMus').value=SAVE.vMus; $('vSfx').value=SAVE.vSfx; $('win').hidden=true; $('menu').hidden=false; drag=anchor=null; gp();
+}
+$('bMenu').onclick=menu; $('bWMenu').onclick=menu;
+$('bCont').onclick=()=>{startMusic(); $('menu').hidden=true; fit(); gp();};
+$('bPlay').onclick=()=>{startMusic(); newGame();};
+$('bTheme').onclick=()=>{startMusic(); newGame();};
+$('bAgain').onclick=()=>newGame(SAVE.mode==='mix'?null:T);
+$('bMode').onclick=()=>{SAVE.mode=SAVE.mode==='mix'?'same':'mix'; save(); sfx('tap'); menu();};
+$('bSnd').onclick=()=>{SAVE.muted=!SAVE.muted; save(); if(audio.masterGain) audio.masterGain.gain.value=SAVE.muted?0:.8; if(!SAVE.muted) startMusic(); menu();};
+['vMus','vSfx'].forEach(id=>{ $(id).oninput=()=>{SAVE[id]=+$(id).value; save(); startMusic(); if(audio.ctx) wake();}; });
+$('vSfx').onchange=()=>sfx('ok');
+$('bRand').onclick=()=>{startMusic(); newGame(THEMES.find(t=>t.id==='aleatorio'));};
+$('bLetter').onclick=()=>hint(false); $('bWord').onclick=()=>hint(true);
+
+/* ---------- Portal Kruuj ---------- */
+let playing=false, ready=false;
+function gp(){ const on=active(); if(!ready||on===playing) return; playing=on; try{ on?window.KruujSDK.gameplayStart():window.KruujSDK.gameplayStop(); }catch(e){} }
+// só avisa o portal quando o loader chega a 100% (avisar antes corta a tela de carregamento)
+const go=()=>{ if(ready) return; ready=true; try{window.KruujSDK.gameLoadingFinished();}catch(e){} gp();};
+try{ window.KruujSDK.init().catch(()=>{}); }catch(e){}
+document.addEventListener('visibilitychange',()=>{ gp(); if(audio.ctx) document.hidden?audio.ctx.suspend():audio.ctx.resume(); save(); });
+addEventListener('resize',()=>fit());
+
+if(SAVE.cur&&THEMES.some(t=>t.id===SAVE.cur.t)) open(SAVE.cur); else { SAVE.cur=null; open(build(THEMES[Math.random()*THEMES.length|0])); SAVE.cur=null; }
+menu();
+try{ KruujLoader.start({gameName:'KRUUJ SEARCH',tagline:'Caça-palavras sempre novo',tips:['O tema é sorteado a cada partida','Arraste ou toque na primeira e na última letra','Os acentos não aparecem na grade'],splash:3400,minTime:3500,
+  onComplete:()=>{go(); try{window.parent.postMessage({type:'game_loaded',gameSlug:'kruuj-word-search'},'*');}catch(e){}}}); KruujLoader.finish(); }catch(e){ go(); }
+})();
+</script>
 </body>
 </html>

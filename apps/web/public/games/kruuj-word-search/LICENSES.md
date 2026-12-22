@@ -1,7 +1,7 @@
-# Declaração de Licenças e Direitos Autorais
+# Licenças — KRUUJ Search
 
-## Kruuj Word Search
-- **Autoria:** KRUUJ Studio & Parceiros Oficiais
-- **Código-fonte:** Proprietário KRUUJ
-- **Assets de Áudio & Música:** Licença livre para uso comercial (CC0 / Domínio Público / WebAudio sintetizado)
-- **Fontes Tipográficas:** Google Fonts (Outfit, Baloo 2, Lilita One, Playfair Display) sob licença SIL Open Font License (OFL).
+- **Código-fonte e grade:** KRUUJ Studio (proprietário), escrito com assistência de IA.
+- **Banco de palavras:** montado com assistência de IA; sem revisão humana. A acentuação foi conferida com o dicionário `dictionary-pt` (usado só na preparação, não distribuído).
+- **Áudio:** módulo Web Audio (piano, chuva e efeitos sintetizados) fornecido pelo proprietário do projeto. **Origem a confirmar antes de uso comercial.**
+- **Logo, coruja e selo Kruuj:** marca KRUUJ.
+- **Fontes:** fontes do sistema no jogo; Baloo 2 (SIL OFL) nas artes.
