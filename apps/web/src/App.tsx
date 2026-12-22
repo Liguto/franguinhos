@@ -383,7 +383,8 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-neon-blocks': '/previews/kruuj-neon-blocks.mp4',
   'kruuj-poker': '/previews/kruuj-poker.mp4',
   'kruuj-truco': '/previews/kruuj-truco.mp4',
-  'kruuj-golden-memory': '/previews/kruuj-golden-memory.mp4'
+  'kruuj-golden-memory': '/previews/kruuj-golden-memory.mp4',
+  'memory-match': '/previews/memory-match.mp4'
 };
 
 interface PokiGameCardProps {
@@ -891,7 +892,7 @@ export default function App() {
     }
     return {
       '1': 142, // Snake Retro Arcade
-      '2': 98,  // Memory Training Neon
+      '2': 98,  // Figurinhas da Memória
       '3': 210, // Cyber Space Defense
       '4': 15,  // Tetris Neon Block
       '5': 84,  // Super Math Run
@@ -1393,13 +1394,13 @@ export default function App() {
         },
         {
           game: {
-            id: '2', slug: 'memory-match', title: 'Memory Training Neon', description: 'Exercite sua mente combinando as cartas de neon vibrantes.',
-            category: 'Memória', subcategories: ['Cognitivo', 'Educacional', 'Infantil'], tags: ['memoria', 'educacional', 'mente', 'cartas', 'infantil', 'idoso'],
-            ageRating: 'Livre', bannerUrl: 'https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=800&auto=format&fit=crop&q=60',
-            iconUrl: 'brain', prefixUrl: '/games/memory-match/', version: '1.0.2',
+            id: '2', slug: 'memory-match', title: 'Figurinhas da Memória', description: 'Encontre os pares de bichos, veículos, flores, frutas e muito mais em 8 mundos ilustrados com 5 fases cada. Cada par novo vira figurinha no álbum, com música suave, botão de espiar e cartas que se embaralham.',
+            category: 'Memória', subcategories: ['Cognitivo', 'Educacional', 'Infantil'], tags: ['memoria', 'infantil', 'figurinhas', 'pares', 'animais', 'educacional', 'mente'],
+            ageRating: 'Livre', bannerUrl: '/banners/memory-match.jpg',
+            iconUrl: '/icons/memory-match.jpg', prefixUrl: '/games/memory-match/', version: '2.0.0',
             controls: { mouse: true, teclado: false, toque: true, gamepad: false }, orientation: 'portrait' as any,
             statusTechnical: 'aprovado', statusEditorial: 'publicado', statusDoc: 'aprovado',
-            author: 'MindCare Software', licenseName: 'Licença Comercial Geral'
+            author: 'KRUUJ Studio', licenseName: 'Proprietário'
           },
           contract: {
             id: 'c-2', gameId: '2', contractNumber: 'CON-2026-002', signatoryCreator: 'MindCare Software SA', termsAccepted: true,
