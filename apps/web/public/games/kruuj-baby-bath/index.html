@@ -11,12 +11,12 @@
 <style>
 :root{--ink:#2b2350;--purple:#8338fc;--cream:#fffaf0;--go:#2fbf71}
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);background:#9fdcff}
+html,body{width:100%;height:100%;height:100dvh;max-height:100dvh;overflow:hidden;font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);background:#9fdcff}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
 svg{display:block}
 
-#game{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"stage" "tray" "nav";background:var(--floor,#5fae5c)}
+#game{position:absolute;inset:0;width:100%;height:100%;height:100dvh;max-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"stage" "tray" "nav";background:var(--floor,#5fae5c);overflow:hidden;box-sizing:border-box}
 #stage{grid-area:stage;position:relative;overflow:hidden;min-height:0}
 #tray{grid-area:tray}
 #nav{grid-area:nav}
@@ -96,13 +96,13 @@ body[data-room="play"] #ball{display:block}
 #parentBtn.holding .ring circle{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s linear}
 
 /* ---------- bandeja e menu ---------- */
-#tray{--cell:min(17vw,104px,13vh);display:flex;justify-content:center;align-items:center;gap:clamp(6px,2.4vw,18px);min-height:calc(var(--cell) + 26px);padding:10px 8px 14px;background:var(--floor);border-top:8px solid var(--trayline,#e6b58a);position:relative;z-index:9;transition:background .5s}
+#tray{--cell:min(16vw,92px,11.5vh);display:flex;justify-content:center;align-items:center;gap:clamp(4px,2vw,16px);min-height:calc(var(--cell) + 18px);padding:8px 8px 10px;background:var(--floor);border-top:6px solid var(--trayline,#e6b58a);position:relative;z-index:9;flex-shrink:0;box-sizing:border-box;transition:background .5s}
 .item{width:var(--cell);height:var(--cell);flex:none;background:var(--cream);border-radius:28px;box-shadow:0 7px 0 #0003;padding:8px;cursor:grab}
 .item:active{transform:translateY(4px)}
 .item svg{width:100%;height:100%;overflow:visible;pointer-events:none}
 .item.hint{animation:beat 1.1s ease-in-out infinite}
-#nav{display:flex;justify-content:center;gap:clamp(6px,2vw,18px);padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cream);position:relative;z-index:9}
-.care{--v:100;--c:var(--go);width:min(17vw,86px,11.5vh);aspect-ratio:1;border-radius:50%;padding:6px;background:conic-gradient(var(--c) calc(var(--v)*1%),#e6e0f5 0);position:relative;transition:transform .2s}
+#nav{display:flex;justify-content:center;align-items:center;gap:clamp(4px,1.8vw,16px);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--cream);position:relative;z-index:9;flex-shrink:0;box-sizing:border-box}
+.care{--v:100;--c:var(--go);width:min(16vw,80px,10.5vh);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(var(--c) calc(var(--v)*1%),#e6e0f5 0);position:relative;transition:transform .2s}
 .care span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--cream);padding:9%}
 .care svg{width:100%;height:100%;overflow:visible}
 .care[aria-pressed="true"]{transform:translateY(-6px) scale(1.08)}
@@ -111,14 +111,46 @@ body[data-room="play"] #ball{display:block}
 .ghost{position:fixed;z-index:30;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 8px 6px #0004)}
 .ghost svg{width:100%;height:100%;overflow:visible}
 
-@media (orientation:landscape) and (max-height:560px){
+@media (orientation:landscape) and (max-height:720px){
   #game{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"stage nav" "tray nav"}
-  #nav{flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px calc(10px + env(safe-area-inset-right,0px)) 6px 10px}
-  #hud{right:calc(min(14.5vh,80px) + 34px + env(safe-area-inset-right,0px))}
-  .care{width:min(14.5vh,80px);padding:4px}
-  #tray{--cell:min(17vh,80px);padding:6px 8px 9px;border-top-width:5px}
-  .item{border-radius:20px;padding:5px}
-  #say{top:12px}
+  #nav{flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,0.9vh,6px);padding:4px calc(8px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) 6px;box-sizing:border-box}
+  #hud{right:calc(min(13vh,66px) + 24px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px))}
+  .care{width:min(13vh,66px);padding:3px}
+  #tray{
+    --cell:min(13vh,58px);
+    min-height:calc(var(--cell) + 14px);
+    padding:3px 8px calc(6px + env(safe-area-inset-bottom,0px));
+    border-top:4px solid var(--trayline,#e6b58a);
+    gap:clamp(4px,1.8vw,12px);
+    box-sizing:border-box;
+  }
+  .item{
+    width:var(--cell);
+    height:var(--cell);
+    border-radius:14px;
+    padding:3px;
+    box-shadow:0 4px 0 #0003;
+  }
+  .item:active{transform:translateY(2px)}
+  #say{top:8px;font-size:clamp(0.85rem,3.5vmin,1.2rem);padding:3px 16px}
+}
+
+@media (orientation:landscape) and (max-height:420px){
+  #nav{gap:2px;padding:2px calc(6px + env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) 4px}
+  .care{width:min(12.5vh,52px);padding:2px}
+  #tray{
+    --cell:min(13.5vh,48px);
+    min-height:calc(var(--cell) + 10px);
+    padding:2px 6px calc(5px + env(safe-area-inset-bottom,0px));
+    border-top-width:3px;
+    gap:clamp(3px,1.2vw,8px);
+  }
+  .item{
+    border-radius:11px;
+    padding:2px;
+    box-shadow:0 3px 0 #0003;
+  }
+  .item:active{transform:translateY(1px)}
 }
 
 /* ---------- adultos ---------- */
@@ -831,8 +863,30 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- início ---------- */
 $('nav').innerHTML = ROOMS.map(r => `<button class="care" data-r="${r}" aria-label="${T.rooms[r]}"><span>${S(ROOM_ICON[r])}</span></button>`).join('');
 $('nav').querySelectorAll('.care').forEach(b => b.addEventListener('click', () => { audio(); tone(660,.12,'sine',.2,0,990); setRoom(b.dataset.r); }));
-addEventListener('resize', layout);
-if (window.ResizeObserver) new ResizeObserver(layout).observe(stage);
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => { setTimeout(layout, 80); setTimeout(layout, 240); });
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', layout);
+}
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => layout());
+  ro.observe(stage);
+  const gameEl = document.getElementById('game');
+  if (gameEl) ro.observe(gameEl);
+  ro.observe(document.body);
+}
+
+// Ouvinte de mensagens enviadas pelo Portal KRUUJ (ex: ao clicar em JOGAR AGORA no mobile)
+window.addEventListener('message', (e) => {
+  if (e.data === 'resize' || e.data?.type === 'resize' || e.data?.action === 'resize' || e.data?.type === 'KRUUJ_RESUME_AUDIO') {
+    layout();
+    setTimeout(layout, 50);
+    setTimeout(layout, 150);
+    setTimeout(layout, 300);
+    setTimeout(layout, 600);
+  }
+});
+
 want = pickWant(); wantAt = performance.now();
 setRoom(want ? wantRoom(want) : 'play', false);
 requestAnimationFrame(loop);
@@ -840,6 +894,8 @@ requestAnimationFrame(loop);
 let begun = false;
 function begin(){
   if (begun) return; begun = true; started = true; layout();
+  setTimeout(layout, 100);
+  setTimeout(layout, 300);
   try { window.KruujSDK && KruujSDK.init().catch(()=>{}); } catch (e) {}
   sdk('gameLoadingFinished'); sdk('gameplayStart');
   lastBubble = null; say(want ? wantLine(want) : T.enter[room]);

@@ -1,16 +1,24 @@
-# Kruuj Golden Memory
+# Kruuj Golden Memory (Memória Dourada)
 
-## Ficha Técnica Oficial (KRUUJ-PROC-001)
-- **ID do Jogo:** KJ-kruuj-golden-memory
-- **Versão:** 1.0.0
-- **Categoria:** Arcade / Casual
-- **Orientação Recomendada:** Ambos (Responsivo com suporte a Portrait e Landscape)
-- **Plataformas Homologadas:** Web Desktop (Chromium, Firefox, Safari) e Web Mobile (Android Chrome, iOS Safari)
+Versão 2.0.0 · Kruuj Studio · Adultos e 60+
+
+## Como jogar
+Escolha uma coleção (barcos, automóveis, peixes, objetos ou mistura) e uma fase (3, 4, 6, 8 ou 10 pares). Não há relógio, e o "Espiar" é sem limite. O desafio de cartas que trocam de lugar é opcional.
 
 ## Controles
-- **Desktop:** Teclado (Setas/WASD) e Mouse
-- **Mobile:** Toque touch-action nativo (sem arraste involuntário de tela)
+- Celular e tablet: toque nas cartas e botões.
+- Computador: clique do mouse, ou Tab para navegar e Enter ou Espaço para acionar.
+- Botões separados para música e efeitos sonoros.
 
-## Integração Plataforma
-- Compatível com **KRUUJ SDK v1.0** (retrocompatível com PokiSDK).
-- Ciclo de vida: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`.
+## Orientação recomendada
+Retrato. Paisagem e computador também são suportados.
+
+## Idiomas
+Português, inglês e espanhol, pelo parâmetro `?lang=pt|en|es`.
+
+## Integração
+- Usa `/sdk/v1/kruuj-sdk.js`, servido pelo portal (não vai no pacote).
+- Chamadas do `KruujSDK`: `init`, `gameLoadingFinished`, `gameplayStart`, `gameplayStop`.
+- Não envia eventos `postMessage` próprios.
+- O loader da Kruuj vai embutido no `index.html`.
+- Progresso salvo apenas no navegador do jogador (`localStorage`).

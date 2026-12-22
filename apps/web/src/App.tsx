@@ -12,7 +12,10 @@ import { getDirectCampaignForCohort, DirectCampaign } from './ads/directAdsEngin
 import { DirectAdModal } from './ads/DirectAdModal';
 import { DevelopersModal } from './developers/DevelopersModal';
 import { DevelopersPage } from './developers/DevelopersPage';
-import { defaultGamesCatalog, Game } from './defaultCatalog';
+import { defaultGamesCatalog, Game, isMultiplayerGame } from './defaultCatalog';
+
+// Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
+const publishedCatalog = defaultGamesCatalog.filter(g => g.statusEditorial === 'publicado');
 
 
 
@@ -344,6 +347,9 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
 
 // Mapa central de Vídeos de Preview MP4 Oficiais do Catálogo
 const GAME_PREVIEWS: Record<string, string> = {
+  'kruuj-dominio': '/previews/kruuj-dominio.mp4',
+  'kruuj-solitaire': '/previews/kruuj-solitaire.mp4',
+  'kruuj-zen-crosswords': '/previews/kruuj-zen-crosswords.mp4',
   'kruuj-2048': '/previews/kruuj-2048.mp4',
   'kruujio': '/previews/kruujio.mp4',
   'kruuj-defense': '/previews/kruuj-defense.mp4',
@@ -372,10 +378,16 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-baby-animals': '/previews/kruuj-baby-animals.mp4',
   'kruuj-baby-bath': '/previews/kruuj-baby-bath.mp4',
   'kruuj-baby-shapes': '/previews/kruuj-baby-shapes.mp4',
+  'kruuj-baby-feeding': '/previews/kruuj-baby-feeding.mp4',
+  'kruuj-paint': '/previews/kruuj-paint.mp4',
+  'bubble-pop': '/previews/bubble-pop.mp4',
   'kruuj-gem-quest': '/previews/kruuj-gem-quest.mp4',
   'kruuj-neon-blocks': '/previews/kruuj-neon-blocks.mp4',
   'kruuj-poker': '/previews/kruuj-poker.mp4',
-  'kruuj-truco': '/previews/kruuj-truco.mp4'
+  'kruuj-truco': '/previews/kruuj-truco.mp4',
+  'kruuj-golden-memory': '/previews/kruuj-golden-memory.mp4',
+  'memory-match': '/previews/memory-match.mp4',
+  'kruuj-word-search': '/previews/kruuj-word-search.mp4'
 };
 
 interface PokiGameCardProps {
@@ -564,6 +576,51 @@ const ShelfGameCard: React.FC<ShelfGameCardProps> = ({
   );
 };
 
+interface ParentMathChallenge {
+  n1: number;
+  n2: number;
+  op: '+' | 'x';
+  answer: number;
+  options: number[];
+}
+
+interface PartySession {
+  code: string;
+  isHost: boolean;
+  hostName: string;
+  guestName: string | null;
+  status: 'waiting' | 'ready' | 'playing';
+  selectedGameSlug?: string | null;
+}
+
+const generateParentMathChallenge = (): ParentMathChallenge => {
+  const isMult = Math.random() > 0.4;
+  const n1 = Math.floor(Math.random() * 5) + 2; // 2 a 6
+  const n2 = Math.floor(Math.random() * 5) + 2; // 2 a 6
+  const op: '+' | 'x' = isMult ? 'x' : '+';
+  const answer = op === 'x' ? n1 * n2 : n1 + n2;
+
+  const wrongOptions = new Set<number>();
+  const deltas = [-3, -2, -1, 1, 2, 3, 4, -4, 5, 6, -5].sort(() => Math.random() - 0.5);
+
+  for (const delta of deltas) {
+    const cand = answer + delta;
+    if (cand > 0 && cand !== answer) {
+      wrongOptions.add(cand);
+      if (wrongOptions.size === 3) break;
+    }
+  }
+  let fallback = 1;
+  while (wrongOptions.size < 3) {
+    const cand = answer + fallback;
+    if (cand > 0 && cand !== answer && !wrongOptions.has(cand)) wrongOptions.add(cand);
+    fallback++;
+  }
+
+  const options = [answer, ...Array.from(wrongOptions)].sort(() => Math.random() - 0.5);
+  return { n1, n2, op, answer, options };
+};
+
 export default function App() {
   // --- Estados do Portal ---
   const [view, setView] = useState<'home' | 'favorites' | 'profile' | 'details' | 'playing' | 'privacy' | 'terms' | 'contact' | 'report' | 'admin' | 'developers'>(() => {
@@ -572,7 +629,7 @@ export default function App() {
     }
     return 'home';
   });
-  const [games, setGames] = useState<Game[]>(defaultGamesCatalog);
+  const [games, setGames] = useState<Game[]>(publishedCatalog);
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
   const [categories, setCategories] = useState<string[]>(['Tudo', 'Arcade', 'Memória', 'Ação', 'Educacional', 'Corrida', 'Puzzle', 'Aventura']);
   const [activeCategory, setActiveCategory] = useState<string>('Tudo');
@@ -821,12 +878,30 @@ export default function App() {
   
   // Controle de Saída de Segurança (Parent Gate - Modo Bebês)
   const [showParentGate, setShowParentGate] = useState<boolean>(false);
-  const [parentMath, setParentMath] = useState({ n1: 0, n2: 0, op: '+' });
-  const [parentInput, setParentInput] = useState<string>('');
+  const [parentMath, setParentMath] = useState<ParentMathChallenge>(() => generateParentMathChallenge());
+  const [parentGateMode, setParentGateMode] = useState<'unlock' | 'exit'>('unlock');
+  const [parentGateError, setParentGateError] = useState<boolean>(false);
   const [isScreenLocked, setIsScreenLocked] = useState<boolean>(false);
   const [accountSubView, setAccountSubView] = useState<'menu' | 'history'>('menu');
   const wakeLockRef = useRef<any>(null);
   const lastCommercialTimeRef = useRef<number>(0);
+
+  // Modo Online / Jogar com Amigos (Lobby Global)
+  const [activeParty, setActiveParty] = useState<PartySession | null>(() => {
+    try {
+      const stored = localStorage.getItem('kruuj_active_party');
+      return stored ? JSON.parse(stored) : null;
+    } catch (e) {
+      return null;
+    }
+  });
+  const [isPartyModalOpen, setIsPartyModalOpen] = useState<boolean>(false);
+  const [partyTab, setPartyTab] = useState<'create' | 'join'>('create');
+  const [partyJoinInput, setPartyJoinInput] = useState<string>('');
+  const [partyError, setPartyError] = useState<string>('');
+  const [isCopiedPartyLink, setIsCopiedPartyLink] = useState<boolean>(false);
+  const partyChannelRef = useRef<BroadcastChannel | null>(null);
+  const partyPollIntervalRef = useRef<any>(null);
 
   // Autenticação
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -883,7 +958,7 @@ export default function App() {
     }
     return {
       '1': 142, // Snake Retro Arcade
-      '2': 98,  // Memory Training Neon
+      '2': 98,  // Figurinhas da Memória
       '3': 210, // Cyber Space Defense
       '4': 15,  // Tetris Neon Block
       '5': 84,  // Super Math Run
@@ -895,6 +970,230 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('arcade_likes_count', JSON.stringify(likesCount));
   }, [likesCount]);
+
+  // --- GERENCIADOR DO MODO ONLINE / PARTY GLOBAL ---
+  const makePartyCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    return code;
+  };
+
+  const copyPartyInviteLink = (code: string) => {
+    const link = `${window.location.origin}/?sala=${code}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => {
+        setIsCopiedPartyLink(true);
+        setTimeout(() => setIsCopiedPartyLink(false), 2200);
+      }).catch(() => {});
+    }
+  };
+
+  const handleCreateParty = async () => {
+    const code = makePartyCode();
+    const myName = user?.username || 'VOCÊ';
+    const newSession: PartySession = {
+      code,
+      isHost: true,
+      hostName: myName,
+      guestName: null,
+      status: 'waiting'
+    };
+
+    setActiveParty(newSession);
+    localStorage.setItem('kruuj_active_party', JSON.stringify(newSession));
+    setIsPartyModalOpen(false);
+
+    try {
+      await fetch('/api/lobby/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hostName: myName, customCode: code })
+      });
+    } catch (e) {}
+
+    partyChannelRef.current?.postMessage({
+      type: 'party_created',
+      code,
+      hostName: myName
+    });
+  };
+
+  const handleJoinParty = async (inputCode: string) => {
+    const code = inputCode.trim().toUpperCase();
+    if (!code || code.length < 3) {
+      setPartyError('Código inválido. Digite 4 caracteres.');
+      return;
+    }
+
+    const myName = user?.username || 'AMIGO';
+    let success = false;
+    let hostFound = 'HOST';
+
+    try {
+      const res = await fetch('/api/lobby/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, guestName: myName })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          success = true;
+          if (data.room?.host?.name) hostFound = data.room.host.name;
+        }
+      }
+    } catch (e) {}
+
+    if (!success) {
+      const localRoom = localStorage.getItem(`kruuj_active_party`);
+      if (localRoom) {
+        try {
+          const parsed = JSON.parse(localRoom);
+          if (parsed.code === code) {
+            success = true;
+            hostFound = parsed.hostName || 'HOST';
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (success) {
+      const newSession: PartySession = {
+        code,
+        isHost: false,
+        hostName: hostFound,
+        guestName: myName,
+        status: 'ready'
+      };
+      setActiveParty(newSession);
+      localStorage.setItem('kruuj_active_party', JSON.stringify(newSession));
+      setIsPartyModalOpen(false);
+      setPartyError('');
+
+      partyChannelRef.current?.postMessage({
+        type: 'party_guest_joined',
+        code,
+        guestName: myName
+      });
+    } else {
+      setPartyError(`Sala "${code}" não encontrada. Confira o código!`);
+    }
+  };
+
+  const handleLeaveParty = () => {
+    if (activeParty) {
+      try {
+        fetch(`/api/lobby/${activeParty.code}/leave`, { method: 'POST' }).catch(() => {});
+      } catch (e) {}
+      partyChannelRef.current?.postMessage({
+        type: 'party_left',
+        code: activeParty.code
+      });
+    }
+    setActiveParty(null);
+    localStorage.removeItem('kruuj_active_party');
+    if (partyPollIntervalRef.current) {
+      clearInterval(partyPollIntervalRef.current);
+    }
+  };
+
+  // Efeito: Inicialização do canal BroadcastChannel, Deep-Link e Polling da Party
+  useEffect(() => {
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const channel = new BroadcastChannel('kruuj_global_party');
+        partyChannelRef.current = channel;
+
+        channel.onmessage = (event) => {
+          const data = event.data;
+          if (!data) return;
+
+          if (data.type === 'party_guest_joined') {
+            setActiveParty((prev) => {
+              if (prev && prev.code === data.code) {
+                const updated = { ...prev, guestName: data.guestName, status: 'ready' as const };
+                localStorage.setItem('kruuj_active_party', JSON.stringify(updated));
+                return updated;
+              }
+              return prev;
+            });
+          } else if (data.type === 'party_launch_game') {
+            const targetGame = games.find(g => g.slug === data.gameSlug);
+            if (targetGame) {
+              handlePlayGame(targetGame);
+            }
+          } else if (data.type === 'party_left') {
+            setActiveParty((prev) => {
+              if (prev && prev.code === data.code) {
+                localStorage.removeItem('kruuj_active_party');
+                return null;
+              }
+              return prev;
+            });
+          }
+        };
+      }
+    } catch (e) {}
+
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const deepCode = searchParams.get('sala') || searchParams.get('room');
+      if (deepCode) {
+        handleJoinParty(deepCode);
+      }
+    } catch (e) {}
+
+    return () => {
+      partyChannelRef.current?.close();
+    };
+  }, [games]);
+
+  // Polling periódico para manter a Party sincronizada com a API em múltiplos aparelhos
+  useEffect(() => {
+    if (!activeParty) return;
+
+    partyPollIntervalRef.current = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/lobby/${activeParty.code}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.room) {
+            const r = data.room;
+            setActiveParty((prev) => {
+              if (!prev) return null;
+              let changed = false;
+              const updated = { ...prev };
+              if (prev.isHost && r.guest && prev.guestName !== r.guest.name) {
+                updated.guestName = r.guest.name;
+                updated.status = 'ready';
+                changed = true;
+              }
+              if (!prev.isHost && r.selectedGameSlug && prev.selectedGameSlug !== r.selectedGameSlug) {
+                updated.selectedGameSlug = r.selectedGameSlug;
+                changed = true;
+                const launchGame = games.find(g => g.slug === r.selectedGameSlug);
+                if (launchGame && selectedGame?.slug !== launchGame.slug) {
+                  handlePlayGame(launchGame);
+                }
+              }
+              if (changed) {
+                localStorage.setItem('kruuj_active_party', JSON.stringify(updated));
+                return updated;
+              }
+              return prev;
+            });
+          }
+        }
+      } catch (e) {}
+    }, 1200);
+
+    return () => {
+      if (partyPollIntervalRef.current) {
+        clearInterval(partyPollIntervalRef.current);
+      }
+    };
+  }, [activeParty, games, selectedGame]);
 
 
 
@@ -1332,10 +1631,10 @@ export default function App() {
       if (response.ok) {
         const apiGames: Game[] = await response.json();
         // Filtra estritamente os jogos físicos reais eliminando quaisquer fictícios
-        const validSlugs = new Set(defaultGamesCatalog.map(g => g.slug));
+        const validSlugs = new Set(publishedCatalog.map(g => g.slug));
         const filteredApiGames = apiGames.filter(g => validSlugs.has(g.slug));
         const apiSlugs = new Set(filteredApiGames.map(g => g.slug));
-        const missingFromApi = defaultGamesCatalog.filter(m => !apiSlugs.has(m.slug));
+        const missingFromApi = publishedCatalog.filter(m => !apiSlugs.has(m.slug));
         const defaultMap = new Map(defaultGamesCatalog.map(d => [d.slug, d]));
         const enrichedApiGames = filteredApiGames.map(g => ({
           ...g,
@@ -1347,7 +1646,7 @@ export default function App() {
       }
     } catch (err) {
       console.warn('API não disponível no momento. Utilizando catálogo base no frontend.');
-      setGames(defaultGamesCatalog);
+      setGames(publishedCatalog);
     }
   };
 
@@ -1385,13 +1684,13 @@ export default function App() {
         },
         {
           game: {
-            id: '2', slug: 'memory-match', title: 'Memory Training Neon', description: 'Exercite sua mente combinando as cartas de neon vibrantes.',
-            category: 'Memória', subcategories: ['Cognitivo', 'Educacional', 'Infantil'], tags: ['memoria', 'educacional', 'mente', 'cartas', 'infantil', 'idoso'],
-            ageRating: 'Livre', bannerUrl: 'https://images.unsplash.com/photo-1606167668584-78701c57f13d?w=800&auto=format&fit=crop&q=60',
-            iconUrl: 'brain', prefixUrl: '/games/memory-match/', version: '1.0.2',
+            id: '2', slug: 'memory-match', title: 'Figurinhas da Memória', description: 'Encontre os pares de bichos, veículos, flores, frutas e muito mais em 8 mundos ilustrados com 5 fases cada. Cada par novo vira figurinha no álbum, com música suave, botão de espiar e cartas que se embaralham.',
+            category: 'Memória', subcategories: ['Cognitivo', 'Educacional', 'Infantil'], tags: ['memoria', 'infantil', 'figurinhas', 'pares', 'animais', 'educacional', 'mente'],
+            ageRating: 'Livre', bannerUrl: '/banners/memory-match.jpg',
+            iconUrl: '/icons/memory-match.jpg', prefixUrl: '/games/memory-match/', version: '2.0.0',
             controls: { mouse: true, teclado: false, toque: true, gamepad: false }, orientation: 'portrait' as any,
             statusTechnical: 'aprovado', statusEditorial: 'publicado', statusDoc: 'aprovado',
-            author: 'MindCare Software', licenseName: 'Licença Comercial Geral'
+            author: 'KRUUJ Studio', licenseName: 'Proprietário'
           },
           contract: {
             id: 'c-2', gameId: '2', contractNumber: 'CON-2026-002', signatoryCreator: 'MindCare Software SA', termsAccepted: true,
@@ -1979,53 +2278,45 @@ export default function App() {
     logEvent('game_exit', { gameId: selectedGame?.id, gameSlug: selectedGame?.slug });
   };
 
+  // Abertura do Parent Gate com novo desafio de múltipla escolha
+  const openParentGate = (mode: 'unlock' | 'exit' = 'unlock') => {
+    setParentMath(generateParentMathChallenge());
+    setParentGateMode(mode);
+    setParentGateError(false);
+    setShowParentGate(true);
+  };
+
   // Gatilho de saída: SÓ exige conta matemática se o bloqueio de tela estiver ATIVO!
   const triggerExitGame = () => {
     if (isScreenLocked) {
-      // Bloqueio ATIVO: Exige desafio matemático para desbloquear
-      const isMult = Math.random() > 0.4;
-      const n1 = Math.floor(Math.random() * 5) + 2; // 2 a 6
-      const n2 = Math.floor(Math.random() * 5) + 2;
-      setParentMath({ n1, n2, op: isMult ? 'x' : '+' });
-      setParentInput('');
-      setShowParentGate(true);
+      openParentGate('exit');
     } else {
       // Bloqueio DESATIVADO: Sai direto para a Home sem pedir conta matemática!
       executeExitGame();
     }
   };
 
-  // Desbloqueia o jogo e CONTINUA JOGANDO (Permanece na partida sem sair para a Home)
-  const handleUnlockAndStay = () => {
-    const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-    if (parseInt(parentInput.trim(), 10) === expected) {
+  // Seleção de resposta de múltipla escolha (Zero Teclado Virtual)
+  const handleSelectParentMathOption = (chosen: number) => {
+    if (chosen === parentMath.answer) {
+      setParentGateError(false);
       setIsScreenLocked(false);
       setShowParentGate(false);
-      setParentInput('');
+      if (parentGateMode === 'exit') {
+        executeExitGame();
+      }
     } else {
-      setParentInput('');
-      alert("Resposta incorreta. Tente novamente.");
+      setParentGateError(true);
+      try {
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate([60, 40, 60]);
+        }
+      } catch (e) {}
+      setTimeout(() => {
+        setParentMath(generateParentMathChallenge());
+        setParentGateError(false);
+      }, 450);
     }
-  };
-
-  // Desbloqueia e SAI PARA A HOME
-  const handleUnlockAndExit = () => {
-    const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-    if (parseInt(parentInput.trim(), 10) === expected) {
-      setIsScreenLocked(false);
-      setShowParentGate(false);
-      setParentInput('');
-      executeExitGame();
-    } else {
-      setParentInput('');
-      alert("Resposta incorreta. Tente novamente.");
-    }
-  };
-
-  const handleParentGateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Padrão: Desbloqueia e permanece no jogo!
-    handleUnlockAndStay();
   };
 
   // Iniciar Jogo de forma instantânea com sincronização de save da nuvem
@@ -2052,6 +2343,22 @@ export default function App() {
         window.history.replaceState(null, '', `/game/${game.slug}`);
       }
     } catch (e) {}
+
+    // Sincronização de Party Online: Se for o Host, notifica o rival para entrar no mesmo jogo
+    if (activeParty && activeParty.isHost) {
+      try {
+        partyChannelRef.current?.postMessage({
+          type: 'party_launch_game',
+          code: activeParty.code,
+          gameSlug: game.slug
+        });
+        fetch(`/api/lobby/${activeParty.code}/select-game`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gameSlug: game.slug })
+        }).catch(() => {});
+      } catch (e) {}
+    }
 
     // Se estiver conectado na conta, recupera save em nuvem do Supabase e atualiza histórico
     if (user && token) {
@@ -2124,6 +2431,17 @@ export default function App() {
       gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
       gameIframeRef.current?.focus();
     } catch(e) {}
+
+    // Disparos escalonados para garantir que o iframe reajuste seu layout quando o CSS de fullscreen assentar no mobile
+    [50, 150, 300, 600, 1000].forEach(delay => {
+      setTimeout(() => {
+        try {
+          gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
+          gameIframeRef.current?.contentWindow?.postMessage({ type: 'resize' }, '*');
+          window.dispatchEvent(new Event('resize'));
+        } catch(e) {}
+      }, delay);
+    });
   };
 
   // Ouvinte global para mensagens do iframe dos jogos (save states em nuvem e telemetria)
@@ -2432,6 +2750,11 @@ export default function App() {
   const getFilteredGames = () => {
     let result = [...games];
 
+    // 0. Modo Online / Party Ativa: Exibe estritamente jogos com suporte multiplayer
+    if (activeParty) {
+      result = result.filter(g => isMultiplayerGame(g));
+    }
+
     // 1. Filtragem por Preferência de Conteúdo (Home)
     if (agePreference === 'bebes') {
       result = result.filter(g => 
@@ -2617,7 +2940,11 @@ export default function App() {
       url += 'index.html';
     }
     const sep = url.includes('?') ? '&' : '?';
-    return `${url}${sep}lang=${currentLang}`;
+    let fullUrl = `${url}${sep}lang=${currentLang}`;
+    if (activeParty) {
+      fullUrl += `&room=${activeParty.code}&role=${activeParty.isHost ? 'host' : 'guest'}&partyName=${encodeURIComponent(user?.username || (activeParty.isHost ? 'HOST' : 'RIVAL'))}`;
+    }
+    return fullUrl;
   };
 
   // Helper para verificar se o jogo possui código físico implementado localmente
@@ -2672,14 +2999,6 @@ export default function App() {
 
   // 2. Curadoria do Banner "EM ALTA"
   const trendingFeaturedGames = [
-    {
-      title: 'KRUUJ MATCH',
-      subtitle: 'Alquimia estelar relaxante! Combine 3 cristais cósmicos e libere super poderes rúnicos.',
-      tag: 'TOP 1 DO PORTAL',
-      slug: 'kruuj-match',
-      bannerUrl: '/banners/kruuj-match.jpg',
-      category: 'Puzzle / Match-3'
-    },
     {
       title: 'KRUUJ.IO ARENA',
       subtitle: 'Batalha frenética multiplayer na arena cósmica! Colete energia e domine o ranking.',
@@ -2766,7 +3085,6 @@ export default function App() {
 
   const shelfDiscoveries = [
     games.find(g => g.slug === 'kruuj-dominio') || defaultGamesCatalog[17],
-    games.find(g => g.slug === 'kruuj-match') || defaultGamesCatalog[10],
     games.find(g => g.slug === 'kruuj-defense') || defaultGamesCatalog[11],
     games.find(g => g.slug === 'kruuj-snake-arcade') || defaultGamesCatalog.find(g => g.slug === 'kruuj-snake-arcade'),
     games.find(g => g.slug === 'sudoku-zen') || defaultGamesCatalog[4],
@@ -2860,6 +3178,19 @@ export default function App() {
             </div>
 
             <div className="kruuj-topbar-actions">
+              {/* Botão de Jogar com Amigos (Modo Online) */}
+              <button 
+                className={`kruuj-party-btn ${activeParty ? 'is-active' : ''}`}
+                onClick={() => { setIsPartyModalOpen(true); setPartyError(''); }}
+                title={activeParty ? `Sala Online Ativa: ${activeParty.code}` : 'Jogar com Amigos (Modo Online)'}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span className="kruuj-party-btn-label">
+                  {activeParty ? `SALA ${activeParty.code}` : 'JOGAR COM AMIGOS'}
+                </span>
+                {activeParty && <span className="kruuj-party-pulse-indicator"></span>}
+              </button>
+
               {/* Botão de Busca Mobile (Posicionado à esquerda e adjacente ao avatar) */}
               <button 
                 className="kruuj-mobile-search-btn"
@@ -2919,6 +3250,41 @@ export default function App() {
               {/* VIEW: HOME */}
               {view === 'home' && (
                 <>
+                  {/* Banner de Party Online Ativa no Topo da Home */}
+                  {activeParty && (
+                    <div className="kruuj-party-active-banner">
+                      <div className="kruuj-party-banner-left">
+                        <span className="kruuj-party-banner-tag">⚡ MODO ONLINE ATIVO</span>
+                        <div className="kruuj-party-banner-code-box">
+                          <span className="kruuj-party-banner-code-label">SALA:</span>
+                          <span className="kruuj-party-banner-code-val">{activeParty.code}</span>
+                        </div>
+                        <p className="kruuj-party-banner-status">
+                          {activeParty.guestName 
+                            ? `Conectado com ${activeParty.guestName}! Escolha qualquer jogo multiplayer abaixo para jogarem juntos:`
+                            : `Aguardando amigo conectar com o código ${activeParty.code}... Compartilhe o link!`}
+                        </p>
+                      </div>
+
+                      <div className="kruuj-party-banner-right">
+                        <button
+                          type="button"
+                          className="kruuj-party-action-btn kruuj-party-btn-share"
+                          onClick={() => copyPartyInviteLink(activeParty.code)}
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>{isCopiedPartyLink ? 'LINK COPIADO! ✓' : 'COPIAR LINK'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="kruuj-party-action-btn kruuj-party-btn-leave"
+                          onClick={handleLeaveParty}
+                        >
+                          ✕ SAIR DA SALA
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   {searchQuery ? (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
@@ -3665,12 +4031,7 @@ export default function App() {
                           if (document.fullscreenElement) {
                             document.exitFullscreen().catch(() => {});
                           }
-                          const isMult = Math.random() > 0.4;
-                          const n1 = Math.floor(Math.random() * 5) + 2;
-                          const n2 = Math.floor(Math.random() * 5) + 2;
-                          setParentMath({ n1, n2, op: isMult ? 'x' : '+' });
-                          setParentInput('');
-                          setShowParentGate(true);
+                          openParentGate('unlock');
                         }}
                       />
                       )}
@@ -3683,9 +4044,17 @@ export default function App() {
                             onLoad={() => {
                               try {
                                 gameIframeRef.current?.contentWindow?.postMessage({ type: 'KRUUJ_RESUME_AUDIO' }, '*');
-                              gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
+                                gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
                                 gameIframeRef.current?.focus();
                               } catch(e) {}
+                              [80, 200, 500].forEach(delay => {
+                                setTimeout(() => {
+                                  try {
+                                    gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
+                                    gameIframeRef.current?.contentWindow?.postMessage({ type: 'resize' }, '*');
+                                  } catch(e) {}
+                                }, delay);
+                              });
                             }}
                             key={selectedGame.id}
                             src={getGameUrl(selectedGame)}
@@ -3721,70 +4090,79 @@ export default function App() {
                         )}
                       </div>
 
-                        {/* PARENT GATE EMBUTIDO NO PLAYER PARA SUPORTE TOTAL A FULLSCREEN */}
+                        {/* PARENT GATE EMBUTIDO NO PLAYER PARA SUPORTE TOTAL A FULLSCREEN (SEM TECLADO VIRTUAL) */}
                         {showParentGate && (
                           <div className="modal-backdrop parent-gate-backdrop" style={{ zIndex: 1000000005, position: 'fixed', inset: 0 }}>
-                            <div className="glass-panel modal-content parent-gate-card text-center space-y-6" style={{ zIndex: 1000000010, position: 'relative' }}>
-                              <div className="w-14 h-14 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
-                                <Lock className="w-6 h-6" />
+                            <div className={`glass-panel modal-content parent-gate-card text-center space-y-4 ${parentGateError ? 'parent-gate-shake' : ''}`} style={{ zIndex: 1000000010, position: 'relative' }}>
+                              <div className="w-12 h-12 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
+                                <Lock className="w-5 h-5" />
                               </div>
-                              <h3 className="text-xl font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
-                              <p className="text-xs text-gray-400">
-                                Para desbloquear os controles e continuar jogando normalmente, resolva o desafio matemático:
-                              </p>
-                              <form onSubmit={handleParentGateSubmit} className="space-y-4">
-                                <div className="text-3xl font-extrabold text-white mb-4 font-mono">
-                                  {parentMath.n1} {parentMath.op} {parentMath.n2} = ?
+                              <div>
+                                <h3 className="text-lg font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
+                                <p className="text-xs text-gray-400 mt-0.5">
+                                  {parentGateMode === 'exit' ? 'Para sair do jogo, toque no resultado correto:' : 'Para desbloquear a tela, toque no resultado correto:'}
+                                </p>
+                              </div>
+
+                              <div className="py-0.5">
+                                <div className="text-3xl sm:text-4xl font-extrabold text-white font-mono tracking-wider">
+                                  {parentMath.n1} {parentMath.op === 'x' ? '×' : '+'} {parentMath.n2} = ?
                                 </div>
-                                <input
-                                  type="text"
-                                  inputMode="numeric"
-                                  pattern="[0-9]*"
-                                  className="input-field text-center text-2xl font-bold bg-black/60 border-pink-500/30 text-white rounded-lg p-2"
-                                  style={{ maxWidth: '160px', margin: '0 auto', display: 'block' }}
-                                  value={parentInput}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    if (/^\d*$/.test(val)) {
-                                      setParentInput(val);
-                                      const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-                                      if (parseInt(val, 10) === expected) {
-                                        setTimeout(() => {
-                                          setIsScreenLocked(false);
-                                          setShowParentGate(false);
-                                          setParentInput('');
-                                        }, 150);
-                                      }
-                                    }
-                                  }}
-                                  autoFocus
-                                  required
-                                  placeholder="?"
-                                />
-                                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                                  <button 
-                                    type="submit" 
-                                    className="btn-primary flex-1 justify-center py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold shadow-lg shadow-teal-500/20"
+                                {parentGateError && (
+                                  <p className="text-xs font-bold text-red-400 mt-1 animate-pulse">
+                                    Incorreto! Resolva o novo desafio:
+                                  </p>
+                                )}
+                              </div>
+
+                              {/* 4 Opções Numéricas Diretas - Zero Teclado Virtual */}
+                              <div className="parent-gate-options-grid">
+                                {parentMath.options.map((opt, idx) => (
+                                  <button
+                                    key={`${opt}-${idx}`}
+                                    type="button"
+                                    className="parent-gate-option-btn"
+                                    onClick={() => handleSelectParentMathOption(opt)}
                                   >
-                                    🔓 Desbloquear Jogo
+                                    {opt}
                                   </button>
+                                ))}
+                              </div>
+
+                              <div className="parent-gate-footer-actions">
+                                {parentGateMode === 'unlock' ? (
                                   <button 
                                     type="button" 
-                                    className="btn-secondary flex-1 justify-center py-2.5 rounded-xl font-bold border-pink-500/30 hover:border-pink-500 text-pink-300"
-                                    onClick={() => handleUnlockAndExit()}
+                                    className="parent-gate-btn-action parent-gate-btn-home"
+                                    onClick={() => {
+                                      setParentGateMode('exit');
+                                    }}
                                   >
-                                    🚪 Desbloquear e Sair
+                                    <span>🚪</span>
+                                    <span>Quero sair para a Home</span>
                                   </button>
-                                </div>
+                                ) : (
+                                  <button 
+                                    type="button" 
+                                    className="parent-gate-btn-action parent-gate-btn-unlock"
+                                    onClick={() => {
+                                      setParentGateMode('unlock');
+                                    }}
+                                  >
+                                    <span>🔓</span>
+                                    <span>Destravar e continuar jogando</span>
+                                  </button>
+                                )}
 
                                 <button
                                   type="button"
-                                  className="text-xs text-gray-400 hover:text-white underline pt-1 block mx-auto"
-                                  onClick={() => { setShowParentGate(false); setParentInput(''); }}
+                                  className="parent-gate-btn-action parent-gate-btn-cancel"
+                                  onClick={() => { setShowParentGate(false); setParentGateError(false); }}
                                 >
-                                  Cancelar (Manter Bloqueado)
+                                  <span>✕</span>
+                                  <span>Cancelar (Manter Bloqueado)</span>
                                 </button>
-                              </form>
+                              </div>
                             </div>
                           </div>
                         )}
@@ -5404,71 +5782,79 @@ export default function App() {
         </div>
       )}
 
-      {/* --- PARENT GATE MODAL (Lockscreen para Bebês) --- */}
+      {/* --- PARENT GATE MODAL (Lockscreen para Bebês - Sem Teclado Virtual) --- */}
       {showParentGate && (
         <div className="modal-backdrop parent-gate-backdrop" style={{ zIndex: 999999999, position: 'fixed', inset: 0 }}>
-          <div className="glass-panel modal-content parent-gate-card text-center space-y-6" style={{ zIndex: 1000000000, position: 'relative' }}>
-            <div className="w-14 h-14 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
-              <Lock className="w-6 h-6" />
+          <div className={`glass-panel modal-content parent-gate-card text-center space-y-4 ${parentGateError ? 'parent-gate-shake' : ''}`} style={{ zIndex: 1000000000, position: 'relative' }}>
+            <div className="w-12 h-12 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
+              <Lock className="w-5 h-5" />
             </div>
-            <h3 className="text-xl font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
-            <p className="text-xs text-gray-400">
-              Para desbloquear os controles e continuar jogando normalmente, resolva o desafio matemático:
-            </p>
-            <form onSubmit={handleParentGateSubmit} className="space-y-4">
-              <div className="text-3xl font-extrabold text-white mb-4 font-mono">
-                {parentMath.n1} {parentMath.op} {parentMath.n2} = ?
+            <div>
+              <h3 className="text-lg font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
+              <p className="text-xs text-gray-400 mt-0.5">
+                {parentGateMode === 'exit' ? 'Para sair do jogo, toque no resultado correto:' : 'Para desbloquear a tela, toque no resultado correto:'}
+              </p>
+            </div>
+
+            <div className="py-0.5">
+              <div className="text-3xl sm:text-4xl font-extrabold text-white font-mono tracking-wider">
+                {parentMath.n1} {parentMath.op === 'x' ? '×' : '+'} {parentMath.n2} = ?
               </div>
-              <input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                className="input-field text-center text-2xl font-bold bg-black/60 border-pink-500/30 text-white rounded-lg p-2"
-                style={{ maxWidth: '160px', margin: '0 auto', display: 'block' }}
-                value={parentInput}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (/^\d*$/.test(val)) {
-                    setParentInput(val);
-                    const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-                    if (parseInt(val, 10) === expected) {
-                      // Ao acertar, desbloqueia e CONTINUA NO JOGO!
-                      setTimeout(() => {
-                        setIsScreenLocked(false);
-                        setShowParentGate(false);
-                        setParentInput('');
-                      }, 150);
-                    }
-                  }
-                }}
-                autoFocus
-                required
-                placeholder="?"
-              />
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <button 
-                  type="submit" 
-                  className="btn-primary flex-1 justify-center py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold shadow-lg shadow-teal-500/20"
+              {parentGateError && (
+                <p className="text-xs font-bold text-red-400 mt-1 animate-pulse">
+                  Incorreto! Resolva o novo desafio:
+                </p>
+              )}
+            </div>
+
+            {/* 4 Opções Numéricas Diretas - Zero Teclado Virtual */}
+            <div className="parent-gate-options-grid">
+              {parentMath.options.map((opt, idx) => (
+                <button
+                  key={`${opt}-${idx}`}
+                  type="button"
+                  className="parent-gate-option-btn"
+                  onClick={() => handleSelectParentMathOption(opt)}
                 >
-                  🔓 Desbloquear Jogo
+                  {opt}
                 </button>
+              ))}
+            </div>
+
+            <div className="parent-gate-footer-actions">
+              {parentGateMode === 'unlock' ? (
                 <button 
                   type="button" 
-                  className="btn-secondary flex-1 justify-center py-2.5 rounded-xl font-bold border-pink-500/30 hover:border-pink-500 text-pink-300"
-                  onClick={() => handleUnlockAndExit()}
+                  className="parent-gate-btn-action parent-gate-btn-home"
+                  onClick={() => {
+                    setParentGateMode('exit');
+                  }}
                 >
-                  🚪 Desbloquear e Sair
+                  <span>🚪</span>
+                  <span>Quero sair para a Home</span>
                 </button>
-              </div>
+              ) : (
+                <button 
+                  type="button" 
+                  className="parent-gate-btn-action parent-gate-btn-unlock"
+                  onClick={() => {
+                    setParentGateMode('unlock');
+                  }}
+                >
+                  <span>🔓</span>
+                  <span>Destravar e continuar jogando</span>
+                </button>
+              )}
 
               <button
                 type="button"
-                className="text-xs text-gray-400 hover:text-white underline pt-1 block mx-auto"
-                onClick={() => { setShowParentGate(false); setParentInput(''); }}
+                className="parent-gate-btn-action parent-gate-btn-cancel"
+                onClick={() => { setShowParentGate(false); setParentGateError(false); }}
               >
-                Cancelar (Manter Bloqueado)
+                <span>✕</span>
+                <span>Cancelar (Manter Bloqueado)</span>
               </button>
-            </form>
+            </div>
           </div>
         </div>
       )}
@@ -5552,6 +5938,192 @@ export default function App() {
             >
               ENTENDI, VOU ADICIONAR 🚀
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* --- MODAL GLOBAL: JOGAR COM AMIGOS (LOBBY ONLINE REDESENHADO) --- */}
+      {isPartyModalOpen && (
+        <div className="modal-backdrop kruuj-party-backdrop" style={{ zIndex: 1000000000, position: 'fixed', inset: 0 }}>
+          <div className="glass-panel modal-content kruuj-party-modal-v2" style={{ position: 'relative', zIndex: 1000000005, maxWidth: '460px' }}>
+            {/* Header Gamer */}
+            <div className="kruuj-party-modal-head">
+              <div className="kruuj-party-head-badge">
+                <span className="kruuj-party-head-sparkle">⚡</span>
+                <span>MULTIPLAYER KRUUJ</span>
+              </div>
+              <button 
+                type="button" 
+                className="kruuj-party-close-icon"
+                onClick={() => { setIsPartyModalOpen(false); setPartyError(''); }}
+                title="Fechar"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {activeParty ? (
+              /* ESTADO: SALA CRIADA OU CONECTADA (VISUAL DUELO / VS) */
+              <div className="kruuj-party-connected-view space-y-4">
+                <div className="kruuj-party-code-card">
+                  <span className="kruuj-party-code-tag">CÓDIGO DA SALA</span>
+                  <div className="kruuj-party-digits-row">
+                    {activeParty.code.split('').map((char, i) => (
+                      <div key={i} className="kruuj-party-digit-box">
+                        {char}
+                      </div>
+                    ))}
+                  </div>
+                  <p className="kruuj-party-code-hint">
+                    Envie o código para seu amigo ou clique no botão abaixo para copiar o link direto do WhatsApp!
+                  </p>
+                </div>
+
+                {/* Duelo / Jogadores na Sala */}
+                <div className="kruuj-party-vs-grid">
+                  <div className="kruuj-party-player-card is-host">
+                    <span className="kruuj-party-role-tag">👑 LÍDER</span>
+                    <strong className="kruuj-party-player-name">{activeParty.hostName}</strong>
+                    <span className="kruuj-party-status-tag is-ready">
+                      {activeParty.isHost ? 'VOCÊ' : 'PRONTO'}
+                    </span>
+                  </div>
+
+                  <div className="kruuj-party-vs-badge">VS</div>
+
+                  <div className={`kruuj-party-player-card is-guest ${activeParty.guestName ? 'is-connected' : 'is-waiting'}`}>
+                    <span className="kruuj-party-role-tag">🎮 CONVIDADO</span>
+                    <strong className="kruuj-party-player-name">
+                      {activeParty.guestName || 'ESPERANDO...'}
+                    </strong>
+                    <span className={`kruuj-party-status-tag ${activeParty.guestName ? 'is-ready' : 'is-waiting'}`}>
+                      {activeParty.guestName ? (activeParty.isHost ? 'CONECTADO!' : 'VOCÊ') : 'AGUARDANDO...'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 pt-2">
+                  <button
+                    type="button"
+                    className="kruuj-party-btn-primary"
+                    onClick={() => copyPartyInviteLink(activeParty.code)}
+                  >
+                    <Share2 className="w-4 h-4" />
+                    <span>{isCopiedPartyLink ? 'LINK COPIADO COM SUCESSO! ✓' : 'COPIAR LINK DO WHATSAPP'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="kruuj-party-btn-catalog"
+                    onClick={() => setIsPartyModalOpen(false)}
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>BORA! ESCOLHER JOGO NO CATÁLOGO</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="kruuj-party-btn-leave-link"
+                    onClick={handleLeaveParty}
+                  >
+                    Encerrar e Sair da Sala
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* ESTADO: NENHUMA SALA ATIVA (ABAS TÁTEIS: CRIAR SALA vs ENTRAR COM CÓDIGO) */
+              <div className="kruuj-party-initial-view space-y-4">
+                {/* Seletor de Abas Gamer */}
+                <div className="kruuj-party-tab-selector">
+                  <button
+                    type="button"
+                    className={`kruuj-party-tab-item ${partyTab === 'create' ? 'is-active' : ''}`}
+                    onClick={() => { setPartyTab('create'); setPartyError(''); }}
+                  >
+                    <span>👑</span>
+                    <span>Criar Sala</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`kruuj-party-tab-item ${partyTab === 'join' ? 'is-active' : ''}`}
+                    onClick={() => { setPartyTab('join'); setPartyError(''); }}
+                  >
+                    <span>🎮</span>
+                    <span>Entrar com Código</span>
+                  </button>
+                </div>
+
+                {partyTab === 'create' ? (
+                  /* ABA: CRIAR SALA */
+                  <div className="kruuj-party-tab-content space-y-4 text-center">
+                    <div className="kruuj-party-feature-card">
+                      <div className="kruuj-party-icon-circle">
+                        <Users className="w-6 h-6 text-purple-300" />
+                      </div>
+                      <h4 className="text-base font-black text-white mt-2">Batalha em Tempo Real</h4>
+                      <p className="text-xs text-gray-300 mt-1 leading-relaxed">
+                        Crie uma sala exclusiva com 1 clique e compartilhe o link de convite no WhatsApp para jogarem juntos em 2 segundos!
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="kruuj-party-btn-epic"
+                      onClick={handleCreateParty}
+                    >
+                      <Zap className="w-5 h-5 fill-current" />
+                      <span>CRIAR SALA ONLINE AGORA</span>
+                    </button>
+                  </div>
+                ) : (
+                  /* ABA: ENTRAR COM CÓDIGO */
+                  <div className="kruuj-party-tab-content space-y-4 text-center">
+                    <div className="kruuj-party-feature-card">
+                      <h4 className="text-base font-black text-cyan-300">Digite o Código da Sala</h4>
+                      <p className="text-xs text-gray-300 mt-1">
+                        Recebeu um código de 4 letras de um amigo? Digite abaixo:
+                      </p>
+
+                      <div className="mt-4">
+                        <input
+                          type="text"
+                          maxLength={4}
+                          className="kruuj-party-pin-input"
+                          placeholder="EX: AURA"
+                          autoFocus
+                          value={partyJoinInput}
+                          onChange={(e) => {
+                            setPartyJoinInput(e.target.value.toUpperCase());
+                            setPartyError('');
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleJoinParty(partyJoinInput);
+                            }
+                          }}
+                        />
+                      </div>
+
+                      {partyError && (
+                        <div className="kruuj-party-error-badge mt-2">
+                          {partyError}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="kruuj-party-btn-cyan"
+                      onClick={() => handleJoinParty(partyJoinInput)}
+                    >
+                      <span>CONECTAR NA SALA</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
