@@ -1,14 +1,19 @@
-# Quem Come O Quê? (kruuj-baby-feeding)
+# Amiguinhos Kruuj (kruuj-baby-feeding)
 
 ## Ficha Técnica (KRUUJ-PROC-001)
 - **ID do Jogo:** KJ-kruuj-baby-feeding
-- **Versão:** 2.0.0
-- **Categoria:** Bebês (associação, lógica leve)
+- **Versão:** 3.0.0
+- **Categoria:** Bebês (associação, família, sombras)
 - **Orientação:** Ambos (retrato e paisagem)
 - **Idiomas:** pt, en, es (`?lang=`), com voz via Web Speech API do aparelho
 
 ## Como jogar
-Arraste a comidinha da bandeja até a boquinha do bichinho certo: cenoura para o coelhinho, banana para o macaquinho, frutinha para a corujinha, peixe para o gatinho, osso para o cachorrinho, queijo para o ratinho, bambu para o panda, mel para o ursinho, legumes para o porquinho e milho para a galinha. Comida errada faz o bichinho balançar a cabeça e a comida volta para a bandeja. Tocar no bichinho faz cócegas. São 10 bichinhos que se revezam: 2 na primeira rodada e 3 a partir da segunda, com uma comida extra. Sem tempo, sem derrota.
+O menu tem três brincadeiras com os mesmos 10 bichinhos. O botão de casinha volta ao menu.
+- **Hora do Lanche:** arraste a comidinha certa até a boquinha do bichinho (cenoura, banana, frutinha, peixe, osso, queijo, bambu, mel, legumes e milho).
+- **Cadê a Mamãe?:** leve o filhote até a mamãe; os dois ficam juntos e felizes. A mãe do pintinho é a galinha.
+- **Sombras:** coloque cada bichinho na sombra com o mesmo formato.
+
+Escolha errada faz o bichinho balançar a cabeça e o item volta para a bandeja. 2 bichinhos na primeira rodada e 3 a partir da segunda. Sem tempo, sem derrota.
 
 ## Controles
 - **Toque / mouse:** arrastar e soltar (multitoque seguro, `touch-action: none`).
