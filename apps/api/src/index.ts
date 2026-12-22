@@ -9,6 +9,7 @@ import { gamesRouter } from './routes/games';
 import { adminRouter } from './routes/admin';
 import { analyticsRouter } from './routes/analytics';
 import { userRouter } from './routes/user';
+import { lobbyRouter } from './routes/lobby';
 import { syncDatabaseWithCatalog } from './catalogSync';
 
 // Carregar variáveis de ambiente
@@ -55,6 +56,7 @@ app.use('/api/games', gamesRouter);
 app.use('/api/user', userRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/analytics', analyticsRouter);
+app.use('/api/lobby', lobbyRouter);
 
 // Handler global de erros
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
