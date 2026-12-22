@@ -12,7 +12,7 @@ import { getDirectCampaignForCohort, DirectCampaign } from './ads/directAdsEngin
 import { DirectAdModal } from './ads/DirectAdModal';
 import { DevelopersModal } from './developers/DevelopersModal';
 import { DevelopersPage } from './developers/DevelopersPage';
-import { defaultGamesCatalog, Game } from './defaultCatalog';
+import { defaultGamesCatalog, Game, isMultiplayerGame } from './defaultCatalog';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
 const publishedCatalog = defaultGamesCatalog.filter(g => g.statusEditorial === 'publicado');
@@ -583,6 +583,15 @@ interface ParentMathChallenge {
   options: number[];
 }
 
+interface PartySession {
+  code: string;
+  isHost: boolean;
+  hostName: string;
+  guestName: string | null;
+  status: 'waiting' | 'ready' | 'playing';
+  selectedGameSlug?: string | null;
+}
+
 const generateParentMathChallenge = (): ParentMathChallenge => {
   const isMult = Math.random() > 0.4;
   const n1 = Math.floor(Math.random() * 5) + 2; // 2 a 6
@@ -876,6 +885,22 @@ export default function App() {
   const wakeLockRef = useRef<any>(null);
   const lastCommercialTimeRef = useRef<number>(0);
 
+  // Modo Online / Jogar com Amigos (Lobby Global)
+  const [activeParty, setActiveParty] = useState<PartySession | null>(() => {
+    try {
+      const stored = localStorage.getItem('kruuj_active_party');
+      return stored ? JSON.parse(stored) : null;
+    } catch (e) {
+      return null;
+    }
+  });
+  const [isPartyModalOpen, setIsPartyModalOpen] = useState<boolean>(false);
+  const [partyJoinInput, setPartyJoinInput] = useState<string>('');
+  const [partyError, setPartyError] = useState<string>('');
+  const [isCopiedPartyLink, setIsCopiedPartyLink] = useState<boolean>(false);
+  const partyChannelRef = useRef<BroadcastChannel | null>(null);
+  const partyPollIntervalRef = useRef<any>(null);
+
   // Autenticação
   const [user, setUser] = useState<UserProfile | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -943,6 +968,230 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('arcade_likes_count', JSON.stringify(likesCount));
   }, [likesCount]);
+
+  // --- GERENCIADOR DO MODO ONLINE / PARTY GLOBAL ---
+  const makePartyCode = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    return code;
+  };
+
+  const copyPartyInviteLink = (code: string) => {
+    const link = `${window.location.origin}/?sala=${code}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => {
+        setIsCopiedPartyLink(true);
+        setTimeout(() => setIsCopiedPartyLink(false), 2200);
+      }).catch(() => {});
+    }
+  };
+
+  const handleCreateParty = async () => {
+    const code = makePartyCode();
+    const myName = user?.username || 'VOCÊ';
+    const newSession: PartySession = {
+      code,
+      isHost: true,
+      hostName: myName,
+      guestName: null,
+      status: 'waiting'
+    };
+
+    setActiveParty(newSession);
+    localStorage.setItem('kruuj_active_party', JSON.stringify(newSession));
+    setIsPartyModalOpen(false);
+
+    try {
+      await fetch('/api/lobby/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hostName: myName, customCode: code })
+      });
+    } catch (e) {}
+
+    partyChannelRef.current?.postMessage({
+      type: 'party_created',
+      code,
+      hostName: myName
+    });
+  };
+
+  const handleJoinParty = async (inputCode: string) => {
+    const code = inputCode.trim().toUpperCase();
+    if (!code || code.length < 3) {
+      setPartyError('Código inválido. Digite 4 caracteres.');
+      return;
+    }
+
+    const myName = user?.username || 'AMIGO';
+    let success = false;
+    let hostFound = 'HOST';
+
+    try {
+      const res = await fetch('/api/lobby/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, guestName: myName })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          success = true;
+          if (data.room?.host?.name) hostFound = data.room.host.name;
+        }
+      }
+    } catch (e) {}
+
+    if (!success) {
+      const localRoom = localStorage.getItem(`kruuj_active_party`);
+      if (localRoom) {
+        try {
+          const parsed = JSON.parse(localRoom);
+          if (parsed.code === code) {
+            success = true;
+            hostFound = parsed.hostName || 'HOST';
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (success) {
+      const newSession: PartySession = {
+        code,
+        isHost: false,
+        hostName: hostFound,
+        guestName: myName,
+        status: 'ready'
+      };
+      setActiveParty(newSession);
+      localStorage.setItem('kruuj_active_party', JSON.stringify(newSession));
+      setIsPartyModalOpen(false);
+      setPartyError('');
+
+      partyChannelRef.current?.postMessage({
+        type: 'party_guest_joined',
+        code,
+        guestName: myName
+      });
+    } else {
+      setPartyError(`Sala "${code}" não encontrada. Confira o código!`);
+    }
+  };
+
+  const handleLeaveParty = () => {
+    if (activeParty) {
+      try {
+        fetch(`/api/lobby/${activeParty.code}/leave`, { method: 'POST' }).catch(() => {});
+      } catch (e) {}
+      partyChannelRef.current?.postMessage({
+        type: 'party_left',
+        code: activeParty.code
+      });
+    }
+    setActiveParty(null);
+    localStorage.removeItem('kruuj_active_party');
+    if (partyPollIntervalRef.current) {
+      clearInterval(partyPollIntervalRef.current);
+    }
+  };
+
+  // Efeito: Inicialização do canal BroadcastChannel, Deep-Link e Polling da Party
+  useEffect(() => {
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const channel = new BroadcastChannel('kruuj_global_party');
+        partyChannelRef.current = channel;
+
+        channel.onmessage = (event) => {
+          const data = event.data;
+          if (!data) return;
+
+          if (data.type === 'party_guest_joined') {
+            setActiveParty((prev) => {
+              if (prev && prev.code === data.code) {
+                const updated = { ...prev, guestName: data.guestName, status: 'ready' as const };
+                localStorage.setItem('kruuj_active_party', JSON.stringify(updated));
+                return updated;
+              }
+              return prev;
+            });
+          } else if (data.type === 'party_launch_game') {
+            const targetGame = games.find(g => g.slug === data.gameSlug);
+            if (targetGame) {
+              handlePlayGame(targetGame);
+            }
+          } else if (data.type === 'party_left') {
+            setActiveParty((prev) => {
+              if (prev && prev.code === data.code) {
+                localStorage.removeItem('kruuj_active_party');
+                return null;
+              }
+              return prev;
+            });
+          }
+        };
+      }
+    } catch (e) {}
+
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const deepCode = searchParams.get('sala') || searchParams.get('room');
+      if (deepCode) {
+        handleJoinParty(deepCode);
+      }
+    } catch (e) {}
+
+    return () => {
+      partyChannelRef.current?.close();
+    };
+  }, [games]);
+
+  // Polling periódico para manter a Party sincronizada com a API em múltiplos aparelhos
+  useEffect(() => {
+    if (!activeParty) return;
+
+    partyPollIntervalRef.current = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/lobby/${activeParty.code}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.room) {
+            const r = data.room;
+            setActiveParty((prev) => {
+              if (!prev) return null;
+              let changed = false;
+              const updated = { ...prev };
+              if (prev.isHost && r.guest && prev.guestName !== r.guest.name) {
+                updated.guestName = r.guest.name;
+                updated.status = 'ready';
+                changed = true;
+              }
+              if (!prev.isHost && r.selectedGameSlug && prev.selectedGameSlug !== r.selectedGameSlug) {
+                updated.selectedGameSlug = r.selectedGameSlug;
+                changed = true;
+                const launchGame = games.find(g => g.slug === r.selectedGameSlug);
+                if (launchGame && selectedGame?.slug !== launchGame.slug) {
+                  handlePlayGame(launchGame);
+                }
+              }
+              if (changed) {
+                localStorage.setItem('kruuj_active_party', JSON.stringify(updated));
+                return updated;
+              }
+              return prev;
+            });
+          }
+        }
+      } catch (e) {}
+    }, 1200);
+
+    return () => {
+      if (partyPollIntervalRef.current) {
+        clearInterval(partyPollIntervalRef.current);
+      }
+    };
+  }, [activeParty, games, selectedGame]);
 
 
 
@@ -2093,6 +2342,22 @@ export default function App() {
       }
     } catch (e) {}
 
+    // Sincronização de Party Online: Se for o Host, notifica o rival para entrar no mesmo jogo
+    if (activeParty && activeParty.isHost) {
+      try {
+        partyChannelRef.current?.postMessage({
+          type: 'party_launch_game',
+          code: activeParty.code,
+          gameSlug: game.slug
+        });
+        fetch(`/api/lobby/${activeParty.code}/select-game`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gameSlug: game.slug })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     // Se estiver conectado na conta, recupera save em nuvem do Supabase e atualiza histórico
     if (user && token) {
       try {
@@ -2483,6 +2748,11 @@ export default function App() {
   const getFilteredGames = () => {
     let result = [...games];
 
+    // 0. Modo Online / Party Ativa: Exibe estritamente jogos com suporte multiplayer
+    if (activeParty) {
+      result = result.filter(g => isMultiplayerGame(g));
+    }
+
     // 1. Filtragem por Preferência de Conteúdo (Home)
     if (agePreference === 'bebes') {
       result = result.filter(g => 
@@ -2668,7 +2938,11 @@ export default function App() {
       url += 'index.html';
     }
     const sep = url.includes('?') ? '&' : '?';
-    return `${url}${sep}lang=${currentLang}`;
+    let fullUrl = `${url}${sep}lang=${currentLang}`;
+    if (activeParty) {
+      fullUrl += `&room=${activeParty.code}&role=${activeParty.isHost ? 'host' : 'guest'}&partyName=${encodeURIComponent(user?.username || (activeParty.isHost ? 'HOST' : 'RIVAL'))}`;
+    }
+    return fullUrl;
   };
 
   // Helper para verificar se o jogo possui código físico implementado localmente
@@ -2911,6 +3185,19 @@ export default function App() {
             </div>
 
             <div className="kruuj-topbar-actions">
+              {/* Botão de Jogar com Amigos (Modo Online) */}
+              <button 
+                className={`kruuj-party-btn ${activeParty ? 'is-active' : ''}`}
+                onClick={() => { setIsPartyModalOpen(true); setPartyError(''); }}
+                title={activeParty ? `Sala Online Ativa: ${activeParty.code}` : 'Jogar com Amigos (Modo Online)'}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span className="kruuj-party-btn-label">
+                  {activeParty ? `SALA ${activeParty.code}` : 'JOGAR COM AMIGOS'}
+                </span>
+                {activeParty && <span className="kruuj-party-pulse-indicator"></span>}
+              </button>
+
               {/* Botão de Busca Mobile (Posicionado à esquerda e adjacente ao avatar) */}
               <button 
                 className="kruuj-mobile-search-btn"
@@ -2970,6 +3257,41 @@ export default function App() {
               {/* VIEW: HOME */}
               {view === 'home' && (
                 <>
+                  {/* Banner de Party Online Ativa no Topo da Home */}
+                  {activeParty && (
+                    <div className="kruuj-party-active-banner">
+                      <div className="kruuj-party-banner-left">
+                        <span className="kruuj-party-banner-tag">⚡ MODO ONLINE ATIVO</span>
+                        <div className="kruuj-party-banner-code-box">
+                          <span className="kruuj-party-banner-code-label">SALA:</span>
+                          <span className="kruuj-party-banner-code-val">{activeParty.code}</span>
+                        </div>
+                        <p className="kruuj-party-banner-status">
+                          {activeParty.guestName 
+                            ? `Conectado com ${activeParty.guestName}! Escolha qualquer jogo multiplayer abaixo para jogarem juntos:`
+                            : `Aguardando amigo conectar com o código ${activeParty.code}... Compartilhe o link!`}
+                        </p>
+                      </div>
+
+                      <div className="kruuj-party-banner-right">
+                        <button
+                          type="button"
+                          className="kruuj-party-action-btn kruuj-party-btn-share"
+                          onClick={() => copyPartyInviteLink(activeParty.code)}
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>{isCopiedPartyLink ? 'LINK COPIADO! ✓' : 'COPIAR LINK'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="kruuj-party-action-btn kruuj-party-btn-leave"
+                          onClick={handleLeaveParty}
+                        >
+                          ✕ SAIR DA SALA
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   {searchQuery ? (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
@@ -5623,6 +5945,151 @@ export default function App() {
             >
               ENTENDI, VOU ADICIONAR 🚀
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* --- MODAL GLOBAL: JOGAR COM AMIGOS (LOBBY ONLINE) --- */}
+      {isPartyModalOpen && (
+        <div className="modal-backdrop kruuj-party-backdrop" style={{ zIndex: 1000000000, position: 'fixed', inset: 0 }}>
+          <div className="glass-panel modal-content kruuj-party-modal text-center" style={{ position: 'relative', zIndex: 1000000005, maxWidth: '480px' }}>
+            <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 font-black">
+                  <Users className="w-4 h-4" />
+                </div>
+                <h3 className="text-lg font-black text-white">Jogar com Amigos (Online)</h3>
+              </div>
+              <button 
+                type="button" 
+                className="text-gray-400 hover:text-white p-1"
+                onClick={() => { setIsPartyModalOpen(false); setPartyError(''); }}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {activeParty ? (
+              /* ESTADO: SALA JÁ CRIADA OU CONECTADA */
+              <div className="space-y-4 text-left">
+                <div className="p-4 rounded-2xl bg-purple-950/30 border border-purple-500/30 text-center">
+                  <span className="text-xs font-bold text-purple-300 block mb-1">CÓDIGO DA SUA SALA:</span>
+                  <div className="text-4xl font-black font-mono text-yellow-400 tracking-widest my-1">
+                    {activeParty.code}
+                  </div>
+                  <p className="text-xs text-gray-300 mt-2">
+                    Envie o código para seu amigo ou copie o link direto para ele abrir no navegador!
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-center">
+                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
+                    <span className="text-[10px] font-bold text-gray-400 block">JOGADOR 1 (LÍDER)</span>
+                    <strong className="text-sm font-bold text-yellow-300">{activeParty.hostName}</strong>
+                    <span className="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
+                      {activeParty.isHost ? 'VOCÊ' : 'LÍDER'}
+                    </span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-black/40 border border-white/10">
+                    <span className="text-[10px] font-bold text-gray-400 block">JOGADOR 2 (RIVAL)</span>
+                    <strong className="text-sm font-bold text-white">
+                      {activeParty.guestName || 'AGUARDANDO...'}
+                    </strong>
+                    <span className={`inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full font-bold ${activeParty.guestName ? 'bg-emerald-500/20 text-emerald-300' : 'bg-yellow-500/20 text-yellow-300'}`}>
+                      {activeParty.guestName ? (activeParty.isHost ? 'CONECTADO!' : 'VOCÊ') : 'ESPERANDO...'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <button
+                    type="button"
+                    className="btn-primary w-full justify-center py-2.5 rounded-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-white flex items-center gap-2"
+                    onClick={() => copyPartyInviteLink(activeParty.code)}
+                  >
+                    <Share2 className="w-4 h-4" />
+                    <span>{isCopiedPartyLink ? 'LINK COPIADO COM SUCESSO! ✓' : 'COPIAR LINK DE CONVITE'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn-secondary w-full justify-center py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-white border-white/10"
+                    onClick={() => setIsPartyModalOpen(false)}
+                  >
+                    Escolher Jogo no Catálogo
+                  </button>
+
+                  <button
+                    type="button"
+                    className="text-xs text-red-400 hover:text-red-300 underline block mx-auto pt-1"
+                    onClick={handleLeaveParty}
+                  >
+                    Encerrar / Sair da Sala
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* ESTADO: NENHUMA SALA ATIVA AINDA (CRIAR OU ENTRAR) */
+              <div className="space-y-4">
+                <p className="text-xs text-gray-300 text-left">
+                  Conecte-se com um amigo para jogar os títulos multiplayer do KRUUJ juntos em tempo real!
+                </p>
+
+                <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-950/40 to-black/60 border border-purple-500/20 text-left">
+                  <h4 className="text-sm font-black text-purple-300 flex items-center gap-1.5 mb-1">
+                    <span>👑</span> Criar uma Nova Sala
+                  </h4>
+                  <p className="text-xs text-gray-400 mb-3">
+                    Gera um código e link exclusivo para convidar alguém no WhatsApp ou Discord.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-primary w-full justify-center py-2.5 rounded-xl font-extrabold bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20"
+                    onClick={handleCreateParty}
+                  >
+                    ⚡ CRIAR SALA ONLINE
+                  </button>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-black/40 border border-white/10 text-left">
+                  <h4 className="text-sm font-black text-cyan-300 flex items-center gap-1.5 mb-1">
+                    <span>🎮</span> Entrar com Código
+                  </h4>
+                  <p className="text-xs text-gray-400 mb-2">
+                    Recebeu um código de 4 dígitos de um amigo? Digite abaixo:
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      maxLength={4}
+                      className="input-field text-center font-mono font-black text-lg tracking-widest uppercase py-2 flex-1 bg-black/60 border-cyan-500/30 text-cyan-300 rounded-xl"
+                      placeholder="EX: AURA"
+                      value={partyJoinInput}
+                      onChange={(e) => {
+                        setPartyJoinInput(e.target.value.toUpperCase());
+                        setPartyError('');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleJoinParty(partyJoinInput);
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn-secondary px-4 font-black rounded-xl border-cyan-500/30 hover:border-cyan-500 text-cyan-300"
+                      onClick={() => handleJoinParty(partyJoinInput)}
+                    >
+                      ENTRAR
+                    </button>
+                  </div>
+                  {partyError && (
+                    <p className="text-xs font-bold text-red-400 mt-2">{partyError}</p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -18,6 +18,7 @@ interface RoomEvent {
 interface LobbyRoom {
   code: string;
   game: string;
+  selectedGameSlug?: string | null;
   status: 'waiting' | 'ready' | 'playing' | 'ended';
   host: PlayerInfo;
   guest: PlayerInfo | null;
@@ -217,6 +218,40 @@ lobbyRouter.post('/:code/start', (req: Request, res: Response) => {
   } catch (error) {
     console.error('Erro ao iniciar partida:', error);
     return res.status(500).json({ success: false, error: 'Erro interno ao iniciar partida.' });
+  }
+});
+
+// POST /api/lobby/:code/select-game - Host escolhe o jogo para ambos jogarem juntos no portal
+lobbyRouter.post('/:code/select-game', (req: Request, res: Response) => {
+  try {
+    const code = req.params.code.trim().toUpperCase();
+    const { gameSlug } = req.body || {};
+    const room = rooms.get(code);
+
+    if (!room) {
+      return res.status(404).json({ success: false, error: 'Sala não encontrada.' });
+    }
+
+    room.game = gameSlug || room.game;
+    room.selectedGameSlug = gameSlug || null;
+    room.updatedAt = Date.now();
+
+    const selectEvent: RoomEvent = {
+      id: ++room.eventCounter,
+      from: 0,
+      type: 'game_selected',
+      data: { gameSlug },
+      at: Date.now()
+    };
+    room.events.push(selectEvent);
+
+    return res.json({
+      success: true,
+      room
+    });
+  } catch (error) {
+    console.error('Erro ao selecionar jogo na sala:', error);
+    return res.status(500).json({ success: false, error: 'Erro interno ao selecionar jogo.' });
   }
 });
 

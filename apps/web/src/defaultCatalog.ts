@@ -1079,3 +1079,19 @@ export   const defaultGamesCatalog: Game[] = [
     }
   ];
 
+export const MULTIPLAYER_GAME_SLUGS = [
+  'kruuj-aura',
+  'kruujio',
+  'kruuj-penalty',
+  'kruuj-match',
+  'kruuj-circle',
+  'kruuj-draw',
+  'kruuj-colmeia',
+  'rocket-rise'
+];
+
+export const isMultiplayerGame = (game: Game): boolean => {
+  if (MULTIPLAYER_GAME_SLUGS.includes(game.slug)) return true;
+  return game.tags?.some(t => ['multiplayer', 'coop', '2p', 'online', 'duelo', 'versus', 'social'].includes(t.toLowerCase())) || false;
+};
+

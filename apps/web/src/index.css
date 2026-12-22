@@ -7788,3 +7788,178 @@ html, body {
     border-radius: 16px !important;
   }
 }
+
+/* ==========================================================================
+   MODO ONLINE / JOGAR COM AMIGOS (LOBBY GLOBAL KRUUJ)
+   ========================================================================== */
+.kruuj-party-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(131, 56, 252, 0.15);
+  border: 1.5px solid rgba(131, 56, 252, 0.45);
+  color: #d8b4fe;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 10px rgba(131, 56, 252, 0.12);
+  white-space: nowrap;
+}
+
+.kruuj-party-btn:hover {
+  background: rgba(131, 56, 252, 0.3);
+  border-color: #a855f7;
+  color: #ffffff;
+  box-shadow: 0 4px 18px rgba(131, 56, 252, 0.3);
+  transform: translateY(-1px);
+}
+
+.kruuj-party-btn.is-active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.15) 100%);
+  border-color: #10b981;
+  color: #34d399;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+.kruuj-party-pulse-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: kruujPartyPulse 1.6s infinite ease-in-out;
+}
+
+@keyframes kruujPartyPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 14px #34d399; }
+}
+
+@media (max-width: 640px) {
+  .kruuj-party-btn {
+    padding: 6px 10px;
+    font-size: 0.68rem;
+  }
+}
+
+/* Banner de Sala Ativa no Topo da Home */
+.kruuj-party-active-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(30, 20, 60, 0.95) 0%, rgba(12, 10, 28, 0.92) 100%);
+  border: 1.5px solid rgba(168, 85, 247, 0.45);
+  border-radius: 20px;
+  padding: 14px 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(168, 85, 247, 0.15);
+  animation: fadeInPartyBanner 0.3s ease both;
+}
+
+@keyframes fadeInPartyBanner {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.kruuj-party-banner-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kruuj-party-banner-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #34d399;
+}
+
+.kruuj-party-banner-code-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kruuj-party-banner-code-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.kruuj-party-banner-code-val {
+  font-family: 'Outfit', monospace, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #ffd23f;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 16px rgba(255, 210, 63, 0.4);
+}
+
+.kruuj-party-banner-status {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.kruuj-party-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.kruuj-party-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kruuj-party-btn-share {
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  border: none;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.3);
+}
+
+.kruuj-party-btn-share:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
+}
+
+.kruuj-party-btn-leave {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.kruuj-party-btn-leave:hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .kruuj-party-active-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .kruuj-party-banner-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
