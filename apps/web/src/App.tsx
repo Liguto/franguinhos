@@ -412,41 +412,12 @@ const PokiGameCard: React.FC<PokiGameCardProps> = ({
   formatCatName
 }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [isInCenterView, setIsInCenterView] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const videoSrc = GAME_PREVIEWS[game.slug];
-  const isLargeTile = tileClass === 'tile-2x2' || tileClass === 'tile-2x1';
 
-  // Opção 2: IntersectionObserver inteligente no mobile
-  // Apenas 1 único vídeo decodifica e reproduz por vez (aquele que estiver no centro da tela)
+  // Vídeo preview roda exclusivamente no desktop com hover, garantindo 60 FPS de scroll suave no mobile
   useEffect(() => {
-    if (!isMobile || !isLargeTile || !videoSrc || !cardRef.current) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsInCenterView(entry.isIntersecting);
-      },
-      {
-        root: null,
-        // Foca na faixa central de 60% da tela mobile (-20% superior e -20% inferior)
-        rootMargin: '-20% 0px -20% 0px',
-        threshold: 0.6
-      }
-    );
-
-    observer.observe(cardRef.current);
-    return () => observer.disconnect();
-  }, [isMobile, isLargeTile, videoSrc]);
-
-  useEffect(() => {
-    if (isMobile) {
-      if (isInCenterView && videoRef.current) {
-        videoRef.current.play().catch(() => {});
-      } else if (videoRef.current) {
-        videoRef.current.pause();
-      }
-    } else if (videoRef.current) {
+    if (!isMobile && videoRef.current) {
       if (isHovered) {
         videoRef.current.currentTime = 0;
         videoRef.current.play().catch(() => {});
@@ -454,11 +425,10 @@ const PokiGameCard: React.FC<PokiGameCardProps> = ({
         videoRef.current.pause();
       }
     }
-  }, [isHovered, isMobile, isInCenterView]);
+  }, [isHovered, isMobile]);
 
   return (
     <div
-      ref={cardRef}
       className={`kruuj-poki-card ${tileClass} ${isFavorited ? 'is-favorited' : ''}`}
       onClick={() => onPlay(game)}
       onMouseEnter={() => setIsHovered(true)}
@@ -468,16 +438,15 @@ const PokiGameCard: React.FC<PokiGameCardProps> = ({
       <div className="kruuj-poki-thumb">
         {renderCover(game, tileClass === 'tile-2x1')}
 
-        {videoSrc && (
+        {!isMobile && videoSrc && (
           <video
             ref={videoRef}
-            src={(!isMobile || isInCenterView) ? videoSrc : undefined}
-            data-src={videoSrc}
+            src={videoSrc}
             muted
             loop
             playsInline
             preload="none"
-            className={`kruuj-card-video-preview ${(isHovered || (isMobile && isInCenterView)) ? 'visible' : ''}`}
+            className={`kruuj-card-video-preview ${isHovered ? 'visible' : ''}`}
           />
         )}
 
@@ -3210,6 +3179,11 @@ export default function App() {
                 <span className="kruuj-party-btn-label">
                   {activeParty ? `SALA ${activeParty.code}` : 'JOGAR COM AMIGOS'}
                 </span>
+                {activeParty && (
+                  <span className="kruuj-party-btn-label-mobile">
+                    {activeParty.code}
+                  </span>
+                )}
                 {activeParty && <span className="kruuj-party-pulse-indicator"></span>}
               </button>
 

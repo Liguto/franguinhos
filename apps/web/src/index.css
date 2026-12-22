@@ -6292,16 +6292,19 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
 @media (max-width: 768px), 
        (orientation: landscape) and (max-height: 550px),
        ((hover: none) and (pointer: coarse) and (max-height: 600px)) {
-  /* Topbar Mobile Responsivo e Fluido */
+  /* Topbar Mobile Responsivo e Fluido (Zero Lag de Blur na GPU) */
   .kruuj-topbar {
     height: 56px !important;
     padding: 0 !important;
     width: 100% !important;
+    background: rgba(5, 11, 36, 0.98) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .kruuj-topbar-inner {
-    padding: 0 16px !important;
-    gap: 8px !important;
+    padding: 0 12px !important;
+    gap: 6px !important;
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
@@ -6310,9 +6313,9 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   .kruuj-topbar-left {
     width: auto !important;
     min-width: auto !important;
-    max-width: 170px !important;
+    max-width: 160px !important;
     flex-shrink: 0 !important;
-    gap: 8px !important;
+    gap: 6px !important;
   }
 
   .kruuj-online-label {
@@ -6320,7 +6323,7 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   }
 
   .kruuj-online-badge {
-    padding: 2px 7px 2px 6px;
+    padding: 2px 6px 2px 5px;
     height: 24px;
     gap: 4px;
   }
@@ -6332,13 +6335,54 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   .kruuj-logo-link img {
     height: 20px !important;
     max-height: 20px !important;
-    max-width: 82px !important;
+    max-width: 78px !important;
     width: auto !important;
   }
 
   /* Esconde a barra de busca comprida de desktop no celular para evitar input espremido */
   .kruuj-topbar-search {
     display: none !important;
+  }
+
+  /* Botão Party Compacto no Mobile: 34px circular sem texto para NUNCA espremer a barra */
+  .kruuj-party-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  .kruuj-party-btn .kruuj-party-btn-label {
+    display: none !important;
+  }
+
+  .kruuj-party-btn .kruuj-party-btn-label-mobile {
+    display: none;
+  }
+
+  /* Quando a sala estiver ativa no celular, expande suavemente apenas para o código de 4 letras */
+  .kruuj-party-btn.is-active {
+    width: auto !important;
+    height: 30px !important;
+    min-width: auto !important;
+    min-height: 30px !important;
+    padding: 2px 8px !important;
+    border-radius: 99px !important;
+    gap: 4px !important;
+  }
+
+  .kruuj-party-btn.is-active .kruuj-party-btn-label-mobile {
+    display: inline-block !important;
+    font-size: 0.68rem !important;
+    font-weight: 900 !important;
+    color: #34d399 !important;
+    letter-spacing: 0.05em !important;
   }
 
   /* Exibe o botão de busca circular perfeitamente alinhado */
@@ -6354,7 +6398,7 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
   .kruuj-topbar-actions {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 6px !important;
     flex-shrink: 0 !important;
   }
 
@@ -6370,6 +6414,23 @@ box-shadow: 0 0 20px rgba(255, 0, 127, 0.5) !important;
     min-width: 34px !important;
     min-height: 34px !important;
     flex-shrink: 0 !important;
+  }
+
+  /* Otimização de GPU e Scroll 60 FPS Mobile */
+  .kruuj-mobile-nav {
+    background: rgba(5, 11, 36, 0.98) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .kruuj-poki-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 160px;
+  }
+
+  .kruuj-shelf-row {
+    content-visibility: auto;
+    contain-intrinsic-size: 180px;
   }
 
   .kruuj-compact-sidebar {
