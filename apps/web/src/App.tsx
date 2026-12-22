@@ -574,6 +574,42 @@ const ShelfGameCard: React.FC<ShelfGameCardProps> = ({
   );
 };
 
+interface ParentMathChallenge {
+  n1: number;
+  n2: number;
+  op: '+' | 'x';
+  answer: number;
+  options: number[];
+}
+
+const generateParentMathChallenge = (): ParentMathChallenge => {
+  const isMult = Math.random() > 0.4;
+  const n1 = Math.floor(Math.random() * 5) + 2; // 2 a 6
+  const n2 = Math.floor(Math.random() * 5) + 2; // 2 a 6
+  const op: '+' | 'x' = isMult ? 'x' : '+';
+  const answer = op === 'x' ? n1 * n2 : n1 + n2;
+
+  const wrongOptions = new Set<number>();
+  const deltas = [-3, -2, -1, 1, 2, 3, 4, -4, 5, 6, -5].sort(() => Math.random() - 0.5);
+
+  for (const delta of deltas) {
+    const cand = answer + delta;
+    if (cand > 0 && cand !== answer) {
+      wrongOptions.add(cand);
+      if (wrongOptions.size === 3) break;
+    }
+  }
+  let fallback = 1;
+  while (wrongOptions.size < 3) {
+    const cand = answer + fallback;
+    if (cand > 0 && cand !== answer && !wrongOptions.has(cand)) wrongOptions.add(cand);
+    fallback++;
+  }
+
+  const options = [answer, ...Array.from(wrongOptions)].sort(() => Math.random() - 0.5);
+  return { n1, n2, op, answer, options };
+};
+
 export default function App() {
   // --- Estados do Portal ---
   const [view, setView] = useState<'home' | 'favorites' | 'profile' | 'details' | 'playing' | 'privacy' | 'terms' | 'contact' | 'report' | 'admin' | 'developers'>(() => {
@@ -831,8 +867,9 @@ export default function App() {
   
   // Controle de Saída de Segurança (Parent Gate - Modo Bebês)
   const [showParentGate, setShowParentGate] = useState<boolean>(false);
-  const [parentMath, setParentMath] = useState({ n1: 0, n2: 0, op: '+' });
-  const [parentInput, setParentInput] = useState<string>('');
+  const [parentMath, setParentMath] = useState<ParentMathChallenge>(() => generateParentMathChallenge());
+  const [parentGateMode, setParentGateMode] = useState<'unlock' | 'exit'>('unlock');
+  const [parentGateError, setParentGateError] = useState<boolean>(false);
   const [isScreenLocked, setIsScreenLocked] = useState<boolean>(false);
   const [accountSubView, setAccountSubView] = useState<'menu' | 'history'>('menu');
   const wakeLockRef = useRef<any>(null);
@@ -1989,53 +2026,45 @@ export default function App() {
     logEvent('game_exit', { gameId: selectedGame?.id, gameSlug: selectedGame?.slug });
   };
 
+  // Abertura do Parent Gate com novo desafio de múltipla escolha
+  const openParentGate = (mode: 'unlock' | 'exit' = 'unlock') => {
+    setParentMath(generateParentMathChallenge());
+    setParentGateMode(mode);
+    setParentGateError(false);
+    setShowParentGate(true);
+  };
+
   // Gatilho de saída: SÓ exige conta matemática se o bloqueio de tela estiver ATIVO!
   const triggerExitGame = () => {
     if (isScreenLocked) {
-      // Bloqueio ATIVO: Exige desafio matemático para desbloquear
-      const isMult = Math.random() > 0.4;
-      const n1 = Math.floor(Math.random() * 5) + 2; // 2 a 6
-      const n2 = Math.floor(Math.random() * 5) + 2;
-      setParentMath({ n1, n2, op: isMult ? 'x' : '+' });
-      setParentInput('');
-      setShowParentGate(true);
+      openParentGate('exit');
     } else {
       // Bloqueio DESATIVADO: Sai direto para a Home sem pedir conta matemática!
       executeExitGame();
     }
   };
 
-  // Desbloqueia o jogo e CONTINUA JOGANDO (Permanece na partida sem sair para a Home)
-  const handleUnlockAndStay = () => {
-    const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-    if (parseInt(parentInput.trim(), 10) === expected) {
+  // Seleção de resposta de múltipla escolha (Zero Teclado Virtual)
+  const handleSelectParentMathOption = (chosen: number) => {
+    if (chosen === parentMath.answer) {
+      setParentGateError(false);
       setIsScreenLocked(false);
       setShowParentGate(false);
-      setParentInput('');
+      if (parentGateMode === 'exit') {
+        executeExitGame();
+      }
     } else {
-      setParentInput('');
-      alert("Resposta incorreta. Tente novamente.");
+      setParentGateError(true);
+      try {
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate([60, 40, 60]);
+        }
+      } catch (e) {}
+      setTimeout(() => {
+        setParentMath(generateParentMathChallenge());
+        setParentGateError(false);
+      }, 450);
     }
-  };
-
-  // Desbloqueia e SAI PARA A HOME
-  const handleUnlockAndExit = () => {
-    const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-    if (parseInt(parentInput.trim(), 10) === expected) {
-      setIsScreenLocked(false);
-      setShowParentGate(false);
-      setParentInput('');
-      executeExitGame();
-    } else {
-      setParentInput('');
-      alert("Resposta incorreta. Tente novamente.");
-    }
-  };
-
-  const handleParentGateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Padrão: Desbloqueia e permanece no jogo!
-    handleUnlockAndStay();
   };
 
   // Iniciar Jogo de forma instantânea com sincronização de save da nuvem
@@ -3686,12 +3715,7 @@ export default function App() {
                           if (document.fullscreenElement) {
                             document.exitFullscreen().catch(() => {});
                           }
-                          const isMult = Math.random() > 0.4;
-                          const n1 = Math.floor(Math.random() * 5) + 2;
-                          const n2 = Math.floor(Math.random() * 5) + 2;
-                          setParentMath({ n1, n2, op: isMult ? 'x' : '+' });
-                          setParentInput('');
-                          setShowParentGate(true);
+                          openParentGate('unlock');
                         }}
                       />
                       )}
@@ -3750,70 +3774,76 @@ export default function App() {
                         )}
                       </div>
 
-                        {/* PARENT GATE EMBUTIDO NO PLAYER PARA SUPORTE TOTAL A FULLSCREEN */}
+                        {/* PARENT GATE EMBUTIDO NO PLAYER PARA SUPORTE TOTAL A FULLSCREEN (SEM TECLADO VIRTUAL) */}
                         {showParentGate && (
                           <div className="modal-backdrop parent-gate-backdrop" style={{ zIndex: 1000000005, position: 'fixed', inset: 0 }}>
-                            <div className="glass-panel modal-content parent-gate-card text-center space-y-6" style={{ zIndex: 1000000010, position: 'relative' }}>
-                              <div className="w-14 h-14 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
-                                <Lock className="w-6 h-6" />
+                            <div className={`glass-panel modal-content parent-gate-card text-center space-y-4 ${parentGateError ? 'parent-gate-shake' : ''}`} style={{ zIndex: 1000000010, position: 'relative' }}>
+                              <div className="w-12 h-12 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
+                                <Lock className="w-5 h-5" />
                               </div>
-                              <h3 className="text-xl font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
-                              <p className="text-xs text-gray-400">
-                                Para desbloquear os controles e continuar jogando normalmente, resolva o desafio matemático:
-                              </p>
-                              <form onSubmit={handleParentGateSubmit} className="space-y-4">
-                                <div className="text-3xl font-extrabold text-white mb-4 font-mono">
-                                  {parentMath.n1} {parentMath.op} {parentMath.n2} = ?
+                              <div>
+                                <h3 className="text-lg font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
+                                <p className="text-xs text-gray-400 mt-0.5">
+                                  {parentGateMode === 'exit' ? 'Para sair do jogo, toque no resultado correto:' : 'Para desbloquear a tela, toque no resultado correto:'}
+                                </p>
+                              </div>
+
+                              <div className="py-0.5">
+                                <div className="text-3xl sm:text-4xl font-extrabold text-white font-mono tracking-wider">
+                                  {parentMath.n1} {parentMath.op === 'x' ? '×' : '+'} {parentMath.n2} = ?
                                 </div>
-                                <input
-                                  type="text"
-                                  inputMode="numeric"
-                                  pattern="[0-9]*"
-                                  className="input-field text-center text-2xl font-bold bg-black/60 border-pink-500/30 text-white rounded-lg p-2"
-                                  style={{ maxWidth: '160px', margin: '0 auto', display: 'block' }}
-                                  value={parentInput}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    if (/^\d*$/.test(val)) {
-                                      setParentInput(val);
-                                      const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-                                      if (parseInt(val, 10) === expected) {
-                                        setTimeout(() => {
-                                          setIsScreenLocked(false);
-                                          setShowParentGate(false);
-                                          setParentInput('');
-                                        }, 150);
-                                      }
-                                    }
-                                  }}
-                                  autoFocus
-                                  required
-                                  placeholder="?"
-                                />
-                                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                                  <button 
-                                    type="submit" 
-                                    className="btn-primary flex-1 justify-center py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold shadow-lg shadow-teal-500/20"
+                                {parentGateError && (
+                                  <p className="text-xs font-bold text-red-400 mt-1 animate-pulse">
+                                    Incorreto! Resolva o novo desafio:
+                                  </p>
+                                )}
+                              </div>
+
+                              {/* 4 Opções Numéricas Diretas - Zero Teclado Virtual */}
+                              <div className="parent-gate-options-grid">
+                                {parentMath.options.map((opt, idx) => (
+                                  <button
+                                    key={`${opt}-${idx}`}
+                                    type="button"
+                                    className="parent-gate-option-btn"
+                                    onClick={() => handleSelectParentMathOption(opt)}
                                   >
-                                    🔓 Desbloquear Jogo
+                                    {opt}
                                   </button>
+                                ))}
+                              </div>
+
+                              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                                {parentGateMode === 'unlock' ? (
                                   <button 
                                     type="button" 
-                                    className="btn-secondary flex-1 justify-center py-2.5 rounded-xl font-bold border-pink-500/30 hover:border-pink-500 text-pink-300"
-                                    onClick={() => handleUnlockAndExit()}
+                                    className="text-xs text-pink-400 hover:text-pink-300 underline font-semibold block mx-auto"
+                                    onClick={() => {
+                                      setParentGateMode('exit');
+                                    }}
                                   >
-                                    🚪 Desbloquear e Sair
+                                    🚪 Quero sair para a Home
                                   </button>
-                                </div>
+                                ) : (
+                                  <button 
+                                    type="button" 
+                                    className="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold block mx-auto"
+                                    onClick={() => {
+                                      setParentGateMode('unlock');
+                                    }}
+                                  >
+                                    🔓 Quero apenas destravar e continuar jogando
+                                  </button>
+                                )}
+                              </div>
 
-                                <button
-                                  type="button"
-                                  className="text-xs text-gray-400 hover:text-white underline pt-1 block mx-auto"
-                                  onClick={() => { setShowParentGate(false); setParentInput(''); }}
-                                >
-                                  Cancelar (Manter Bloqueado)
-                                </button>
-                              </form>
+                              <button
+                                type="button"
+                                className="text-xs text-gray-400 hover:text-white underline block mx-auto"
+                                onClick={() => { setShowParentGate(false); setParentGateError(false); }}
+                              >
+                                Cancelar (Manter Bloqueado)
+                              </button>
                             </div>
                           </div>
                         )}
@@ -5433,71 +5463,76 @@ export default function App() {
         </div>
       )}
 
-      {/* --- PARENT GATE MODAL (Lockscreen para Bebês) --- */}
+      {/* --- PARENT GATE MODAL (Lockscreen para Bebês - Sem Teclado Virtual) --- */}
       {showParentGate && (
         <div className="modal-backdrop parent-gate-backdrop" style={{ zIndex: 999999999, position: 'fixed', inset: 0 }}>
-          <div className="glass-panel modal-content parent-gate-card text-center space-y-6" style={{ zIndex: 1000000000, position: 'relative' }}>
-            <div className="w-14 h-14 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
-              <Lock className="w-6 h-6" />
+          <div className={`glass-panel modal-content parent-gate-card text-center space-y-4 ${parentGateError ? 'parent-gate-shake' : ''}`} style={{ zIndex: 1000000000, position: 'relative' }}>
+            <div className="w-12 h-12 bg-pink-950/40 border border-pink-500/30 rounded-full flex items-center justify-center mx-auto text-pink-500 animate-bounce">
+              <Lock className="w-5 h-5" />
             </div>
-            <h3 className="text-xl font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
-            <p className="text-xs text-gray-400">
-              Para desbloquear os controles e continuar jogando normalmente, resolva o desafio matemático:
-            </p>
-            <form onSubmit={handleParentGateSubmit} className="space-y-4">
-              <div className="text-3xl font-extrabold text-white mb-4 font-mono">
-                {parentMath.n1} {parentMath.op} {parentMath.n2} = ?
+            <div>
+              <h3 className="text-lg font-extrabold text-pink-500">🔐 Área Exclusiva para Adultos</h3>
+              <p className="text-xs text-gray-400 mt-0.5">
+                {parentGateMode === 'exit' ? 'Para sair do jogo, toque no resultado correto:' : 'Para desbloquear a tela, toque no resultado correto:'}
+              </p>
+            </div>
+
+            <div className="py-0.5">
+              <div className="text-3xl sm:text-4xl font-extrabold text-white font-mono tracking-wider">
+                {parentMath.n1} {parentMath.op === 'x' ? '×' : '+'} {parentMath.n2} = ?
               </div>
-              <input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                className="input-field text-center text-2xl font-bold bg-black/60 border-pink-500/30 text-white rounded-lg p-2"
-                style={{ maxWidth: '160px', margin: '0 auto', display: 'block' }}
-                value={parentInput}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (/^\d*$/.test(val)) {
-                    setParentInput(val);
-                    const expected = parentMath.op === 'x' ? parentMath.n1 * parentMath.n2 : parentMath.n1 + parentMath.n2;
-                    if (parseInt(val, 10) === expected) {
-                      // Ao acertar, desbloqueia e CONTINUA NO JOGO!
-                      setTimeout(() => {
-                        setIsScreenLocked(false);
-                        setShowParentGate(false);
-                        setParentInput('');
-                      }, 150);
-                    }
-                  }
-                }}
-                autoFocus
-                required
-                placeholder="?"
-              />
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <button 
-                  type="submit" 
-                  className="btn-primary flex-1 justify-center py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold shadow-lg shadow-teal-500/20"
+              {parentGateError && (
+                <p className="text-xs font-bold text-red-400 mt-1 animate-pulse">
+                  Incorreto! Resolva o novo desafio:
+                </p>
+              )}
+            </div>
+
+            {/* 4 Opções Numéricas Diretas - Zero Teclado Virtual */}
+            <div className="parent-gate-options-grid">
+              {parentMath.options.map((opt, idx) => (
+                <button
+                  key={`${opt}-${idx}`}
+                  type="button"
+                  className="parent-gate-option-btn"
+                  onClick={() => handleSelectParentMathOption(opt)}
                 >
-                  🔓 Desbloquear Jogo
+                  {opt}
                 </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 pt-1">
+              {parentGateMode === 'unlock' ? (
                 <button 
                   type="button" 
-                  className="btn-secondary flex-1 justify-center py-2.5 rounded-xl font-bold border-pink-500/30 hover:border-pink-500 text-pink-300"
-                  onClick={() => handleUnlockAndExit()}
+                  className="text-xs text-pink-400 hover:text-pink-300 underline font-semibold block mx-auto"
+                  onClick={() => {
+                    setParentGateMode('exit');
+                  }}
                 >
-                  🚪 Desbloquear e Sair
+                  🚪 Quero sair para a Home
                 </button>
-              </div>
+              ) : (
+                <button 
+                  type="button" 
+                  className="text-xs text-emerald-400 hover:text-emerald-300 underline font-semibold block mx-auto"
+                  onClick={() => {
+                    setParentGateMode('unlock');
+                  }}
+                >
+                  🔓 Quero apenas destravar e continuar jogando
+                </button>
+              )}
+            </div>
 
-              <button
-                type="button"
-                className="text-xs text-gray-400 hover:text-white underline pt-1 block mx-auto"
-                onClick={() => { setShowParentGate(false); setParentInput(''); }}
-              >
-                Cancelar (Manter Bloqueado)
-              </button>
-            </form>
+            <button
+              type="button"
+              className="text-xs text-gray-400 hover:text-white underline block mx-auto"
+              onClick={() => { setShowParentGate(false); setParentGateError(false); }}
+            >
+              Cancelar (Manter Bloqueado)
+            </button>
           </div>
         </div>
       )}

@@ -3368,14 +3368,114 @@ select.form-input {
   background: linear-gradient(135deg, rgba(255, 0, 127, 0.02) 0%, rgba(10, 12, 22, 0.85) 100%) !important;
   box-shadow: 0 20px 50px rgba(255, 0, 127, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.05) !important;
   border-radius: 28px !important;
-  padding: 30px !important;
+  padding: 24px !important;
 }
 
 .parent-gate-card h3 {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 900;
   letter-spacing: -0.01em;
+}
+
+/* Opções de Múltipla Escolha do Parent Gate - Zero Teclado Virtual */
+.parent-gate-options-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+  .parent-gate-options-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+
+.parent-gate-option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  background: rgba(236, 72, 153, 0.12);
+  border: 1.5px solid rgba(236, 72, 153, 0.4);
+  border-radius: 14px;
+  color: #ffffff;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.parent-gate-option-btn:hover,
+.parent-gate-option-btn:focus-visible {
+  background: rgba(236, 72, 153, 0.3);
+  border-color: #ec4899;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.3);
+}
+
+.parent-gate-option-btn:active {
+  transform: scale(0.94);
+  background: rgba(236, 72, 153, 0.45);
+}
+
+.parent-gate-shake {
+  animation: parentGateShakeAnim 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes parentGateShakeAnim {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(3px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* Otimização Específica para Celular em Modo Paisagem (Landscape) */
+@media (orientation: landscape) and (max-height: 550px) {
+  .parent-gate-backdrop {
+    padding: 6px !important;
+  }
+  .parent-gate-card {
+    max-width: 440px !important;
+    max-height: 96vh !important;
+    padding: 10px 16px !important;
+    gap: 6px !important;
+  }
+  .parent-gate-card .w-12 {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .parent-gate-card .w-12 svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  .parent-gate-card h3 {
+    font-size: 0.98rem !important;
+    margin: 0 !important;
+  }
+  .parent-gate-card p {
+    font-size: 0.72rem !important;
+    margin: 0 !important;
+  }
+  .parent-gate-card .text-3xl {
+    font-size: 1.45rem !important;
+  }
+  .parent-gate-options-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px !important;
+    margin: 4px 0 !important;
+  }
+  .parent-gate-option-btn {
+    min-height: 38px !important;
+    font-size: 1.15rem !important;
+    border-radius: 10px !important;
+  }
 }
 
 /* 5. Friend Challenge Card Social */
