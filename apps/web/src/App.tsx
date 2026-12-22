@@ -349,6 +349,7 @@ const AdaptivePokiCluster: React.FC<AdaptivePokiClusterProps> = ({
 const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-dominio': '/previews/kruuj-dominio.mp4',
   'kruuj-solitaire': '/previews/kruuj-solitaire.mp4',
+  'kruuj-zen-crosswords': '/previews/kruuj-zen-crosswords.mp4',
   'kruuj-2048': '/previews/kruuj-2048.mp4',
   'kruujio': '/previews/kruujio.mp4',
   'kruuj-defense': '/previews/kruuj-defense.mp4',
