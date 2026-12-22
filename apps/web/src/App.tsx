@@ -3000,14 +3000,6 @@ export default function App() {
   // 2. Curadoria do Banner "EM ALTA"
   const trendingFeaturedGames = [
     {
-      title: 'KRUUJ MATCH',
-      subtitle: 'Alquimia estelar relaxante! Combine 3 cristais cósmicos e libere super poderes rúnicos.',
-      tag: 'TOP 1 DO PORTAL',
-      slug: 'kruuj-match',
-      bannerUrl: '/banners/kruuj-match.jpg',
-      category: 'Puzzle / Match-3'
-    },
-    {
       title: 'KRUUJ.IO ARENA',
       subtitle: 'Batalha frenética multiplayer na arena cósmica! Colete energia e domine o ranking.',
       tag: 'SUPER POPULAR',
@@ -3093,7 +3085,6 @@ export default function App() {
 
   const shelfDiscoveries = [
     games.find(g => g.slug === 'kruuj-dominio') || defaultGamesCatalog[17],
-    games.find(g => g.slug === 'kruuj-match') || defaultGamesCatalog[10],
     games.find(g => g.slug === 'kruuj-defense') || defaultGamesCatalog[11],
     games.find(g => g.slug === 'kruuj-snake-arcade') || defaultGamesCatalog.find(g => g.slug === 'kruuj-snake-arcade'),
     games.find(g => g.slug === 'sudoku-zen') || defaultGamesCatalog[4],
