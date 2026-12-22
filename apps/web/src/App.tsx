@@ -2134,6 +2134,17 @@ export default function App() {
       gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
       gameIframeRef.current?.focus();
     } catch(e) {}
+
+    // Disparos escalonados para garantir que o iframe reajuste seu layout quando o CSS de fullscreen assentar no mobile
+    [50, 150, 300, 600, 1000].forEach(delay => {
+      setTimeout(() => {
+        try {
+          gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
+          gameIframeRef.current?.contentWindow?.postMessage({ type: 'resize' }, '*');
+          window.dispatchEvent(new Event('resize'));
+        } catch(e) {}
+      }, delay);
+    });
   };
 
   // Ouvinte global para mensagens do iframe dos jogos (save states em nuvem e telemetria)
@@ -3693,9 +3704,17 @@ export default function App() {
                             onLoad={() => {
                               try {
                                 gameIframeRef.current?.contentWindow?.postMessage({ type: 'KRUUJ_RESUME_AUDIO' }, '*');
-                              gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
+                                gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
                                 gameIframeRef.current?.focus();
                               } catch(e) {}
+                              [80, 200, 500].forEach(delay => {
+                                setTimeout(() => {
+                                  try {
+                                    gameIframeRef.current?.contentWindow?.postMessage('resize', '*');
+                                    gameIframeRef.current?.contentWindow?.postMessage({ type: 'resize' }, '*');
+                                  } catch(e) {}
+                                }, delay);
+                              });
                             }}
                             key={selectedGame.id}
                             src={getGameUrl(selectedGame)}
