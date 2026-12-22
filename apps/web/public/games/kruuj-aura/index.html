@@ -34,49 +34,6 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #nm .ok{margin-top:16px;width:100%;font:400 24px "Lilita One","Arial Black",sans-serif;color:#fff;background:linear-gradient(#ff4fd8,#8a3bff);border:3px solid #fff;border-radius:30px;padding:10px;cursor:pointer}
 #nm small{display:block;margin-top:8px;color:#9aa3d0;font-size:12px}
 
-/* ===== Lobby Multiplayer ===== */
-#auraLobby{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,4,18,.85);backdrop-filter:blur(6px);font:800 16px Nunito,Arial,sans-serif;color:#fff}
-#auraLobby.on{display:flex}
-#auraLobby .lobby-box{width:min(94vw,560px);max-height:94vh;overflow:auto;background:linear-gradient(135deg,#1c1840 0%,#0e0c24 100%);border:3px solid #ffd23f;border-radius:24px;padding:22px 24px;text-align:center;box-shadow:0 12px 50px rgba(0,0,0,.85)}
-#auraLobby .lobby-head h2{margin:2px 0 6px;font:400 32px "Lilita One","Arial Black",sans-serif;color:#ffd23f;text-shadow:0 0 20px rgba(255,210,63,.4)}
-#auraLobby .lobby-head p{margin:0 0 16px;color:#cfd6ff;font-size:14px}
-#auraLobby .lobby-tag{display:inline-block;padding:3px 12px;border-radius:12px;background:rgba(255,79,216,.25);border:1px solid #ff4fd8;color:#ff8ef0;font-size:12px;font-weight:800;letter-spacing:1px}
-#auraLobby .lobby-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
-@media(max-width:540px){#auraLobby .lobby-cards{grid-template-columns:1fr}}
-#auraLobby .lcard{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.15);border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-#auraLobby .lcard:hover{border-color:#7a6cff}
-#auraLobby .licon{font-size:32px;margin-bottom:4px}
-#auraLobby .lcard h3{margin:0 0 6px;font:400 20px "Lilita One","Arial Black",sans-serif;color:#fff}
-#auraLobby .lcard p{margin:0 0 12px;font-size:12px;color:#9aa3d0;line-height:1.4}
-#auraLobby .linput-wrap{display:flex;gap:6px;width:100%}
-#auraLobby .linput-wrap input{flex:1;font:800 18px Nunito,Arial,sans-serif;text-transform:uppercase;text-align:center;padding:8px 6px;border-radius:10px;border:2px solid #7a6cff;background:#0b0a1c;color:#ffd23f;outline:none;letter-spacing:2px}
-#auraLobby .linput-wrap input:focus{border-color:#ffd23f}
-#auraLobby .btn-lmain{width:100%;font:400 18px "Lilita One","Arial Black",sans-serif;color:#fff;background:linear-gradient(#ffb23f,#ff7a1a);border:2px solid #fff;border-radius:16px;padding:10px;cursor:pointer;transition:transform .15s}
-#auraLobby .btn-lmain:hover{transform:scale(1.02)}
-#auraLobby .btn-lsec{font:400 18px "Lilita One","Arial Black",sans-serif;color:#fff;background:linear-gradient(#ff4fd8,#8a3bff);border:2px solid #fff;border-radius:12px;padding:8px 14px;cursor:pointer}
-#auraLobby .btn-lclose{font:400 16px "Lilita One","Arial Black",sans-serif;color:#cfd6ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:8px 20px;cursor:pointer}
-#auraLobby .lerror{color:#ff6a6a;font-size:12px;margin-top:6px;min-height:16px}
-#auraLobby .lcode-banner{background:rgba(255,210,63,.1);border:2px solid #ffd23f;border-radius:16px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-#auraLobby .lcode-banner .lbl{font-size:12px;color:#cfd6ff;text-align:left}
-#auraLobby .lcode-banner .code-val{font:400 36px "Lilita One","Arial Black",sans-serif;color:#ffd23f;letter-spacing:4px;text-shadow:0 0 15px rgba(255,210,63,.6)}
-#auraLobby .btn-copy{font:400 14px "Lilita One","Arial Black",sans-serif;color:#fff;background:#3b4c80;border:1px solid #fff8;border-radius:10px;padding:6px 12px;cursor:pointer}
-#auraLobby .lplayers-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:16px}
-#auraLobby .lslot{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 10px;text-align:center}
-#auraLobby .lslot.host{border-color:#ffd23f;background:rgba(255,210,63,.08)}
-#auraLobby .lslot.guest.connected{border-color:#3ddc84;background:rgba(61,220,132,.08)}
-#auraLobby .lslot .crown{font-size:24px;margin-bottom:2px}
-#auraLobby .lslot .srole{font-size:11px;color:#9aa3d0;letter-spacing:1px}
-#auraLobby .lslot .sname{display:block;font-size:18px;margin:4px 0;color:#fff;word-break:break-all}
-#auraLobby .lslot .sbadge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:800}
-#auraLobby .lslot .sbadge.ready{background:#1a8a52;color:#fff}
-#auraLobby .lslot .sbadge.waiting{background:#4a1822;color:#ff9a9a;animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-#auraLobby .lvs{font:400 24px "Lilita One","Arial Black",sans-serif;color:#ffd23f}
-#auraLobby .lstatus-msg{background:rgba(0,0,0,.4);border-radius:10px;padding:8px 12px;font-size:13px;color:#cfd6ff;margin-bottom:16px}
-#auraLobby .lroom-btns{display:flex;gap:10px;justify-content:center}
-#auraLobby .btn-lstart{flex:2;font:400 22px "Lilita One","Arial Black",sans-serif;color:#fff;background:linear-gradient(#3ddc84,#1a8a52);border:3px solid #fff;border-radius:30px;padding:12px;cursor:pointer}
-#auraLobby .btn-lstart:disabled{background:#2a3044;border-color:#fff4;color:#8a93b4;cursor:not-allowed;opacity:.6}
-#auraLobby .btn-lleave{flex:1;font:400 16px "Lilita One","Arial Black",sans-serif;color:#ff8a8a;background:rgba(160,30,58,.4);border:2px solid #ff5a5a;border-radius:30px;padding:10px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ===== loader Kruuj Studio ===== */
 :root{--bg:#050b24;--purple:#8338fc;--blue:#289afd;--orange:#fda41d;--lav:#d8d4fd;--white:#f1f1f6;--navy:#1a214c;color-scheme:dark}
@@ -127,80 +84,11 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 <canvas id="c"></canvas>
 <div id="nm"><div class="box"><h2>CRIE SEU BONECO</h2>
 <label for="nm1">Nome do seu boneco</label><input id="nm1" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EX: KRUUJ">
-<div class="md"><button type="button" data-m="solo">SOLO</button><button type="button" data-m="coop">COOP 2P</button><button type="button" data-m="online">ONLINE</button></div>
+<div class="md"><button type="button" data-m="solo">SOLO</button><button type="button" data-m="coop">COOP 2P (LOCAL)</button></div>
 <div id="nm2w" style="display:none"><label for="nm2">Nome do jogador 2</label><input id="nm2" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EX: AMIGO"></div>
-<small id="nmh">Solo: você contra 3 rivais. Coop 2P: dois no mesmo aparelho. Online: duelos com código!</small>
+<small id="nmh">Solo: você contra 3 rivais. Coop 2P: dois jogadores no mesmo aparelho somam a aura da equipe.</small>
 <button type="button" class="ok" id="nmok">CONTINUAR</button></div></div>
 
-<div id="auraLobby">
-  <div class="lobby-box">
-    <div class="lobby-head">
-      <span class="lobby-tag">MULTIPLAYER ONLINE</span>
-      <h2>LOBBY DE BATALHA</h2>
-      <p>Crie uma sala ou entre com o código de um amigo para duelar no ritmo!</p>
-    </div>
-
-    <!-- TELA 1: SELEÇÃO DE AÇÃO -->
-    <div id="lobbyScreenSelect" class="lobby-view">
-      <div class="lobby-cards">
-        <div class="lcard">
-          <div class="licon">👑</div>
-          <h3>CRIAR UMA SALA</h3>
-          <p>Gere um código de 4 caracteres para convidar um amigo para a disputa.</p>
-          <button type="button" class="btn-lmain" id="btnCreateRoom">⚡ CRIAR NOVA SALA</button>
-        </div>
-        <div class="lcard">
-          <div class="licon">🎮</div>
-          <h3>ENTRAR COM CÓDIGO</h3>
-          <p>Digite o código da sala criada pelo seu rival para entrar na lobby.</p>
-          <div class="linput-wrap">
-            <input type="text" id="inputRoomCode" maxlength="4" placeholder="EX: AURA" autocomplete="off" autocapitalize="characters" spellcheck="false">
-            <button type="button" class="btn-lsec" id="btnJoinRoom">ENTRAR</button>
-          </div>
-          <div id="joinError" class="lerror"></div>
-        </div>
-      </div>
-      <button type="button" class="btn-lclose" id="btnCloseLobby">✕ VOLTAR AO JOGO</button>
-    </div>
-
-    <!-- TELA 2: DENTRO DA SALA -->
-    <div id="lobbyScreenRoom" class="lobby-view" style="display:none">
-      <div class="lcode-banner">
-        <div class="lbl">
-          <span style="font-size:11px;color:#cfd6ff;display:block">CÓDIGO DA SUA SALA:</span>
-          <span style="font-size:11px;color:#ffd23f">Passe para seu rival</span>
-        </div>
-        <div class="code-val" id="displayRoomCode">----</div>
-        <button type="button" class="btn-copy" id="btnCopyCode">COPIAR CÓDIGO</button>
-      </div>
-
-      <div class="lplayers-grid">
-        <div class="lslot host" id="slotHost">
-          <div class="crown">👑</div>
-          <div class="srole">HOST (LÍDER)</div>
-          <strong class="sname" id="nameHost">VOCÊ</strong>
-          <span class="sbadge ready">PRONTO</span>
-        </div>
-        <div class="lvs">VS</div>
-        <div class="lslot guest" id="slotGuest">
-          <div class="crown">🎮</div>
-          <div class="srole">RIVAL</div>
-          <strong class="sname" id="nameGuest">AGUARDANDO...</strong>
-          <span class="sbadge waiting" id="statusGuest">ESPERANDO JOGADOR...</span>
-        </div>
-      </div>
-
-      <div class="lstatus-msg" id="roomStatusBar">
-        Aguardando rival digitar o código da sala para conectar...
-      </div>
-
-      <div class="lroom-btns">
-        <button type="button" class="btn-lstart" id="btnStartBattle" disabled>⚡ INICIAR BATALHA</button>
-        <button type="button" class="btn-lleave" id="btnLeaveRoom">✕ SAIR DA SALA</button>
-      </div>
-    </div>
-  </div>
-</div>
 <div id="rot"><div class="ph"></div><b>GIRE O CELULAR</b><div>O Kruuj Aura é jogado na horizontal.</div><button id="rotfs">TELA CHEIA</button></div>
 <script>
 const KruujLoader=(()=>{
@@ -1256,9 +1144,21 @@ function drawTitle(){
   ctx.save();ctx.shadowColor='#b36bff';ctx.shadowBlur=30;txt('KRUUJ',480,88,100,'#fff');ctx.restore();
   ctx.save();const g=ctx.createLinearGradient(0,120,0,200);g.addColorStop(0,'#fff3a8');g.addColorStop(1,'#ff9a2a');ctx.shadowColor='#ffd23f';ctx.shadowBlur=36;txt('AURA',480,172,110,g);ctx.restore();
   txt('O campeonato de quem nasceu pra farmar aura',480,230,22,'#dfe6ff','center',null,'600');
-  button(240,262,220,58,'JOGAR (SOLO)',goPlay);
-  button(490,262,240,58,'⚡ ONLINE (LOBBY)',()=>{initAudio();AuraLobby.open();},['#ff4fd8','#8a3bff']);
-  txt('Duelo de dança 1v1 com código de sala ou modo história solo',480,336,15,'#ffd23f','center',null,'700');
+
+  const partyActive = KruujPortalParty.hasActiveParty();
+  const party = KruujPortalParty.getSession();
+
+  if (partyActive) {
+    button(220,262,230,58,'JOGAR (SOLO)',goPlay);
+    const rivalLabel = party.rivalName && party.rivalName !== 'AMIGO' ? ('⚡ JOGAR C/ ' + party.rivalName.slice(0, 8).toUpperCase()) : '⚡ JOGAR C/ AMIGO';
+    button(470,262,270,58,rivalLabel,KruujPortalParty.startPartyBattle,['#10b981','#059669']);
+    txt('SALA ATIVA NO PORTAL: ' + party.room + ' • AMIGO CONECTADO!',480,336,15,'#34d399','center',null,'800');
+  } else {
+    button(240,262,220,58,'JOGAR (SOLO)',goPlay);
+    button(490,262,240,58,'⚡ CONVIDAR AMIGO',KruujPortalParty.requestPartyInPortal,['#a855f7','#ec4899']);
+    txt('Modo história solo ou convide um amigo no portal para duelar',480,336,15,'#ffd23f','center',null,'700');
+  }
+
   if(G3.on)button(770,466,170,40,'GRÁFICOS: '+['BAIXO','MÉDIO','ALTO'][G3.q],()=>{G3.manual=true;setQ((G3.q+1)%3);if(G3.builtLv!=null)build3D(G3.builtLv);},['#4c5a8a','#262e50']);
   drawParts();
   txt('clique, toque ou use ESPAÇO pra dançar',480,516,16,'#aab3d8','center',null,'600');
@@ -1284,7 +1184,11 @@ function drawSelect(){
   });
   drawParts();
   button(20,480,180,40,'MODO: '+(save.mode==='coop'?'COOP 2P':'SOLO'),()=>{save.mode=save.mode==='coop'?'solo':'coop';if(save.mode==='coop'&&save.char2==null)save.char2=(save.char+1)%4;persist();if(save.mode==='coop'&&!save.name2)openName();},['#4c5a8a','#262e50']);
-  button(210,480,150,40,'⚡ ONLINE',()=>AuraLobby.open(),['#ff4fd8','#8a3bff']);
+  if(KruujPortalParty.hasActiveParty()){
+    button(210,480,160,40,'⚡ JOGAR C/ AMIGO',KruujPortalParty.startPartyBattle,['#10b981','#059669']);
+  } else {
+    button(210,480,160,40,'⚡ CONVIDAR AMIGO',KruujPortalParty.requestPartyInPortal,['#a855f7','#ec4899']);
+  }
   button(380,466,200,56,'BORA!',toMap);
   button(750,480,190,40,'NOME: '+(save.name||'—'),openName,['#4c5a8a','#262e50']);
   if(save.mode==='coop'){const c2=CHARS[save.char2==null?(save.char+1)%4:save.char2];button(20,432,190,40,'P2: '+c2.name.toUpperCase()+' ▸',()=>{save.char2=((save.char2==null?(save.char+1)%4:save.char2)+1)%4;persist();},['#2a6fd6','#18348a']);}
@@ -1891,324 +1795,90 @@ const KruujNet={mode:'local',localIdx:0,
 window.KruujAura={version:1,net:KruujNet,players:()=>PL,act,getProfile:()=>({name:save.name,name2:save.name2,mode:save.mode}),setProfile(p){if(p&&p.name){save.name=cleanName(p.name);persist();}}};
 const cleanName=v=>String(v||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase();
 let nmMode='solo';
-function nmSync(){const el=document.getElementById('nm');el.querySelectorAll('.md button').forEach(b=>b.classList.toggle('sel',b.dataset.m===nmMode));document.getElementById('nm2w').style.display=nmMode==='coop'?'block':'none';
-  const ob=el.querySelector('[data-m=online]');if(ob){ob.disabled=false;ob.textContent='ONLINE';}}
+function nmSync(){const el=document.getElementById('nm');el.querySelectorAll('.md button').forEach(b=>b.classList.toggle('sel',b.dataset.m===nmMode));document.getElementById('nm2w').style.display=nmMode==='coop'?'block':'none';}
 function openName(){const el=document.getElementById('nm');nmMode=save.mode==='coop'?'coop':'solo';
   let pre=save.name;try{if(!pre&&window.Kruuj&&window.Kruuj.profile&&window.Kruuj.profile.name)pre=window.Kruuj.profile.name;}catch(e){}
   document.getElementById('nm1').value=cleanName(pre);document.getElementById('nm2').value=cleanName(save.name2);nmSync();el.classList.add('on');state='name';
   setTimeout(()=>{try{document.getElementById('nm1').focus();}catch(e){}},50);}
 function closeName(){document.getElementById('nm').classList.remove('on');state=(save.name?'select':'title');}
 
-/* ===== CONTROLADOR DO LOBBY MULTIPLAYER ===== */
-const AuraLobby = (() => {
-  let myRole = 'host';
-  let currentRoomCode = '';
-  let pollInterval = null;
+/* ===== GERENCIADOR DA PARTY EXTERNA DO PORTAL KRUUJ ===== */
+const KruujPortalParty = (() => {
+  let session = {
+    room: null,
+    role: 'host',
+    partyName: 'VOCÊ',
+    rivalName: 'AMIGO',
+    connected: false
+  };
 
-  const $ = id => document.getElementById(id);
-
-  function open() {
-    initAudio();
-    sfxUI();
-    $('nm').classList.remove('on');
-    $('auraLobby').classList.add('on');
-    showSelectScreen();
-  }
-
-  function close() {
-    sfxUI();
-    leaveRoom();
-    $('auraLobby').classList.remove('on');
-    state = save.name ? 'select' : 'title';
-  }
-
-  function showSelectScreen() {
-    $('lobbyScreenSelect').style.display = 'block';
-    $('lobbyScreenRoom').style.display = 'none';
-    $('joinError').textContent = '';
-    $('inputRoomCode').value = '';
-  }
-
-  function showRoomScreen(code, role) {
-    myRole = role;
-    currentRoomCode = code;
-    $('lobbyScreenSelect').style.display = 'none';
-    $('lobbyScreenRoom').style.display = 'block';
-    $('displayRoomCode').textContent = code;
-
-    const myName = cleanName(save.name) || (role === 'host' ? 'HOST' : 'RIVAL');
-
-    if (role === 'host') {
-      $('slotHost').classList.add('active');
-      $('nameHost').textContent = myName;
-      $('slotGuest').classList.remove('active');
-      $('nameGuest').textContent = 'AGUARDANDO...';
-      $('statusGuest').textContent = 'ESPERANDO JOGADOR...';
-      $('statusGuest').className = 'sbadge waiting';
-      $('btnStartBattle').disabled = true;
-      $('btnStartBattle').style.display = 'inline-block';
-      $('roomStatusBar').textContent = 'Passe o código ' + code + ' para seu rival entrar na sala!';
-    } else {
-      $('slotGuest').classList.add('active');
-      $('nameGuest').textContent = myName;
-      $('statusGuest').textContent = 'VOCÊ (PRONTO)';
-      $('statusGuest').className = 'sbadge ready';
-      $('btnStartBattle').disabled = true;
-      $('btnStartBattle').style.display = 'none';
-      $('roomStatusBar').textContent = 'Conectado na sala ' + code + '! Aguarde o Host iniciar a batalha...';
-    }
-
-    startSync(code);
-  }
-
-  function makeCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let c = '';
-    for (let i = 0; i < 4; i++) c += chars.charAt(Math.floor(Math.random() * chars.length));
-    return c;
-  }
-
-  async function createRoom() {
-    initAudio();
-    sfxUI();
-    const myName = cleanName(save.name) || 'JOGADOR 1';
-    let code = makeCode();
-
+  function updateFromUrl() {
     try {
-      const res = await fetch('/api/lobby/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hostName: myName, hostChar: save.char || 0, customCode: code })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.code) code = data.code;
+      const p = new URLSearchParams(window.location.search);
+      const r = p.get('room');
+      if (r) {
+        session.room = r;
+        session.role = p.get('role') || 'host';
+        session.partyName = p.get('partyName') || 'VOCÊ';
+        session.rivalName = p.get('rivalName') || p.get('guestName') || 'AMIGO';
+        session.connected = true;
       }
-    } catch(e) {}
-
-    localStorage.setItem('kruuj_aura_room_' + code, JSON.stringify({
-      code,
-      hostName: myName,
-      hostChar: save.char || 0,
-      guestName: null,
-      status: 'waiting',
-      time: Date.now()
-    }));
-
-    if (localAuraChannel) {
-      localAuraChannel.postMessage({ type: 'room_created', code, hostName: myName });
-    }
-
-    showRoomScreen(code, 'host');
+    } catch (e) {}
   }
 
-  async function joinRoom() {
-    initAudio();
-    sfxUI();
-    const input = $('inputRoomCode').value.trim().toUpperCase();
-    if (!input || input.length < 3) {
-      $('joinError').textContent = 'Digite o código de 4 caracteres!';
-      $('inputRoomCode').focus();
-      return;
-    }
+  updateFromUrl();
 
-    const code = input;
-    const myName = cleanName(save.name) || 'RIVAL';
-    let joined = false;
+  // Escuta atualizações de Party enviadas pelo Portal pai via postMessage
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (!d || typeof d !== 'object') return;
 
-    try {
-      const res = await fetch('/api/lobby/join', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, guestName: myName, guestChar: ((save.char || 0) + 1) % 4 })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
-          joined = true;
-          if (data.room && data.room.host) {
-            $('nameHost').textContent = data.room.host.name;
-          }
-        }
-      }
-    } catch(e) {}
-
-    if (!joined) {
-      const stored = localStorage.getItem('kruuj_aura_room_' + code);
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          parsed.guestName = myName;
-          parsed.status = 'ready';
-          localStorage.setItem('kruuj_aura_room_' + code, JSON.stringify(parsed));
-          joined = true;
-          if (parsed.hostName) $('nameHost').textContent = parsed.hostName;
-        } catch(e) {}
+    if (d.type === 'KRUUJ_PARTY_SESSION') {
+      if (d.room) {
+        session.room = d.room;
+        session.role = d.role || 'host';
+        session.partyName = d.partyName || 'VOCÊ';
+        session.rivalName = d.rivalName || d.guestName || 'AMIGO';
+        session.connected = true;
+      } else {
+        session.room = null;
+        session.connected = false;
       }
     }
+  });
 
-    if (localAuraChannel) {
-      localAuraChannel.postMessage({ type: 'guest_joined', code, guestName: myName });
-    }
+  // Pede a sessão atual ao portal pai caso o jogo tenha sido montado sem parâmetros
+  try {
+    window.parent?.postMessage({ type: 'KRUUJ_REQUEST_PARTY_SESSION' }, '*');
+  } catch (e) {}
 
-    if (joined) {
-      showRoomScreen(code, 'guest');
-    } else {
-      $('joinError').textContent = 'Sala ' + code + ' não encontrada. Confira o código!';
-    }
-  }
-
-  function startSync(code) {
-    if (pollInterval) clearInterval(pollInterval);
-
-    if (localAuraChannel) {
-      localAuraChannel.onmessage = e => {
-        const msg = e.data;
-        if (!msg || msg.code !== currentRoomCode) return;
-
-        if (myRole === 'host' && msg.type === 'guest_joined') {
-          onGuestConnected(msg.guestName);
-        } else if (myRole === 'guest' && msg.type === 'start_battle') {
-          startBattle(msg.hostName || 'HOST', msg.level || 0);
-        } else if (msg.type === 'gameplay_input') {
-          if (msg.pi !== KruujNet.localIdx) {
-            act(1, msg.actionType, msg.actionArg);
-          }
-        }
-      };
-    }
-
-    pollInterval = setInterval(async () => {
-      const rawLocal = localStorage.getItem('kruuj_aura_room_' + code);
-      if (rawLocal) {
-        try {
-          const r = JSON.parse(rawLocal);
-          if (myRole === 'host' && r.guestName && $('nameGuest').textContent === 'AGUARDANDO...') {
-            onGuestConnected(r.guestName);
-          } else if (myRole === 'guest' && r.status === 'playing') {
-            startBattle(r.hostName || 'HOST', r.level || 0);
-          }
-        } catch(e) {}
-      }
-
+  return {
+    hasActiveParty: () => !!session.room,
+    getSession: () => session,
+    requestPartyInPortal: () => {
+      initAudio();
+      sfxUI();
       try {
-        const res = await fetch('/api/lobby/' + code);
-        if (res.ok) {
-          const r = await res.json();
-          if (r && r.room) {
-            if (myRole === 'host' && r.room.guest && $('nameGuest').textContent === 'AGUARDANDO...') {
-              onGuestConnected(r.room.guest.name);
-            } else if (myRole === 'guest' && r.room.status === 'playing') {
-              startBattle(r.room.host.name, r.room.gameConfig?.lv || 0);
-            }
-          }
-        }
-      } catch(e) {}
-    }, 800);
-  }
-
-  function onGuestConnected(guestName) {
-    sfxBell();
-    $('nameGuest').textContent = guestName || 'RIVAL';
-    $('statusGuest').textContent = 'CONECTADO!';
-    $('statusGuest').className = 'sbadge ready';
-    $('roomStatusBar').textContent = '⚡ Rival conectado! Clique em INICIAR BATALHA!';
-    $('btnStartBattle').disabled = false;
-  }
-
-  async function hostStartBattle() {
-    initAudio();
-    sfxUI();
-    const code = currentRoomCode;
-    const rivalName = $('nameGuest').textContent || 'RIVAL';
-
-    if (localAuraChannel) {
-      localAuraChannel.postMessage({ type: 'start_battle', code, hostName: cleanName(save.name), level: 0 });
+        window.parent?.postMessage({ type: 'KRUUJ_OPEN_PARTY_MODAL' }, '*');
+      } catch (e) {}
+    },
+    startPartyBattle: () => {
+      initAudio();
+      sfxUI();
+      nmMode = 'coop';
+      KruujNet.mode = 'online';
+      KruujNet.localIdx = session.role === 'host' ? 0 : 1;
+      save.mode = 'coop';
+      save.name2 = cleanName(session.rivalName) || 'AMIGO';
+      persist();
+      startLevel(0);
     }
-
-    const rawLocal = localStorage.getItem('kruuj_aura_room_' + code);
-    if (rawLocal) {
-      try {
-        const r = JSON.parse(rawLocal);
-        r.status = 'playing';
-        r.level = 0;
-        localStorage.setItem('kruuj_aura_room_' + code, JSON.stringify(r));
-      } catch(e) {}
-    }
-
-    try {
-      await fetch('/api/lobby/' + code + '/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lv: 0 })
-      });
-    } catch(e) {}
-
-    startBattle(rivalName, 0);
-  }
-
-  function startBattle(rivalName, level) {
-    if (pollInterval) clearInterval(pollInterval);
-    $('auraLobby').classList.remove('on');
-
-    nmMode = 'coop';
-    KruujNet.mode = 'online';
-    KruujNet.localIdx = myRole === 'host' ? 0 : 1;
-    save.mode = 'coop';
-    save.name2 = cleanName(rivalName) || 'RIVAL';
-    persist();
-
-    startLevel(level || 0);
-  }
-
-  function leaveRoom() {
-    if (pollInterval) clearInterval(pollInterval);
-    if (currentRoomCode) {
-      try {
-        fetch('/api/lobby/' + currentRoomCode + '/leave', { method: 'POST' }).catch(()=>{});
-        localStorage.removeItem('kruuj_aura_room_' + currentRoomCode);
-      } catch(e) {}
-    }
-    currentRoomCode = '';
-  }
-
-  function init() {
-    $('btnCreateRoom')?.addEventListener('click', createRoom);
-    $('btnJoinRoom')?.addEventListener('click', joinRoom);
-    $('btnCloseLobby')?.addEventListener('click', close);
-    $('btnLeaveRoom')?.addEventListener('click', () => { leaveRoom(); showSelectScreen(); });
-    $('btnStartBattle')?.addEventListener('click', hostStartBattle);
-    $('btnCopyCode')?.addEventListener('click', () => {
-      const code = $('displayRoomCode').textContent;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => {
-          $('btnCopyCode').textContent = 'CÓDIGO COPIADO! ✓';
-          setTimeout(() => { $('btnCopyCode').textContent = 'COPIAR CÓDIGO'; }, 2000);
-        }).catch(()=>{});
-      }
-    });
-
-    $('inputRoomCode')?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); joinRoom(); }
-    });
-  }
-
-  return { open, close, init };
+  };
 })();
 
 (function(){const el=document.getElementById('nm');
-  AuraLobby.init();
   el.querySelectorAll('.md button').forEach(b=>b.addEventListener('click',()=>{
     if(b.disabled)return;
-    if(b.dataset.m==='online'){
-      initAudio();
-      sfxUI();
-      const n1=cleanName(document.getElementById('nm1').value)||'JOGADOR';
-      save.name=n1;
-      persist();
-      AuraLobby.open();
-      return;
-    }
     nmMode=b.dataset.m;
     KruujNet.mode='local';
     nmSync();
