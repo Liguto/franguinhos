@@ -2957,10 +2957,10 @@ export default function App() {
     },
     {
       title: 'KRUUJ OVERDRIVE',
-      subtitle: 'Acelere em neon arcade pelas ruas de Tóquio, Miami e Berlim em alta velocidade!',
-      tag: 'CORRIDA RETRÔ',
+      subtitle: '24 corridas pelo mundo: acelere pelo Rio, por Tóquio e por Berlim e conquiste as 4 copas!',
+      tag: 'CORRIDA 3D',
       slug: 'kruuj-overdrive',
-      bannerUrl: '/banners/kruuj-overdrive.png',
+      bannerUrl: '/banners/kruuj-overdrive.jpg',
       category: 'Arcade / Corrida'
     },
     {
