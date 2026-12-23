@@ -16,4 +16,4 @@
 - Ciclo de vida: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`.
 
 ## Regras
-Partida de 3 minutos contra rivais controlados pelo jogo. Cristais fazem crescer. Encostar no rastro de outra coruja ou na borda explode, de qualquer tamanho; uma coruja 12% maior devora a menor. Poderes: ímã, escudo e velocidade. 3 missões diárias liberam corujas.
+Partida de 3 minutos contra rivais controlados pelo jogo. Cristais fazem crescer. Encostar no rastro de outra coruja ou na borda explode, de qualquer tamanho; uma coruja 12% maior devora a menor. A maior leva a coroa e o pódio é por tamanho. Anel vermelho com "!" é maior que você; anel verde pode ser comida; octógono azul está protegida. Poderes: ímã, escudo e velocidade. 3 missões diárias liberam corujas.
