@@ -2993,10 +2993,10 @@ export default function App() {
   const trendingFeaturedGames = [
     {
       title: 'KRUUJ.IO ARENA',
-      subtitle: 'Batalha frenética multiplayer na arena cósmica! Colete energia e domine o ranking.',
+      subtitle: 'Cresça, derrube rivais com seu rastro de penas e sobreviva aos 3 minutos.',
       tag: 'SUPER POPULAR',
       slug: 'kruujio',
-      bannerUrl: '/banners/kruujio.png',
+      bannerUrl: '/banners/kruujio.jpg',
       category: 'Ação / Arena IO'
     },
     {
