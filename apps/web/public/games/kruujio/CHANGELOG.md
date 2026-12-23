@@ -6,7 +6,7 @@ O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semant
 ## [2.0.0] - 2026-12-23
 ### Adicionado
 - Som de marimba nos cristais, com meio tom de diferença por cor, e sons próprios para eliminar rival, morte, cada poder, turbo e pódio.
-- Proteção (escudo e imunidade) em forma de octógono azul.
+- Ao nascer ou renascer a coruja pisca enquanto está protegida; o escudo é uma bolha redonda.
 - Renascer (uma vez por partida): ganho por missão concluída e a cada 3 partidas.
 - Tela da coruja triste quando a partida acaba antes da hora; o pódio aparece só ao fim dos 3 minutos.
 - No turbo o próprio rastro pega fogo (sem segundo rastro).
