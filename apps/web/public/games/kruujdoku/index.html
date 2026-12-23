@@ -162,6 +162,10 @@ html,body{overscroll-behavior:none}#game,#game *{touch-action:none}
 .lives{gap:9px;padding:6px 16px}.lives svg{width:36px;height:33px;display:block;flex:none;fill:#f5334f}.lives svg.off{fill:#d8d0ea}
 
 :root{color-scheme:only light}
+
+/* dentro da Kruuj o botão flutuante de voltar fica no canto de cima: os botões do canto descem */
+@media (orientation:portrait){.kp #me,.kp #cfg{position:relative;top:66px;z-index:2}.kp #back,.kp #snd{position:relative;z-index:2}.kp #back{left:58px}.kp #snd{right:58px}}
+@media (orientation:landscape){.kp .htop{padding-left:76px}}
 </style>
 <script src="/sdk/v1/kruuj-sdk.js"></script>
 <script src="/sdk/v1/kruuj-loader.js"></script>
@@ -334,6 +338,7 @@ $('back').onclick=()=>{sfx.tick();home()};
 $('qfica').onclick=()=>{close_();prende()};
 // proteção contra o gesto "voltar" (mesmo método do 2048 da Kruuj): entrada extra no histórico, criada por um toque
 let saindo=false;
+if(window.parent!==window)document.documentElement.classList.add('kp');
 function prende(){try{if(!saindo&&!(history.state&&history.state.kruujGuard))history.pushState({kruujGuard:1},'')}catch(e){}}
 ['click','touchend','pointerup','keydown'].forEach(n=>addEventListener(n,prende,true));
 function sairDeVez(){let b=null;try{if(window.parent!==window)b=window.parent.document.querySelector('.kruuj-poki-back-btn')}catch(e){}

@@ -3,6 +3,10 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-23
+### Corrigido
+- O botão flutuante da Kruuj não cobre mais o avatar, o som e a seta.
+
 ## [2.0.0] - 2026-12-23
 ### Adicionado
 - Coruja animada na tela inicial, que acena e responde ao toque; corujinhas do tabuleiro que piscam e olham para os lados.
