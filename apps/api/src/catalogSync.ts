@@ -148,7 +148,7 @@ export const REAL_18_GAMES = [
   {
     title: 'KRUUJDOKU',
     slug: 'kruujdoku',
-    description: 'O puzzle oficial de raciocínio lógico das corujinhas do KRUUJ! 100 fases desafiadoras + Modo Infinito com regras puras de dedução, cores harmônicas e relaxamento mental.',
+    description: 'O puzzle de lógica das corujinhas do KRUUJ! 100 fases, Modo Infinito e um desafio diário com 2 corujas por cor. Marque, deduza e encontre todas.',
     category: 'Puzzle',
     subcategories: 'Sudoku,Lógica,Corujas,Cognitivo',
     tags: 'kruujdoku,sudoku,corujas,puzzle,mente,raciocinio,zen',
@@ -156,7 +156,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruujdoku.jpg',
     iconUrl: '/icons/kruujdoku.jpg',
     prefixUrl: '/games/kruujdoku/',
-    version: '1.0.0',
+    version: '2.0.0',
     mouse: true,
     teclado: true,
     toque: true,
