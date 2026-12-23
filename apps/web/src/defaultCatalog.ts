@@ -228,7 +228,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruujdoku.jpg',
       iconUrl: '/icons/kruujdoku.jpg',
       prefixUrl: '/games/kruujdoku/',
-      version: '2.0.0',
+      version: '2.0.1',
       controls: { mouse: true, teclado: true, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',
