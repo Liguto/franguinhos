@@ -100,7 +100,8 @@ body.match #hud{display:flex}
 #menu #kits button{min-width:0;margin:0;padding:10px 4px 7px;font-size:13px;border-radius:16px;background:rgba(10,10,36,.75);box-shadow:none;border:2px solid #2c2766;display:flex;flex-direction:column;align-items:center;gap:5px}
 #menu #kits button.on{border-color:#ffa726;box-shadow:0 0 16px rgba(255,167,38,.45)}
 #kits .face{width:68px;height:68px;border-width:3px}
-@media (max-height:520px){#kits{grid-template-columns:repeat(8,1fr);width:min(760px,100%)}#kits .face{width:54px;height:54px}}
+@media (orientation:portrait){#kits{gap:7px}#menu #kits button{padding:6px 2px 5px;gap:3px}#kits .face{width:56px;height:56px}#kits span{font-size:11px;flex-direction:column;gap:2px;line-height:1.1}}
+@media (max-height:520px){#kits{grid-template-columns:repeat(8,1fr);width:min(760px,100%);gap:6px}#kits .face{width:48px;height:48px}#menu #kits button{padding:5px 2px}#kits span{font-size:10px;flex-direction:column;gap:2px}}
 #swipe{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 #swipe polyline{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.75;filter:drop-shadow(0 0 8px #8338fc)}
 #rp{display:none;position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom,0px));z-index:6;text-align:center;font:800 14px system-ui;letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 6px #000}
@@ -530,11 +531,17 @@ const NAT=[
  {c:'ITA',n:{pt:'Itália',en:'Italy',es:'Italia'},s:0x1565c0,h:0xffffff,t:0xffffff,g:0xfdd835,alt:[0xffffff,0x1565c0],sk:0xe0ac69,hr:0x2b1b10,cut:2,flag:['#ffffff','<path d="M0 0H10V20H0Z" fill="#1b8a3a"/><path d="M20 0H30V20H20Z" fill="#d32f2f"/>']},
  {c:'POR',n:{pt:'Portugal',en:'Portugal',es:'Portugal'},s:0xc62828,h:0x1b5e20,t:0xfdd835,g:0x111827,alt:[0xffffff,0x1b5e20],sk:0xc68642,hr:0x111111,cut:1,flag:['#d32f2f','<path d="M0 0H12V20H0Z" fill="#1b7a3a"/><circle cx="12" cy="10" r="4" fill="#fdd835"/>']},
  {c:'ESP',n:{pt:'Espanha',en:'Spain',es:'España'},s:0xe53935,h:0x1e2a6a,t:0xfdd835,g:0x22c55e,alt:[0xfff3c4,0x1e2a6a],sk:0xf1c27d,hr:0x5a3a1e,cut:3,flag:['#fdd835','<path d="M0 0H30V5H0ZM0 15H30V20H0Z" fill="#c62828"/>']},
- {c:'JAP',n:{pt:'Japão',en:'Japan',es:'Japón'},s:0x283593,h:0x283593,t:0xffffff,g:0xfdd835,alt:[0xffffff,0x283593],sk:0xffdbac,hr:0x111111,cut:2,flag:['#ffffff','<circle cx="15" cy="10" r="6" fill="#c62828"/>']}];
+ {c:'JAP',n:{pt:'Japão',en:'Japan',es:'Japón'},s:0x283593,h:0x283593,t:0xffffff,g:0xfdd835,alt:[0xffffff,0x283593],sk:0xffdbac,hr:0x111111,cut:2,flag:['#ffffff','<circle cx="15" cy="10" r="6" fill="#c62828"/>']},
+ {c:'ING',n:{pt:'Inglaterra',en:'England',es:'Inglaterra'},s:0xf5f5f5,h:0x1e2a6a,t:0xd32f2f,g:0xfdd835,alt:[0xd32f2f,0xffffff],sk:0xffdbac,hr:0x5a3a1e,cut:1,flag:['#ffffff','<path d="M12 0H18V20H12Z" fill="#d32f2f"/><path d="M0 7H30V13H0Z" fill="#d32f2f"/>']},
+ {c:'HOL',n:{pt:'Holanda',en:'Netherlands',es:'Países Bajos'},s:0xff7a00,h:0x111111,t:0xffffff,g:0x22c55e,alt:[0x1e2a6a,0xffffff],sk:0xf1c27d,hr:0xd4a03a,cut:0,flag:['#ffffff','<path d="M0 0H30V7H0Z" fill="#c62828"/><path d="M0 13H30V20H0Z" fill="#1e3a8a"/>']},
+ {c:'URU',n:{pt:'Uruguai',en:'Uruguay',es:'Uruguay'},s:0x55b8e8,h:0x111111,t:0x111111,g:0xfdd835,alt:[0xffffff,0x111111],sk:0xc68642,hr:0x111111,cut:3,flag:['#ffffff','<path d="M12 4H30V7H12Z" fill="#2f7fc1"/><path d="M12 11H30V14H12Z" fill="#2f7fc1"/><path d="M0 17H30V20H0Z" fill="#2f7fc1"/><circle cx="6" cy="6" r="3.5" fill="#f9a825"/>']},
+ {c:'MEX',n:{pt:'México',en:'Mexico',es:'México'},s:0x14804a,h:0xffffff,t:0xd32f2f,g:0xf97316,alt:[0xffffff,0x14804a],sk:0xc68642,hr:0x111111,cut:2,flag:['#ffffff','<path d="M0 0H10V20H0Z" fill="#14804a"/><path d="M20 0H30V20H20Z" fill="#d32f2f"/><circle cx="15" cy="10" r="3" fill="#8d6e3a"/>']},
+ {c:'COL',n:{pt:'Colômbia',en:'Colombia',es:'Colombia'},s:0xffca28,h:0x1e3a8a,t:0xd32f2f,g:0x111827,alt:[0x1e3a8a,0xffffff],sk:0x8d5524,hr:0x111111,cut:2,flag:['#fdd835','<path d="M0 10H30V15H0Z" fill="#1e3a8a"/><path d="M0 15H30V20H0Z" fill="#d32f2f"/>']},
+ {c:'CRO',n:{pt:'Croácia',en:'Croatia',es:'Croacia'},s:0xd32f2f,h:0xffffff,t:0xffffff,g:0x111827,alt:[0x1e2a6a,0xffffff],sk:0xf1c27d,hr:0x3b2a1a,cut:4,flag:['#ffffff','<path d="M0 0H30V7H0Z" fill="#d32f2f"/><path d="M0 13H30V20H0Z" fill="#1e3a8a"/><path d="M12 6H15V10H12Z" fill="#d32f2f"/><path d="M15 10H18V14H15Z" fill="#d32f2f"/>']},
+ {c:'BEL',n:{pt:'Bélgica',en:'Belgium',es:'Bélgica'},s:0x9b111e,h:0x111111,t:0xfdd835,g:0x22c55e,alt:[0xfdd835,0x111111],sk:0x6b4423,hr:0x111111,cut:0,flag:['#fdd835','<path d="M0 0H10V20H0Z" fill="#111111"/><path d="M20 0H30V20H20Z" fill="#d32f2f"/>']},
+ {c:'EUA',n:{pt:'Estados Unidos',en:'USA',es:'EE. UU.'},s:0xf5f5f5,h:0x1e2a6a,t:0xd32f2f,g:0x7c3aed,alt:[0x1e2a6a,0xffffff],sk:0x8d5524,hr:0x111111,cut:3,flag:['#ffffff','<path d="M0 0H30V3H0Z" fill="#c62828"/><path d="M0 6H30V9H0Z" fill="#c62828"/><path d="M0 12H30V15H0Z" fill="#c62828"/><path d="M0 17H30V20H0Z" fill="#c62828"/><path d="M0 0H13V11H0Z" fill="#1e3a8a"/>']}];
 const flag=k=>'<svg class="flag" viewBox="0 0 30 20"><rect width="30" height="20" fill="'+k.flag[0]+'"/>'+k.flag[1]+'</svg>';
 const myKit=()=>NAT[save.kit]||NAT[0];
-// adversários da Copa, do mais fraco ao mais forte, sem repetir a sua seleção
-function cupTeams(){const l=[7,5,4,6,2,3,1,0].filter(i=>i!==(save.kit||0));return[l[0],l[2],l[4],l[l.length-1]]}
 const asTeam=i=>Object.assign({},NAT[i],{name:NAT[i].n,n:NAT[i].n[lang],code:NAT[i].c});
 let team=asTeam(1);
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -740,7 +747,12 @@ const CUPS=[
 let curCup=0,stage=0,newCup=false;
 const unlocked=i=>i===0||(save.won[i-1]||0)>0;
 const stageName=(c,i)=>T('phases')[CUPS[c].lv.length===5?i-1:i]||T('group');
-function cupTeams(c){const l=[7,5,4,6,2,3,1,0].filter(i=>i!==(save.kit||0)),n=CUPS[c].lv.length;return Array.from({length:n},(_,i)=>l[Math.round(i*(l.length-1)/(n-1))])}
+// adversários sorteados a cada campeonato; o sorteio fica salvo até a copa acabar
+function cupTeams(c){const n=CUPS[c].lv.length,me=save.kit||0;if(!save.draw)save.draw={};let d=save.draw[c];
+ const livres=()=>{const l=NAT.map((_,i)=>i).filter(i=>i!==me&&!(d||[]).includes(i));for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+ if(!d||d.length!==n){d=null;d=livres().slice(0,n);save.draw[c]=d;persist()}
+ else if(d.includes(me)){d[d.indexOf(me)]=livres()[0];persist()}
+ return d}
 const trophy=(c,cls)=>{if(!thumbs)renderThumbs();return thumbs[c]?'<img class="trf '+(cls||'')+'" alt="" src="'+thumbs[c]+'">':'<span class="trf '+(cls||'')+'">🏆</span>'};
 // cenário de cada campeonato
 const hemiL=scene.children.find(o=>o.isHemisphereLight),grass=[[],[]];
@@ -765,7 +777,7 @@ function showCups(){idleField();applyTheme(0);
 function showMenu(){idleField();
  screen('<div class="two"><div class="col">'+brandHTML()+'<div class="sub">'+T('sub')+(save.titles?' · 🏆 '+save.titles:'')+'</div></div><div class="col">'+btn('bcup',T('cups'))+btn('bquick',T('quick'),1)+btn('bhow',T('how'),1)+'<div id="langs">'+['pt','en','es'].map(l=>'<button data-l="'+l+'"'+(l===lang?' class="on"':'')+'>'+l.toUpperCase()+'</button>').join('')+'</div></div></div>');
  applyTheme(0);
- on('bcup',()=>pickKit(showCups));on('bquick',()=>pickKit(()=>{mode='quick';level=1;const o=[0,1,2,3,4,5,6,7].filter(i=>i!==(save.kit||0));team=asTeam(o[Math.floor(Math.random()*7)]);versus()}));on('bhow',showHow);
+ on('bcup',()=>pickKit(showCups));on('bquick',()=>pickKit(()=>{mode='quick';level=1;const o=NAT.map((_,i)=>i).filter(i=>i!==(save.kit||0));team=asTeam(o[Math.floor(Math.random()*o.length)]);versus()}));on('bhow',showHow);
  document.querySelectorAll('#langs button').forEach(b=>b.addEventListener('click',()=>{ac();sfx('click');lang=b.dataset.l;try{localStorage.setItem(LANGKEY,lang)}catch(e){}showMenu()}))}
 function showHow(){screen('<h2>'+T('how')+'</h2><div id="howg">'+T('howT').split('<br>').map(x=>'<div>'+x+'</div>').join('')+'</div>'+btn('bback',T('back'),1));on('bback',showMenu)}
 function showCup(c){if(c===undefined)c=curCup;curCup=c;idleField();applyTheme(c);const C=CUPS[c],ph=save.phases[c]||0,ts=cupTeams(c);
@@ -847,7 +859,7 @@ function sadTick(dt){sad.t+=dt;const t=sad.t,dy=.95-1.44,dx=.215-.262,a=Math.aco
  camera.position.set(.5,1.6,z);camera.lookAt(0,tall?1.05:1.1,3);camera.fov=tall?48:36;camera.updateProjectionMatrix()}
 function endMatch(w){state='end';play(false);reticle.visible=false;$('pw').style.display='none';$('help').textContent='';
  const won=w>0;let champ=false,phaseWon=level;
- newCup=false;if(mode==='cup'){if(won){if(stage===CUPS[curCup].lv.length-1){champ=true;newCup=curCup<CUPS.length-1&&!save.won[curCup];save.won[curCup]=(save.won[curCup]||0)+1;save.titles++;save.phases[curCup]=0}else save.phases[curCup]=stage+1}else save.phases[curCup]=0;persist()}
+ newCup=false;if(mode==='cup'){if(won){if(stage===CUPS[curCup].lv.length-1){champ=true;newCup=curCup<CUPS.length-1&&!save.won[curCup];save.won[curCup]=(save.won[curCup]||0)+1;save.titles++;save.phases[curCup]=0;if(save.draw)delete save.draw[curCup]}else save.phases[curCup]=stage+1}else{save.phases[curCup]=0;if(save.draw)delete save.draw[curCup]}persist()}
  if(won&&mode==='cup'&&!champ)playClip('levelup',.9,500);
  if(champ){later(()=>{startChamp();screen('<div><h2>'+T('champ')+'</h2><div class="sub">'+CUPS[curCup].n[lang]+'</div><div class="final">'+flag(myKit())+'</div><div class="final">'+myKit().n[lang]+' '+goals+' - '+conceded+' '+team.n+'</div></div><div><div class="sub">'+(newCup?'🔓 '+T('newCup')+': <b>'+CUPS[curCup+1].n[lang]+'</b>':T('titles')+': '+save.titles)+'</div>'+btn('bn',newCup?T('cups'):T('again'))+btn('bm',T('menu'),1)+'</div>');$('menu').className='champ';fitScreen();
    on('bn',()=>newCup?showCups():showCup(curCup));on('bm',showMenu)},1500);return}

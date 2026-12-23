@@ -2,7 +2,7 @@
 
 ## Ficha Técnica Oficial (KRUUJ-PROC-001)
 - **ID do Jogo:** KJ-kruuj-penalty
-- **Versão:** 2.0.0
+- **Versão:** 2.1.0
 - **Categoria:** Ação (Esporte / Futebol)
 - **Classificação:** Livre
 - **Orientação:** retrato e paisagem
@@ -20,7 +20,7 @@
 ## Regras
 - **Campeonatos:** 6 torneios liberados em sequência (Copa Kruuj, Neon, Relâmpago, da Chuva, Mundial Kruuj e Copa das Lendas), cada um com sua taça.
 - O jogador alterna entre cobrar e defender; empate leva à morte súbita.
-- **Partida rápida** e escolha entre 8 seleções (somente cores de uniforme, sem escudos nem jogadores reais).
+- **Partida rápida** e escolha entre 16 seleções (somente cores de uniforme, sem escudos nem jogadores reais).
 - Progresso e volumes ficam salvos no navegador.
 
 ## Integração Plataforma
