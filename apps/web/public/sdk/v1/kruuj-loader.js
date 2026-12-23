@@ -44,6 +44,21 @@
 @keyframes kl-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes kl-rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @keyframes kl-glow{0%,100%{box-shadow:0 0 30px 2px #8338fc55}50%{box-shadow:0 0 64px 10px #8338fc99}}
+/* nomes longos e telas baixas (celular deitado) */
+#kl .load h1{font-size:clamp(1.7rem,min(8vw,9vh),3.4rem);max-width:100%;overflow-wrap:anywhere}
+@media (max-height:520px){
+#kl{padding-top:8px;padding-bottom:8px}
+#kl .ph{max-width:560px}
+#kl .splash .owl{width:min(30vh,110px);height:min(30vh,110px)}
+#kl .splash .logo{width:min(26vw,190px);margin-top:10px}
+#kl .splash .sub{margin-top:4px}
+#kl .load{margin-bottom:26px}
+#kl .load h1{font-size:clamp(1.2rem,8vh,2rem)}
+#kl .load .tag{margin-top:4px;font-size:.9rem}
+#kl .track{margin-top:34px}
+#kl .pct{margin-top:24px;font-size:1rem}
+#kl .tip{margin-top:4px;font-size:.8rem}
+#kl .brand{bottom:8px;font-size:.7rem}}
 @media (prefers-reduced-motion:reduce){#kl *{animation:none!important;transition:none!important}}
 `;
     document.head.appendChild(style);

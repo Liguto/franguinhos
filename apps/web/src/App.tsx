@@ -3016,11 +3016,11 @@ export default function App() {
       category: 'Puzzle / Raciocínio'
     },
     {
-      title: 'KRUUJ 3D PENALTY',
-      subtitle: 'Sinta a tensão do futebol e cobre pênaltis com física 3D ultrarrealista!',
+      title: 'KRUUJ PENALTY CUP',
+      subtitle: 'Cobre, defenda e levante a taça em 6 campeonatos!',
       tag: 'MAIS JOGADO',
       slug: 'kruuj-penalty',
-      bannerUrl: '/icons/kruuj-penalty.png',
+      bannerUrl: '/banners/kruuj-penalty.jpg',
       category: 'Esporte / Futebol'
     }
   ];
