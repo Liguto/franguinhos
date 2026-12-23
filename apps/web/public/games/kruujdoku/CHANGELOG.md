@@ -3,6 +3,23 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-23
+### Adicionado
+- Coruja animada na tela inicial, que acena e responde ao toque; corujinhas do tabuleiro que piscam e olham para os lados.
+- Perfil com nome, 6 avatares e cor de moldura.
+- Desafio diário em 8×8 com 2 corujas por cor, linha e coluna (400 tabuleiros de solução única), calendário e sequência.
+- Vozes de conquista, novos efeitos, música em loop e controles de volume.
+- Pontuação sobre a coruja encontrada e coração que enche e estoura em fogos.
+- Confirmação antes de sair com o gesto "voltar".
+
+### Alterado
+- Visual novo em lilás com quadrados em relevo e cores pastel.
+
+### Corrigido
+- O tabuleiro em andamento é guardado, e não só a fase concluída.
+- Arrastar o dedo não move mais a tela durante o jogo.
+- Pede o modo claro ao navegador, para o modo escuro automático não alterar as cores.
+
 ## [1.0.0] - 2026-10-20
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.
