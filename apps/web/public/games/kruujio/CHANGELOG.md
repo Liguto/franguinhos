@@ -3,6 +3,34 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-23
+### Adicionado
+- Primeira partida guiada com três dicas.
+- Missões diárias (3 por dia) e as corujas Aurora (3 missões) e Golden (10 missões).
+- Bolinhas-coruja estilizadas, cada skin com cor, padrão e acessório próprios, com rastro, piscada e reações na partida.
+- Idiomas Português, Inglês e Espanhol.
+- Desbloqueio da Galaxy (3.000 pontos) e da Robo (10 rivais vencidos).
+- Proteção contra saída acidental pelo gesto "voltar".
+- Partida de 3 minutos com cronômetro e pódio no final.
+- Coroa no líder, setas na borda e anéis de perigo (vermelho) e de alvo (verde).
+- Três poderes: ímã, escudo e velocidade.
+- Música original em loop e novos efeitos sonoros, com opção separada nos ajustes.
+- Rastro em cauda de foguete com textura de penas na cor da coruja e orelhas arredondadas.
+- Rastro que explode quem encostar, de qualquer tamanho; a borda também elimina.
+- Partida começa em andamento, com rivais grandes; gigantes perdem massa aos poucos.
+- No celular: joga deitado, em tela cheia quando possível, com controles menores e só durante a partida.
+### Alterado
+- Joystick aparece onde o dedo toca; botão de turbo maior.
+- Começo mais justo: rivais menores, 4 s de proteção, é preciso ser 12% maior para devorar.
+### Corrigido
+- Tela azul ao tocar em Jogar quando o aparelho bloqueia o armazenamento.
+- O jogo não força mais tela cheia nem rotação.
+- Cristais gigantes quando uma coruja grande era devorada.
+- Tela final redesenhada, sem estourar em telas largas ou baixas.
+- Fundo do menu que não era desenhado (erro a cada quadro).
+- Zoom indevido no celular (`user-scalable=no`).
+- Catálogo deixa de anunciar multiplayer (os rivais são controlados pelo jogo).
+
 ## [1.0.0] - 2026-10-20
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.
