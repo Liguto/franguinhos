@@ -3,6 +3,13 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-23
+### Adicionado
+- 8 novas seleções (16 no total): Inglaterra, Holanda, Uruguai, México, Colômbia, Croácia, Bélgica e Estados Unidos.
+
+### Alterado
+- Os adversários de cada campeonato são sorteados e ficam fixos até a copa acabar.
+
 ## [2.0.0] - 2026-12-23
 ### Adicionado
 - Novo nome: Kruuj Penalty Cup.

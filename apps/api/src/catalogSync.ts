@@ -348,7 +348,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-penalty.jpg',
     iconUrl: '/icons/kruuj-penalty.jpg',
     prefixUrl: '/games/kruuj-penalty/',
-    version: '2.0.0',
+    version: '2.1.0',
     mouse: true,
     teclado: true,
     toque: true,
