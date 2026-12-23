@@ -3,6 +3,22 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-23
+### Adicionado
+- Novo nome: Kruuj Penalty Cup.
+- Chute e defesa por arraste (dedo ou mouse), câmera lenta e replay.
+- 6 campeonatos desbloqueáveis, cada um com taça 3D própria e cena de campeão.
+- 8 seleções, placar estilo TV, pausa com volta ao menu e tela "Como jogar".
+- Placas de publicidade com outros jogos Kruuj e selo Kruuj Studio.
+- Torcida, cantos, apito, música de menu, sons de vitória e derrota; volumes separados de música e efeitos.
+- Cena de derrota com o goleiro.
+
+### Alterado
+- Jogadores e goleiro 3D refeitos: voo contínuo, queda no chão e levantar em etapas.
+- Gol com rede, maior na tela; bola menor; comemoração do cobrador.
+- Menus sem rolagem em celular na horizontal.
+- Banner, ícone e vídeo de prévia novos.
+
 ## [1.0.0] - 2026-10-20
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.
