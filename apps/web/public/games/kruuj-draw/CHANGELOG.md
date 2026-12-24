@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0] - 2026-12-23
+### Adicionado
+- Adversários desenham com traços de pessoas reais (Quick, Draw!): 308 palavras, várias versões de cada.
+- Apelidos sorteados e um jeito de jogar para cada adversário.
+### Alterado
+- Palpites do mesmo assunto da palavra, acerto só depois de haver desenho, ritmo de traço variável.
+- Denúncia contra o computador pula o turno.
+### Removido
+- Avisos de modo teste, prévia do pódio e desenhos geométricos antigos.
+
 ## [1.0.0] - 2026-12-16
 ### Adicionado
 - Primeira versão: desenhar e adivinhar contra 5 robôs que desenham 138 palavras.
