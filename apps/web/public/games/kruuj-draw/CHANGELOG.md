@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.2] - 2026-12-24
+
+### Alterado
+- Desenhos do computador mais fáceis de reconhecer: 81 palavras ganharam desenhos próprios, com traço de mão, e nas outras 227 ficaram só os traços humanos mais claros.
+
+### Removido
+- Botão de tela cheia do jogo (no portal, vale o botão do próprio portal).
+
 ## [1.1.1] - 2026-12-24
 
 ### Corrigido
