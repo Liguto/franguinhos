@@ -1152,6 +1152,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-067'
+  },
+  {
+    title: 'KRUUJ GUARDIANS 2',
+    slug: 'kruuj-guardians-2',
+    description: 'Tower defense em perspectiva! Posicione Corujas Guardiãs ilustradas, evolua três patentes e proteja o ovo cósmico de ondas de lagartos em 50 fases e 10 trilhas.',
+    category: 'Ação',
+    subcategories: 'Tower Defense,Estratégia,Ação,Defesa',
+    tags: 'defense,kruuj,torres,estrategia,guardioes,acao,familia',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-guardians-2.jpg',
+    iconUrl: '/icons/kruuj-guardians-2.jpg',
+    prefixUrl: '/games/kruuj-guardians-2/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: false,
+    toque: true,
+    gamepad: false,
+    orientation: 'landscape',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-068'
   }
 ];
 
