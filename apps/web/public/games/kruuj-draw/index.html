@@ -242,7 +242,7 @@ body{min-height:100vh;min-height:100dvh}
 #inicio .erro{margin:2px 0;min-height:1.1em}
 #inicio .jogar{margin-top:0;padding:clamp(8px,1.5vh,13px);font-size:20px}
 .passos{gap:clamp(8px,2vh,18px)}.passos span{width:44px;height:44px}
-#previa{border:0;background:none;color:#cfcaff;text-decoration:underline;font-size:13px;padding:2px}
+
 @media(max-width:680px){
  .entrada>section+section{padding:8px}.entrada>section+section h2{display:none}
  .passos{flex-direction:row;gap:6px}.passos li{flex:1;flex-direction:column;gap:4px;text-align:center;font-size:12px;line-height:1.2}
@@ -370,7 +370,6 @@ body{min-height:100vh;min-height:100dvh}
     </section>
   </div>
   <p class="nota" id="modo"></p>
-  <button type="button" id="previa" class="hide">👀 Ver prévia do pódio</button>
 </div>
 </div>
 
@@ -739,7 +738,7 @@ function criarDemo() {
 
   const estado = () => {
     const sabe = s.desenhista === 'eu' || s.acertaram.has('eu') || s.fase === 'intervalo';
-    return { eu: 'eu', codigo: 'TESTE', nomeSala: 'Sala de teste', publica: false, auto: true, dono: 'eu', max: 8, resultado: s.resultado, denunciei: s.denunciou, fase: s.fase, volta: s.volta, voltas: VOLTAS, desenhista: s.desenhista,
+    return { eu: 'eu', codigo: 'TESTE', nomeSala: 'Partida rápida', publica: false, auto: true, dono: 'eu', max: 8, resultado: s.resultado, denunciei: s.denunciou, fase: s.fase, volta: s.volta, voltas: VOLTAS, desenhista: s.desenhista,
       restante: Math.max(0, Math.ceil((s.fim - Date.now()) / 1000)),
       palavra: s.palavra ? (sabe ? s.palavra : s.dica.join('')) : '',
       opcoes: s.fase === 'escolhendo' && s.desenhista === 'eu' ? s.opcoes : [],
@@ -763,7 +762,7 @@ function criarDemo() {
     s.ganhos = {}; s.resultado = ''; s.denunciou = false;
     avisar('tela', []);
     s.opcoes = s.desenhista === 'eu' ? sortearTres() : [...DESENHAVEIS].sort(() => Math.random() - .5).slice(0, 3);
-    const robo = s.desenhista !== 'eu', espera = robo ? 2.5 : T_ESCOLHA;
+    const robo = s.desenhista !== 'eu', espera = robo ? 1.5 + Math.random() * 3.5 : T_ESCOLHA;
     s.fim = Date.now() + espera * 1000;
     depois(espera, () => desenhar(s.opcoes[0]));
     atualizar();
@@ -776,24 +775,39 @@ function criarDemo() {
       if (livres.length > 2) { const i = sorte(livres); s.dica[i] = s.palavra[i]; atualizar(); }
     });
     depois(T_DESENHO, () => encerrar('Acabou o tempo!'));
-    const robos = jogadores.filter(j => j.id !== 'eu' && j.id !== s.desenhista);
     if (s.desenhista !== 'eu') {
       let g = 0;
       const passos = plano(palavra, () => ++g) || [];
       const total = passos.reduce((a, p) => a + p.peso, 0), ms = Math.max(8, T_DESENHO * .55) / total;
-      let t = 1.2;
-      for (const p of passos) { t += p.peso * ms; if (p.op) depois(t, () => { s.ops.push(p.op); avisar('desenho', p.op); }); }
+      let t = .8 + Math.random() * 1.6, veloc = 1;
+      for (const p of passos) {
+        t += p.peso * ms * veloc;
+        if (p.pausa) { veloc = .6 + Math.random() * .8; if (Math.random() < .14) t += .8 + Math.random() * 1.8; }
+        if (p.op && t < T_DESENHO - 4) depois(t, () => { s.ops.push(p.op); avisar('desenho', p.op); });
+      }
     }
-    for (const r of robos) {
-      const quando = 18 + Math.random() * 40;
-      const palpitar = s2 => depois(s2, () => {
-        if (s.acertaram.has(r.id)) return;
-        if (s.ops.length) msg(sorte(PALAVRAS.filter(p => p !== s.palavra)), 'chat', { de: r.id, nome: r.nome });
-        palpitar(7 + Math.random() * 9);
+    const turnoAtual = s.turno = (s.turno || 0) + 1;
+    const robosAqui = jogadores.filter(j => j.id !== 'eu' && j.id !== s.desenhista);
+    for (const r of robosAqui) {
+      const ditos = new Set();
+      let visto = 0; // segundos olhando um desenho com traços suficientes
+      // Só acerta quem "vê" desenho de verdade; alguns não descobrem a palavra.
+      const sabe = Math.random() < .35 + r.talento * .6;
+      const precisa = (9 + Math.random() * 26) * (1.45 - r.talento);
+      const olhar = () => depois(1, () => {
+        if (s.turno !== turnoAtual || s.acertaram.has(r.id)) return;
+        const linhas = s.ops.length;
+        if (linhas >= 18 || s.ops.some(o => o.t !== 'linha')) visto += 1;
+        if (sabe && visto >= precisa) return acertar(r);
+        olhar();
       });
-      palpitar(4 + Math.random() * 6);
-      const tentarAcertar = s2 => depois(s2, () => s.ops.length ? acertar(r) : tentarAcertar(3));
-      tentarAcertar(quando);
+      olhar();
+      const palpitar = seg => depois(seg, () => {
+        if (s.turno !== turnoAtual || s.acertaram.has(r.id)) return;
+        if (s.ops.length > 8 && Math.random() < r.fala) msg(Math.random() < .08 ? sorte(['??', 'kkkk', 'hmm', 'que isso', 'perai']) : palpiteErrado(ditos), 'chat', { de: r.id, nome: r.nome });
+        palpitar((4 + Math.random() * 9) * r.ritmo);
+      });
+      palpitar(3 + Math.random() * 8);
     }
     atualizar();
   }
@@ -815,19 +829,49 @@ function criarDemo() {
     depois(4, turno); atualizar();
   }
 
-  const robos = avatar => ['Pixel 🤖', 'Luna 🤖', 'Tutu 🤖', 'Nina 🤖', 'Zeca 🤖'].map((n, i) => ({ id: 'r' + i, nome: n, avatar: (avatar + i + 1) % 6, pontos: 0 }));
+  // Adversários do jogo: apelidos sorteados e um jeito próprio de jogar para cada um.
+  const NOMES = 'Ana Bia Bruno Caio Carol Dani Davi Duda Edu Enzo Fê Gabi Gui Helô Igor Isa João Ju Kauê Lara Léo Lia Lipe Lorena Lu Lucas Malu Manu Mari Mateus Mel Miguel Nanda Nati Nick Pati Pedro Rafa Rai Rê Rodrigo Sam Sofia Tati Theo Thiago Vini Vitor Yas Zé Alice Arthur Bela Biel Breno Camila Cauã Clara Diego Elisa Erick Felipe Giovana Heitor Henrique Ingrid Iara Jana Jonas Júlia Kaio Laís Leandro Letícia Livia Luana Luiza Marcos Marina Murilo Natan Nina Otávio Paula Ravi Renan Sara Tainá Tales Valentina Wesley Yuri'.split(' ');
+  const SOBRE = 'Lima Souza Rocha Alves Costa Dias Melo Nunes Reis Silva Ramos Moura Pires Castro Freitas'.split(' ');
+  const APELIDOS = 'pipoca brigadeiro capivara jabuti tapioca paçoca biscoito mingau cometa faísca trovão panqueca pudim sagui quindim jujuba gelatina foguete'.split(' ');
+  function apelido() {
+    const n = sorte(NOMES), num = () => Math.floor(Math.random() * 90) + 7, f = Math.random();
+    if (f < .3) return n;
+    if (f < .45) return n.toLowerCase() + num();
+    if (f < .55) return n + ' ' + sorte(SOBRE);
+    if (f < .65) return n + sorte(['zinho', 'zinha', '_br', ' ✨', ' :)', 'xD', ' 7']);
+    if (f < .75) return n.toLowerCase() + '_' + sorte(SOBRE).toLowerCase();
+    if (f < .9) return sorte(APELIDOS) + (Math.random() < .5 ? num() : '');
+    return sorte(APELIDOS) + ' ' + n;
+  }
+  function robos(avatar, meu) {
+    const usados = new Set([normal(meu)]);
+    return Array.from({ length: 5 }, (_, i) => {
+      let nome; do nome = apelido().slice(0, 16); while (usados.has(normal(nome)));
+      usados.add(normal(nome));
+      return { id: 'r' + i, nome, avatar: (avatar + i + 1) % 6, pontos: 0,
+        talento: .35 + Math.random() * .6, ritmo: .7 + Math.random() * .9, fala: .35 + Math.random() * .65 };
+    });
+  }
+  // Palpite errado "de gente": palavras vizinhas na lista (mesmo assunto) e com as letras já reveladas.
+  function palpiteErrado(ditos) {
+    const k = PALAVRAS.indexOf(s.palavra);
+    let perto = PALAVRAS.filter((p, i) => Math.abs(i - k) <= 14 && p !== s.palavra && !ditos.has(p));
+    const combina = p => p.length === s.dica.length && s.dica.every((c, i) => c === '_' || c === p[i]);
+    if (s.dica.some(c => c !== '_' && c !== ' ' && c !== '-')) { const certas = PALAVRAS.filter(p => p !== s.palavra && !ditos.has(p) && combina(p)); if (certas.length) perto = certas; }
+    let p = sorte(perto.length ? perto : PALAVRAS.filter(x => x !== s.palavra));
+    ditos.add(p);
+    const f = Math.random();
+    if (f < .12) p += '?';
+    else if (f < .18 && p.length > 4) { const i = 1 + Math.floor(Math.random() * (p.length - 3)); p = p.slice(0, i) + p[i + 1] + p[i] + p.slice(i + 2); }
+    return p;
+  }
+
   const acoes = {
-    previa({ nome, avatar }) {
-      jogadores = [{ id: 'eu', nome: nome.slice(0, 16), avatar, pontos: 480 }, ...robos(avatar)];
-      jogadores.slice(1).forEach((j, i) => j.pontos = [530, 415, 300, 260, 190][i]);
-      s = { fase: 'fim', volta: VOLTAS, fila: [], desenhista: null, palavra: '', dica: [], ops: [], acertaram: new Set(), fim: Date.now() + 12000 };
-      depois(12, comecar); atualizar();
-    },
     entrar({ nome, avatar, modo }, responder) {
-      if (modo === 'codigo') return responder({ erro: 'No modo teste só dá para usar "Jogar" ou "Criar sala".' });
-      jogadores = [{ id: 'eu', nome: nome.slice(0, 16), avatar, pontos: 0 }, ...robos(avatar)];
+      if (modo === 'codigo') return responder({ erro: 'Neste modo, use o botão "Jogar".' });
+      jogadores = [{ id: 'eu', nome: nome.slice(0, 16), avatar, pontos: 0 }, ...robos(avatar, nome)];
       responder({ ok: true });
-      msg('Sala de teste criada. Os robôs já entraram!');
+      msg('Partida contra o computador. Boa sorte!');
       comecar();
     },
     escolher(i) { if (s.fase === 'escolhendo' && s.desenhista === 'eu') desenhar(s.opcoes[i]); },
@@ -848,18 +892,13 @@ function criarDemo() {
       msg(texto, 'chat', { de: 'eu', nome: eu.nome });
     },
     reagir(e) { if (s.fase === 'intervalo') avisar('reacao', { e, de: 'eu' }); },
-    // No teste, os robôs denunciam junto para você ver o turno cancelado (5 denúncias).
+    // Contra o computador, a denúncia do jogador já pula o turno.
     denunciar() {
       if (s.fase !== 'desenhando' || s.desenhista === 'eu' || s.denunciou) return;
       s.denunciou = true;
-      const quem = jogadores.filter(j => j.id !== s.desenhista).sort((a, b) => (b.id === 'eu') - (a.id === 'eu')).slice(0, 5);
-      quem.forEach((j, i) => depois(i * .6, () => msg(`⚠️ ${j.nome} denunciou! (${i + 1}/5)`, 'denuncia')));
-      depois(quem.length * .6, () => {
-        for (const [id, p] of Object.entries(s.ganhos)) jogadores.find(j => j.id === id).pontos -= p;
-        s.acertaram.clear(); avisar('tela', []);
-        encerrar('Turno cancelado!', 'cancelado');
-      });
-      atualizar();
+      for (const [id, p] of Object.entries(s.ganhos)) jogadores.find(j => j.id === id).pontos -= p;
+      s.acertaram.clear(); avisar('tela', []);
+      encerrar('Turno pulado!', 'cancelado');
     },
   };
   return {
@@ -1181,7 +1220,7 @@ document.querySelectorAll('.fecharD').forEach(b => b.onclick = () => { $('dCriar
 
 function listarSalas() {
   const lista = $('lista');
-  if (!online) return lista.replaceChildren(el('div', 'No modo teste não há outras salas.', 'vazio'));
+  if (!online) return lista.replaceChildren(el('div', 'Não há outras salas neste modo.', 'vazio'));
   lista.replaceChildren(el('div', 'Procurando...', 'vazio'));
   socket.emit('listar', salas => {
     if (!Array.isArray(salas) || !salas.length) return lista.replaceChildren(el('div', 'Nenhuma sala aberta agora. Que tal criar uma?', 'vazio'));
@@ -1511,9 +1550,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) gamep
 /* Versão publicada sem servidor: só o modo solo contra robôs. */
 if (!online && location.protocol.startsWith('http')) { $('criar').classList.add('hide'); $('achar').classList.add('hide'); }
 
-$('previa').classList.toggle('hide', online);
-$('previa').onclick = () => { nome = $('nome').value.trim() || 'Jogador'; mostrarInicio(false); socket.emit('previa', { nome, avatar }); };
-$('modo').textContent = online ? 'Salas públicas · até 8 jogadores' : 'Modo teste: os outros jogadores são robôs e não enxergam seu desenho de verdade.';
+$('modo').textContent = online ? 'Salas públicas · até 8 jogadores' : 'Você joga contra o computador.';
 trocarAvatar(0);
 document.querySelectorAll('.som').forEach(b => b.onclick = () => { mudo = !mudo; try { localStorage.setItem('kruujMudo', mudo ? '1' : '0'); } catch {} pintarSom(); ligarSom(); setTimeout(() => tocar('toque'), 60); });
 pintarSom();
