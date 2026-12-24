@@ -3,6 +3,10 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-23
+### Corrigido
+- Telas de "devorado" e de escolha de coruja ficavam coladas no topo; agora ficam centralizadas no celular e no computador.
+
 ## [2.0.0] - 2026-12-23
 ### Adicionado
 - Som de marimba nos cristais, com meio tom de diferença por cor, e sons próprios para eliminar rival, morte, cada poder, turbo e pódio.
