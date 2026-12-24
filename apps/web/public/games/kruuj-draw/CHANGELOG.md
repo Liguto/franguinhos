@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - 2026-12-24
+
+### Corrigido
+- Tela cortada em janelas deitadas (portal, computador e celular deitado): a partida agora cabe inteira, com o quadro ajustado à altura.
+
 ## [1.1.0] - 2026-12-23
 ### Adicionado
 - Adversários desenham com traços de pessoas reais (Quick, Draw!): 308 palavras, várias versões de cada.

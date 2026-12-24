@@ -2,7 +2,7 @@
 
 Jogo de desenhar e adivinhar, no estilo dos jogos de sala. Em cada rodada um jogador escolhe uma palavra e desenha; os outros tentam adivinhar o mais rápido possível. Quanto antes acertar, mais pontos.
 
-**Versão 1.1.0:** modo solo, contra o computador, que desenha (traços de pessoas do Quick, Draw!) e adivinha. O modo multiplayer com salas (criar, entrar por código) vem em uma próxima versão.
+**Versão 1.1.1:** modo solo, contra o computador, que desenha (traços de pessoas do Quick, Draw!) e adivinha. O modo multiplayer com salas (criar, entrar por código) vem em uma próxima versão.
 
 ## Como jogar
 - Digite seu apelido e toque em **Jogar!**.
