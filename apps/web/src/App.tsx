@@ -353,6 +353,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-2048': '/previews/kruuj-2048.mp4',
   'kruujio': '/previews/kruujio.mp4',
   'kruuj-defense': '/previews/kruuj-defense.mp4',
+  'kruuj-guardians-2': '/previews/kruuj-guardians-2.mp4',
   'kruuj-overdrive': '/previews/kruuj-overdrive.mp4',
   'kruuj-pizza-empire': '/previews/kruuj-pizza-empire.mp4',
   'kruuj-penalty': '/previews/kruuj-penalty.mp4',
@@ -387,7 +388,8 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-truco': '/previews/kruuj-truco.mp4',
   'kruuj-golden-memory': '/previews/kruuj-golden-memory.mp4',
   'memory-match': '/previews/memory-match.mp4',
-  'kruuj-word-search': '/previews/kruuj-word-search.mp4'
+  'kruuj-word-search': '/previews/kruuj-word-search.mp4',
+  'space-defense': '/previews/space-defense.mp4'
 };
 
 interface PokiGameCardProps {
@@ -2956,10 +2958,10 @@ export default function App() {
     },
     {
       title: 'KRUUJ OVERDRIVE',
-      subtitle: 'Acelere em neon arcade pelas ruas de Tóquio, Miami e Berlim em alta velocidade!',
-      tag: 'CORRIDA RETRÔ',
+      subtitle: '24 corridas pelo mundo: acelere pelo Rio, por Tóquio e por Berlim e conquiste as 4 copas!',
+      tag: 'CORRIDA 3D',
       slug: 'kruuj-overdrive',
-      bannerUrl: '/banners/kruuj-overdrive.png',
+      bannerUrl: '/banners/kruuj-overdrive.jpg',
       category: 'Arcade / Corrida'
     },
     {
@@ -2992,10 +2994,10 @@ export default function App() {
   const trendingFeaturedGames = [
     {
       title: 'KRUUJ.IO ARENA',
-      subtitle: 'Batalha frenética multiplayer na arena cósmica! Colete energia e domine o ranking.',
+      subtitle: 'Cresça, derrube rivais com seu rastro de penas e sobreviva aos 3 minutos.',
       tag: 'SUPER POPULAR',
       slug: 'kruujio',
-      bannerUrl: '/banners/kruujio.png',
+      bannerUrl: '/banners/kruujio.jpg',
       category: 'Ação / Arena IO'
     },
     {
@@ -3015,11 +3017,11 @@ export default function App() {
       category: 'Puzzle / Raciocínio'
     },
     {
-      title: 'KRUUJ 3D PENALTY',
-      subtitle: 'Sinta a tensão do futebol e cobre pênaltis com física 3D ultrarrealista!',
+      title: 'KRUUJ PENALTY CUP',
+      subtitle: 'Cobre, defenda e levante a taça em 6 campeonatos!',
       tag: 'MAIS JOGADO',
       slug: 'kruuj-penalty',
-      bannerUrl: '/icons/kruuj-penalty.png',
+      bannerUrl: '/banners/kruuj-penalty.jpg',
       category: 'Esporte / Futebol'
     }
   ];

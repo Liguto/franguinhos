@@ -3,6 +3,21 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-22
+### Adicionado
+- Uma música para cada zona (Solar, Odisseia, Nebulosa), trocando a cada 5 ondas, com variação no chefe.
+- Controles separados de volume de música e efeitos, lembrados no aparelho.
+- Arrastar o dedo em qualquer lugar da tela para mover a nave (o joystick continua).
+- Cerca de 1 segundo de proteção ao voltar da pausa.
+
+### Alterado
+- Efeitos sonoros refeitos e mais baixos que a música.
+- Textos e números maiores no placar e nos menus.
+- Novos banner, ícone e vídeo de prévia.
+
+### Corrigido
+- O jogo passa a avisar o KRUUJ SDK ao carregar, começar e parar.
+
 ## [1.0.0] - 2026-10-20
 ### Adicionado
 - Versão inicial homologada para publicação oficial na plataforma KRUUJ.
