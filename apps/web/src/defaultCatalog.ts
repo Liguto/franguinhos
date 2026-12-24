@@ -1097,6 +1097,27 @@ export   const defaultGamesCatalog: Game[] = [
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '51',
+      slug: 'kruuj-keyboard-runner',
+      title: 'KRUUJ Keyboard Runner',
+      description: 'Obby 3D em um mundo de teclado mecânico: corra, pule e desvie de slimes, buracos e letras que caem do céu. Treine no lobby, libere sete pistas, suba até o nível 100 e dispute corridas com amigos robôs.',
+      category: 'Arcade',
+      subcategories: ['Obstáculos', 'Plataforma', 'Corrida', 'Casual'],
+      tags: ['obby', 'parkour', 'corrida', 'teclado', 'obstaculos', '3d', 'kruuj', 'arcade'],
+      ageRating: 'Livre',
+      bannerUrl: '/banners/kruuj-keyboard-runner.jpg',
+      iconUrl: '/icons/kruuj-keyboard-runner.jpg',
+      prefixUrl: '/games/kruuj-keyboard-runner/',
+      version: '1.0.0',
+      controls: { mouse: true, teclado: true, toque: true, gamepad: false },
+      orientation: 'both',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
