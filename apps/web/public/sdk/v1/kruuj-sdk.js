@@ -18,6 +18,13 @@
         };
       }
     } catch (e) {}
+
+    // Dentro do portal a tela cheia é da plataforma: esconde os botões de tela cheia dos jogos
+    try {
+      var st = document.createElement('style');
+      st.textContent = '#btn-fullscreen,#rotate-hint .rot-fs,#rotfs,#fsh,.srow:has(#fs),.row:has(#seg-fs){display:none!important}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (e) {}
   }
 
   let isInitialized = false;

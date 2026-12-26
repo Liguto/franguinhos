@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.0.2] - 2026-12-26
+
+### Corrigido
+- Dentro do portal, o jogo não mostra mais o botão/aviso de tela cheia, que não funcionava (a tela cheia é da plataforma).
+
 ## [2.0.1] - 2026-12-24
 
 ### Corrigido
