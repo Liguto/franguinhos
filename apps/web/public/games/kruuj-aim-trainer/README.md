@@ -1,6 +1,6 @@
 # KRUUJ Aim Trainer
 
-Treino de mira em 3D (HTML5, arquivo único) com carreira, patentes, armas e cenários.
+Treino de mira em 3D (HTML5) com carreira, patentes, armas e cenários.
 
 ## Controles
 - **Computador:** mouse mira e gira a câmera; clique esquerdo atira; botão direito aproxima a mira (luneta no rifle de precisão); **R** recarrega; **ESC** ou **P** pausa.

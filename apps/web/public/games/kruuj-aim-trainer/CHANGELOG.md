@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.2] - 2026-12-26
+
+### Corrigido
+- Dentro do portal, o jogo não mostra mais o botão/aviso de tela cheia, que não funcionava (a tela cheia é da plataforma).
+
+## [2.0.1] - 2026-12-24
+
+### Corrigido
+- O motor 3D (three.js) e as fontes agora vêm junto com o jogo: ele não depende mais de servidores de fora para abrir.
+
 ## 2.0.0
 - Correção do travamento na tela de carregamento (loader opcional e com tempo limite).
 - Novo mundo 3D: estande, galpão, sítio e campo de longa distância.

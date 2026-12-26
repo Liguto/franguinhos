@@ -389,7 +389,8 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-golden-memory': '/previews/kruuj-golden-memory.mp4',
   'memory-match': '/previews/memory-match.mp4',
   'kruuj-word-search': '/previews/kruuj-word-search.mp4',
-  'space-defense': '/previews/space-defense.mp4'
+  'space-defense': '/previews/space-defense.mp4',
+  'kruuj-keyboard-runner': '/previews/kruuj-keyboard-runner.mp4'
 };
 
 interface PokiGameCardProps {
@@ -1505,6 +1506,44 @@ export default function App() {
     return () => {
       document.body.classList.remove('playing-game-mode');
       document.documentElement.classList.remove('playing-game-mode');
+    };
+  }, [view, selectedGame, isMobileMode, isMobileFullscreen]);
+
+  // --- Tela do jogo no celular segue a área realmente visível ---
+  // Ao entrar em tela cheia ou girar, alguns celulares informam a altura (100dvh) antes de ela
+  // estar certa e o jogo fica deslocado, com os botões de baixo cortados. Mede de novo e ajusta.
+  useEffect(() => {
+    if (!(view === 'playing' && selectedGame && isMobileMode && isMobileFullscreen)) return;
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+    const timers: number[] = [];
+    const apply = () => {
+      if (!vv || vv.scale > 1.01) return;
+      root.style.setProperty('--kvv-top', `${vv.offsetTop}px`);
+      root.style.setProperty('--kvv-left', `${vv.offsetLeft}px`);
+      root.style.setProperty('--kvv-width', `${vv.width}px`);
+      root.style.setProperty('--kvv-height', `${vv.height}px`);
+    };
+    const remeasure = () => {
+      timers.splice(0).forEach(clearTimeout);
+      window.scrollTo(0, 0);
+      apply();
+      [100, 300, 700, 1500].forEach(ms => timers.push(window.setTimeout(apply, ms)));
+    };
+    remeasure();
+    vv?.addEventListener('resize', apply);
+    vv?.addEventListener('scroll', apply);
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('orientationchange', remeasure);
+    document.addEventListener('fullscreenchange', remeasure);
+    return () => {
+      timers.forEach(clearTimeout);
+      vv?.removeEventListener('resize', apply);
+      vv?.removeEventListener('scroll', apply);
+      window.removeEventListener('resize', remeasure);
+      window.removeEventListener('orientationchange', remeasure);
+      document.removeEventListener('fullscreenchange', remeasure);
+      ['--kvv-top', '--kvv-left', '--kvv-width', '--kvv-height'].forEach(p => root.style.removeProperty(p));
     };
   }, [view, selectedGame, isMobileMode, isMobileFullscreen]);
 
