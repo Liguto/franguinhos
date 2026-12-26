@@ -1519,7 +1519,7 @@ window.kruujWatch = { seen: false, gone: false, booted: 0, shown: function () { 
     /* celular: pede para girar; deitado, um toque abre em tela cheia (o navegador exige o toque) */
     function gate() {
       const mob = coarse() && touchMode(), portrait = mob && g.innerHeight > g.innerWidth;
-      const kind = portrait ? 'rotate' : mob && !fsAsked && !fsEl() && fsReq() ? 'full' : '';
+      const kind = portrait ? 'rotate' : mob && g.self === g.top && !fsAsked && !fsEl() && fsReq() ? 'full' : '';
       root.classList.toggle('touch', touchMode());
       if (portrait && (S.phase === 'playing' || S.phase === 'countdown')) pause('pTouch');
       const el = q('.ka-gate'), id = kind + lang;

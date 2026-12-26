@@ -8409,3 +8409,24 @@ html, body {
 .kruuj-party-btn-leave-link:hover {
   color: #ef4444;
 }
+
+/* Celular: o palco do jogo ocupa exatamente a área visível (medida em App.tsx) */
+@media (max-width: 768px), (pointer: coarse) {
+  #game-fullscreen-target.mobile-fullscreen-active {
+    top: var(--kvv-top, 0px) !important;
+    left: var(--kvv-left, 0px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: var(--kvv-width, 100%) !important;
+    height: var(--kvv-height, 100%) !important;
+    max-width: none !important;
+    max-height: none !important;
+  }
+
+  #game-fullscreen-target.mobile-fullscreen-active .poki-stage-iframe-container,
+  #game-fullscreen-target.mobile-fullscreen-active .poki-stage-iframe-container iframe {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+  }
+}
