@@ -196,7 +196,7 @@ export const REAL_18_GAMES = [
   {
     title: 'KRUUJ ORBIT',
     slug: 'kruuj-orbit',
-    description: 'Salte entre órbitas planetárias com a física da coruja cósmica. Toque para se soltar e capture o campo gravitacional do próximo planeta!',
+    description: 'Salte de planeta em planeta fugindo do buraco negro! Toque para se soltar, mire na estrela dourada para ganhar turbo e atravesse cinco zonas do espaço.',
     category: 'Arcade',
     subcategories: 'Arcade,Gravidade,Espaço,One-Touch',
     tags: 'orbit,kruuj,espaco,arcade,gravidade,corujas,salto,kids',
@@ -204,7 +204,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-orbit.jpg',
     iconUrl: '/icons/kruuj-orbit.jpg',
     prefixUrl: '/games/kruuj-orbit/',
-    version: '1.0.0',
+    version: '2.0.0',
     mouse: true,
     teclado: true,
     toque: true,
