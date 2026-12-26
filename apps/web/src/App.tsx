@@ -390,7 +390,9 @@ const GAME_PREVIEWS: Record<string, string> = {
   'memory-match': '/previews/memory-match.mp4',
   'kruuj-word-search': '/previews/kruuj-word-search.mp4',
   'space-defense': '/previews/space-defense.mp4',
-  'kruuj-keyboard-runner': '/previews/kruuj-keyboard-runner.mp4'
+  'kruuj-keyboard-runner': '/previews/kruuj-keyboard-runner.mp4',
+  'kruuj-baby-music': '/previews/kruuj-baby-music.mp4',
+  'kruuj-baby-train': '/previews/kruuj-baby-train.mp4',
 };
 
 interface PokiGameCardProps {
