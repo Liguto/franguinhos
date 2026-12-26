@@ -110,3 +110,7 @@ Composição original deste projeto, sintetizada no navegador. Sem arquivos de �
 - O verso das cartas é um medalhão dourado derivado do mascote Kruuj (cor alterada). Confirmar que a marca autoriza essa variação.
 - Confirmar a titularidade da Kruuj sobre logo, mascote e tela de carregamento.
 - Os banners e o ícone usam o logo e o mascote oficiais de `apps/web/public/`, sem alteração de cor ou proporção (o mascote é enquadrado em um medalhão).
+
+## Capa e ícone do portal (2026-12-26)
+
+Ilustração gerada no Google Gemini pelo proprietário da Kruuj, a partir de telas do próprio jogo, com montagem (selo, logo e título) pelo estúdio. Confirmar os termos de uso comercial do gerador antes de campanhas pagas.
