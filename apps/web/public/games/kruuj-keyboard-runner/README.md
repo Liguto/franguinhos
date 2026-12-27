@@ -25,5 +25,6 @@ Funciona em paisagem e retrato. Paisagem é a recomendada.
 
 ## Técnica
 - `index.html` + `three.min.js` (biblioteca 3D local).
+- Tela de carregamento oficial: `/sdk/v1/kruuj-loader.js`, fornecida pelo portal.
 - Progresso salvo no navegador (`localStorage`).
 - SDK Kruuj: `init`, `gameLoadingFinished`, `gameplayStart`, `gameplayStop`. O jogo funciona sem o SDK.

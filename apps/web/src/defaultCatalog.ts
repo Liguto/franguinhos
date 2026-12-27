@@ -1068,7 +1068,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruuj-keyboard-runner.jpg',
       iconUrl: '/icons/kruuj-keyboard-runner.jpg',
       prefixUrl: '/games/kruuj-keyboard-runner/',
-      version: '1.0.0',
+      version: '1.0.1',
       controls: { mouse: true, teclado: true, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',

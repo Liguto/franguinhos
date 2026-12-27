@@ -6,6 +6,7 @@
 <title>Kruuj Keyboard Runner</title>
 <meta name="description" content="Obby 3D em um mundo de teclado mecânico: treine no lobby, suba de nível e dispute pistas com robôs.">
 <script async src="/sdk/v1/kruuj-sdk.js"></script>
+<script src="/sdk/v1/kruuj-loader.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#12163a;font-family:system-ui,sans-serif;color:#f1f1f7;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1016,10 +1017,18 @@ function desenhar(dt){
 camera.position.set(0,7,P.z+9);mascarar(dados.mascara);pinta();hud();
 let ant=performance.now(),acum=0;
 let sdkPronto=false,sdkJogando=false;
-function sdk(){const k=window.KruujSDK;if(!k)return;if(!sdkPronto){sdkPronto=true;k.init().then(()=>k.gameLoadingFinished()).catch(()=>{})}
+function sdk(){const k=window.KruujSDK;if(!k)return;if(!sdkPronto){sdkPronto=true;k.init().catch(()=>{});if(!window.KruujLoader)k.gameLoadingFinished()}
   const j=rodando&&!document.hidden;if(j!==sdkJogando){sdkJogando=j;j?k.gameplayStart():k.gameplayStop()}}
 document.addEventListener('visibilitychange',sdk);
+// tela de carregamento oficial da Kruuj (só existe dentro do portal); ela avisa o fim do carregamento
+let telaCarga=!!window.KruujLoader,desenhou=false;
+if(window.KruujLoader){KruujLoader.start({gameName:'Keyboard Runner',tagline:'Aqueça os dedos, a coruja já está chegando.',
+  tips:[matchMedia('(pointer:coarse)').matches?'Toque em PULAR duas vezes para o pulo duplo.':'Aperte espaço duas vezes para o pulo duplo.','Ande e treine nas esteiras para subir de nível.','Níveis mais altos liberam pistas e itens.','Adicione um robô como amigo para levá-lo às corridas.'],
+  onComplete(){telaCarga=false;window.KruujSDK?.gameLoadingFinished()}});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>KruujLoader.finish()))}
 function quadro(agora){sdk();
+  // o jogo não é redesenhado atrás da tela de carregamento, para ela andar solta em aparelho fraco
+  if(telaCarga&&desenhou){ant=agora;requestAnimationFrame(quadro);return}desenhou=true;
   const dt=Math.min(.1,(agora-ant)/1000);ant=agora;
   acum+=dt;while(acum>=1/120){atualizar(1/120);acum-=1/120}desenhar(dt);
   requestAnimationFrame(quadro);
