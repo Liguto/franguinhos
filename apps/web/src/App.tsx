@@ -396,6 +396,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-keyboard-runner': '/previews/kruuj-keyboard-runner.mp4',
   'kruuj-baby-music': '/previews/kruuj-baby-music.mp4',
   'kruuj-baby-train': '/previews/kruuj-baby-train.mp4',
+  'kruuj-ninja': '/previews/kruuj-ninja.mp4',
 };
 
 interface PokiGameCardProps {

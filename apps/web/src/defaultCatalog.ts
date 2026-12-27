@@ -1076,6 +1076,27 @@ export   const defaultGamesCatalog: Game[] = [
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '53',
+      slug: 'kruuj-ninja',
+      title: 'Kruuj Ninja',
+      description: 'Corte as frutas com o dedo em uma barraca na praia e fuja das bombas. Passe de fase ganhando estrelas, faça combos, pegue a maçã dourada e libere conquistas e lâminas novas.',
+      category: 'Arcade',
+      subcategories: ['Habilidade', 'Casual', 'Ação'],
+      tags: ['ninja', 'frutas', 'cortar', 'combo', 'fases', 'praia', 'kruuj', 'arcade'],
+      ageRating: 'Livre',
+      bannerUrl: '/banners/kruuj-ninja.jpg',
+      iconUrl: '/icons/kruuj-ninja.jpg',
+      prefixUrl: '/games/kruuj-ninja/',
+      version: '1.0.0',
+      controls: { mouse: true, teclado: false, toque: true, gamepad: false },
+      orientation: 'both',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
