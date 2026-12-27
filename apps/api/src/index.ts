@@ -11,6 +11,7 @@ import { analyticsRouter } from './routes/analytics';
 import { userRouter } from './routes/user';
 import { lobbyRouter } from './routes/lobby';
 import { syncDatabaseWithCatalog } from './catalogSync';
+import { ensureAccountTable } from './services/accountStore';
 
 // Carregar variáveis de ambiente
 dotenv.config();
@@ -69,4 +70,5 @@ app.listen(PORT, () => {
   console.log(`   Health check disponível em http://localhost:${PORT}/health`);
   // Sincroniza jogos oficiais no Supabase PostgreSQL de forma idempotente e segura
   syncDatabaseWithCatalog();
+  ensureAccountTable();
 });

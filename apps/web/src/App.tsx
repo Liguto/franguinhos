@@ -14,6 +14,7 @@ import { DevelopersModal } from './developers/DevelopersModal';
 import { DevelopersPage } from './developers/DevelopersPage';
 import { defaultGamesCatalog, Game, isMultiplayerGame } from './defaultCatalog';
 import { HomeHero, HomeSpotlight, HomeTrending, HomeSidebar } from './Home';
+import { AuthPanel, AccountSecurity, resetToken } from './Auth';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
 const publishedCatalog = defaultGamesCatalog.filter(g => g.statusEditorial === 'publicado');
@@ -857,7 +858,10 @@ export default function App() {
   const [parentGateMode, setParentGateMode] = useState<'unlock' | 'exit'>('unlock');
   const [parentGateError, setParentGateError] = useState<boolean>(false);
   const [isScreenLocked, setIsScreenLocked] = useState<boolean>(false);
-  const [accountSubView, setAccountSubView] = useState<'menu' | 'history'>('menu');
+  const [accountSubView, setAccountSubView] = useState<'menu' | 'history' | 'security'>('menu');
+  // link de redefinição de senha recebido por e-mail
+  const [resetPending, setResetPending] = useState<boolean>(Boolean(resetToken));
+  useEffect(() => { if (resetToken) setShowAuthModal(true); }, []);
   const wakeLockRef = useRef<any>(null);
   const lastCommercialTimeRef = useRef<number>(0);
 
@@ -883,10 +887,6 @@ export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [usernameInput, setUsernameInput] = useState<string>('');
-  const [passwordInput, setPasswordInput] = useState<string>('');
-  const [recoveryPhrase, setRecoveryPhrase] = useState<string>('');
-  const [authError, setAuthError] = useState<string>('');
 
   // Favoritos
   const [favorites, setFavorites] = useState<string[]>([]); // Array de IDs de jogos
@@ -2198,55 +2198,6 @@ export default function App() {
     }
   };
 
-  // Auth Submit
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    setRecoveryPhrase('');
-
-    if (!usernameInput || !passwordInput) {
-      setAuthError('Preencha todos os campos.');
-      return;
-    }
-
-    try {
-      const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          username: usernameInput, 
-          password: passwordInput,
-          agePreference: agePreference === 'educacional' ? 'educacional' : agePreference === 'terceira_idade' ? 'terceira_idade' : 'sem_preferencia'
-        })
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setUser(data.user);
-        setToken(data.token);
-        localStorage.setItem('arcade_user', JSON.stringify(data.user));
-        localStorage.setItem('arcade_token', data.token);
-        
-        if (authMode === 'register') {
-          // Gerar código de recuperação único e exibir ao usuário
-          const mockPhrase = `REC-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-          setRecoveryPhrase(mockPhrase);
-        } else {
-          setShowAuthModal(false);
-          setUsernameInput('');
-          setPasswordInput('');
-        }
-      } else {
-        setAuthError(data.error || 'Ocorreu um erro.');
-      }
-    } catch (err) {
-      console.error('Erro de conexão:', err);
-      setAuthError('Não foi possível conectar ao servidor da nuvem. O serviço pode estar acordando (Render Free leva ~30s), por favor tente novamente em instantes.');
-    }
-  };
-
   const handleLogout = () => {
     setUser(null);
     setToken(null);
@@ -3449,9 +3400,14 @@ export default function App() {
 
                     <div className="flex items-center gap-2">
                       {user ? (
+                        <>
+                        <button type="button" className="kruuj-profile-action-btn login" onClick={() => { setAccountSubView('security'); setShowAuthModal(true); }}>
+                          <span>🔑 Senha e e-mail</span>
+                        </button>
                         <button className="kruuj-profile-action-btn logout" onClick={handleLogout}>
                           <LogOut className="w-3.5 h-3.5" /> <span>Sair</span>
                         </button>
+                        </>
                       ) : (
                         <button className="kruuj-profile-action-btn login" onClick={() => { setAuthMode('login'); setShowAuthModal(true); }}>
                           <LogIn className="w-3.5 h-3.5" /> <span>Entrar</span>
@@ -3689,6 +3645,9 @@ export default function App() {
                   </h2>
                   <p className="text-xs text-gray-300">
                     O KRUUJ está em conformidade total com a Lei Geral de Proteção de Dados (LGPD) e o Estatuto da Criança e do Adolescente (ECA).
+                  </p>
+                  <p className="text-xs text-gray-400 leading-relaxed">
+                    <strong>Contas:</strong> jogar não exige cadastro. Quem cria uma conta informa apelido, e-mail e senha (guardada só como código irreversível), ou entra com o Google, do qual recebemos apenas o e-mail e um identificador. O e-mail é usado para acesso e recuperação de senha. Menores de 18 anos precisam da autorização de um responsável. Para corrigir ou excluir seus dados, escreva para kruujgames@gmail.com.
                   </p>
                   <p className="text-xs text-gray-400">
                     Não coletamos dados biométricos, endereço, documentos pessoais ou números de telefone de jogadores.
@@ -5205,26 +5164,26 @@ export default function App() {
         <div className="modal-backdrop">
           <div className="glass-panel modal-content auth-modal-card relative">
             <button 
-              className="absolute top-5 right-5 text-gray-400 hover:text-white p-1 rounded-full hover:bg-white/5 transition"
-              onClick={() => { setShowAuthModal(false); setAuthError(''); setRecoveryPhrase(''); }}
+              className="auth-close"
+              aria-label="Fechar"
+              onClick={() => { setShowAuthModal(false); setAccountSubView('menu'); }}
             >
               <X className="w-5 h-5" />
             </button>
 
-            {user ? (
+            {user && !resetPending ? (
               <div className="space-y-6 text-center select-none animate-[fadeInUp_0.4s_ease-out_forwards]">
-                {accountSubView === 'menu' ? (
+                {accountSubView === 'security' ? (
+                  <AccountSecurity
+                    token={token || localStorage.getItem('arcade_token') || ''}
+                    email={(user as any).email || ''}
+                    onSaved={saved => { setUser(saved); localStorage.setItem('arcade_user', JSON.stringify(saved)); }}
+                    onBack={() => { setShowAuthModal(false); setAccountSubView('menu'); }}
+                  />
+                ) : accountSubView === 'menu' ? (
                   <>
                     <div className="flex flex-col items-center justify-center text-center">
-                      <div 
-                        style={{ 
-                          fontSize: '3rem',
-                          filter: 'drop-shadow(0 0 20px rgba(139, 92, 246, 0.4))',
-                          animation: 'float 4s ease-in-out infinite'
-                        }}
-                      >
-                        🦉
-                      </div>
+                      <img className="auth-owl-account" src="/auth/coruja-ola.webp" alt="" />
                       <h3 className="text-xl font-black text-white uppercase tracking-wider mt-3" style={{ fontFamily: "'Space Grotesk', 'Outfit', sans-serif" }}>
                         Menu da <span className="text-pink-500">sua Conta</span>
                       </h3>
@@ -5282,6 +5241,13 @@ export default function App() {
                         style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%)', color: '#fff', border: 'none' }}
                       >
                         📜 Meu Histórico de Jogos
+                      </button>
+
+                      <button
+                        className="btn-secondary w-full justify-center rounded-xl py-3 font-extrabold"
+                        onClick={() => setAccountSubView('security')}
+                      >
+                        🔑 Senha e e-mail
                       </button>
 
                       {/* Se for Super Admin, exibe o link direto para a Área Administrativa */}
@@ -5383,111 +5349,19 @@ export default function App() {
                   </>
                 )}
               </div>
-            ) : recoveryPhrase ? (
-              <div className="space-y-6 text-center">
-                <div className="w-16 h-16 bg-green-950/40 border border-green-500/30 rounded-full flex items-center justify-center mx-auto text-green-400">
-                  <Shield className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-extrabold text-green-400">Conta Criada com Segurança!</h3>
-                <p className="text-xs text-gray-400 leading-relaxed">
-                  Não solicitamos e-mail obrigatório de conformidade com nossa política de privacidade. Guarde seu **Código de Recuperação** abaixo. Ele é o único meio de recuperar seu acesso se esquecer a senha:
-                </p>
-                <div className="p-3 bg-black/60 rounded-lg border border-white/5 font-mono text-sm text-cyan-400 select-all font-bold">
-                  {recoveryPhrase}
-                </div>
-                <button 
-                  className="btn-primary w-full justify-center rounded-xl py-3 font-extrabold"
-                  onClick={() => { setShowAuthModal(false); setRecoveryPhrase(''); setUsernameInput(''); setPasswordInput(''); }}
-                >
-                  Concluído
-                </button>
-              </div>
             ) : (
-              <form onSubmit={handleAuthSubmit} className="space-y-5">
-                
-                {/* Cabeçalho do Cartão de Autenticação */}
-                <div className="flex flex-col items-center justify-center text-center select-none mb-2">
-                  <div 
-                    style={{ 
-                      fontSize: '3rem',
-                      filter: 'drop-shadow(0 0 15px rgba(139, 92, 246, 0.4))'
-                    }}
-                  >
-                    🦉
-                  </div>
-                  <h2 className="text-md font-black text-white tracking-widest uppercase mt-2" style={{ fontFamily: "'Space Grotesk', 'Outfit', sans-serif" }}>
-                    KRUUJ <span className="text-pink-500">Play</span>
-                  </h2>
-                </div>
-
-                {/* Seletor Segmentado de Abas Premium */}
-                <div className="flex bg-black/40 p-1 rounded-full border border-white/5 mb-6 max-w-[280px] mx-auto">
-                  <button
-                    type="button"
-                    className={`flex-1 text-center py-1.5 rounded-full text-xs font-black transition-all ${authMode === 'login' ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.3)]' : 'text-gray-400 hover:text-white'}`}
-                    onClick={() => { setAuthMode('login'); setAuthError(''); }}
-                  >
-                    Fazer Login
-                  </button>
-                  <button
-                    type="button"
-                    className={`flex-1 text-center py-1.5 rounded-full text-xs font-black transition-all ${authMode === 'register' ? 'bg-cyan-500 text-black shadow-[0_0_12px_rgba(0,240,255,0.3)]' : 'text-gray-400 hover:text-white'}`}
-                    onClick={() => { setAuthMode('register'); setAuthError(''); }}
-                  >
-                    Criar Conta
-                  </button>
-                </div>
-
-                {authError && (
-                  <div className="p-3 rounded-lg bg-red-950/30 border border-red-500/20 text-xs text-red-400 flex items-center gap-2 text-left">
-                    <ShieldAlert className="w-4 h-4 shrink-0" />
-                    <span>{authError}</span>
-                  </div>
-                )}
-
-                <div className="space-y-4">
-                  <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block">Nome de Usuário:</label>
-                    <div className="relative flex items-center">
-                      <User className="absolute left-3 w-4 h-4 text-cyan-400" />
-                      <input 
-                        type="text" 
-                        className="input-field pl-10" 
-                        placeholder="Seu apelido único de jogador" 
-                        value={usernameInput}
-                        onChange={(e) => setUsernameInput(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider block">Senha de Acesso:</label>
-                    <div className="relative flex items-center">
-                      <Lock className="absolute left-3 w-4 h-4 text-cyan-400" />
-                      <input 
-                        type="password" 
-                        className="input-field pl-10" 
-                        placeholder="Sua senha secreta" 
-                        value={passwordInput}
-                        onChange={(e) => setPasswordInput(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {authMode === 'register' && (
-                  <div className="p-3 rounded-lg bg-cyan-950/20 border border-cyan-500/10 text-[10px] text-gray-400 leading-relaxed text-left flex gap-2">
-                    <Shield className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                    <span>🔒 <strong>Privacidade Garantida</strong>: Sua senha é armazenada com criptografia de hash irreversível. Não coletamos e-mails de acordo com as diretrizes da LGPD e do ECA.</span>
-                  </div>
-                )}
-
-                <button type="submit" className="btn-primary w-full justify-center font-black py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-black shadow-[0_4px_15px_rgba(0,240,255,0.2)] hover:shadow-[0_4px_25px_rgba(0,240,255,0.45)] mt-4">
-                  {authMode === 'login' ? 'Conectar ao Portal' : 'Registrar Minha Conta'}
-                </button>
-              </form>
+              <AuthPanel
+                mode={authMode}
+                onModeChange={m => { setAuthMode(m); setResetPending(false); }}
+                agePreference={agePreference}
+                onAuth={(authUser, authToken) => {
+                  setUser(authUser);
+                  setToken(authToken);
+                  localStorage.setItem('arcade_user', JSON.stringify(authUser));
+                  localStorage.setItem('arcade_token', authToken);
+                  setShowAuthModal(false);
+                }}
+              />
             )}
           </div>
         </div>

@@ -255,3 +255,42 @@ export async function sendSubmissionEmail(data: SubmissionEmailData): Promise<bo
 
   return false;
 }
+
+// ---- E-mails para jogadores (recuperação de senha) ----
+// O remetente de teste do Resend só entrega para o dono da conta; por isso exige RESEND_FROM.
+export function canEmailUsers(): boolean {
+  return Boolean((process.env.RESEND_API_KEY && process.env.RESEND_FROM) || (process.env.SMTP_USER && process.env.SMTP_PASS));
+}
+
+export async function sendPasswordResetEmail(to: string, username: string, link: string): Promise<boolean> {
+  const subject = 'KRUUJ: redefinir sua senha';
+  const safeName = username.replace(/[<>&"]/g, '');
+  const html = `<div style="background:#0b1030;padding:32px;font-family:Arial,sans-serif;color:#f1f1f7;text-align:center">
+    <h2 style="margin:0 0 12px">KRUUJ</h2>
+    <p>Olá, ${safeName}! Recebemos um pedido para redefinir a sua senha.</p>
+    <p style="margin:28px 0"><a href="${link}" style="background:#8338fc;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:bold">Criar nova senha</a></p>
+    <p style="font-size:12px;color:#aab0d8">O link vale por 30 minutos e só funciona uma vez. Se você não pediu, ignore este e-mail.</p>
+  </div>`;
+  try {
+    if (process.env.RESEND_API_KEY && process.env.RESEND_FROM) {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.RESEND_FROM, to: [to], subject, html })
+      });
+      if (res.ok) return true;
+      console.warn('[Email] Resend recusou o e-mail de senha:', res.status);
+    }
+    if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+      const transporter = nodemailer.createTransport({
+        service: process.env.SMTP_SERVICE || 'gmail',
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+      });
+      await transporter.sendMail({ from: `"KRUUJ" <${process.env.SMTP_USER}>`, to, subject, html });
+      return true;
+    }
+  } catch (e: any) {
+    console.warn('[Email] Falha no e-mail de senha:', e.message);
+  }
+  return false;
+}
