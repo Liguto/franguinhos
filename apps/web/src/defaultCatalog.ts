@@ -1110,7 +1110,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruuj-yarn-sort.jpg',
       iconUrl: '/icons/kruuj-yarn-sort.jpg',
       prefixUrl: '/games/kruuj-yarn-sort/',
-      version: '1.0.0',
+      version: '1.0.1',
       controls: { mouse: true, teclado: false, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',

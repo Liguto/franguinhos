@@ -75,22 +75,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .duo em{font-style:normal;background:#f59a12;color:#fff;border-radius:12px 12px 0 0;padding:2px 14px;text-shadow:0 2px 0 #0005}
 .duo .btn{min-width:0;width:100%;font-size:19px;padding:4px}
 .row{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
-.track{width:220px;height:30px;border-radius:16px;background:#7a4a25;border:3px solid #f8e3bd;overflow:hidden;position:relative}
-.track i{display:block;height:100%;background:linear-gradient(#8fe61c,#3fae00)}
-.track.pc i{background:linear-gradient(#5fd4ff,#1f8fe6)}
-.track span{position:absolute;inset:0;font-size:15px;line-height:24px;text-shadow:0 2px 0 #0008}
+.medidor{width:220px;height:30px;border-radius:16px;background:#7a4a25;border:3px solid #f8e3bd;overflow:hidden;position:relative}
+.medidor i{display:block;height:100%;background:linear-gradient(#8fe61c,#3fae00)}
+.medidor.pc i{background:linear-gradient(#5fd4ff,#1f8fe6)}
+.medidor span{position:absolute;inset:0;font-size:15px;line-height:24px;text-shadow:0 2px 0 #0008}
 .art{width:min(230px,58vw);border:8px solid #2f95ec;border-radius:24px;box-shadow:0 0 50px #ffd93a88}
 .heart{width:min(200px,52vw);filter:drop-shadow(0 8px 12px #0009)}
 .sub{margin:0;font-size:17px;line-height:1.35;font-weight:600}
 .logo{width:100%;max-width:360px}
-#kl{position:fixed;inset:0;z-index:9;background:#eec096;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6vh 14px calc(4vh + env(safe-area-inset-bottom))}
-#kl .fundo{z-index:0}
-#kl .logo,.carga{position:relative;z-index:1}
-#kl .logo{width:min(360px,90vw,62vh)}
-.carga{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:20px;text-shadow:0 2px 0 #1c5a9c,0 0 6px #1c5a9c}
-.carga .track{width:min(280px,72vw)}
-.carga .track i{width:0;transition:width .1s}
-.carga .track span{text-align:center}
 @media (min-aspect-ratio:11/10){.home .logo{width:min(480px,40vw,58vh)}}
 .scr.home{height:100%;justify-content:space-between;padding:2vh 0 env(safe-area-inset-bottom);animation:none}
 .home .logo{width:min(340px,86vw,56vh)}
@@ -135,9 +127,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .estrelas i.off{filter:grayscale(1) brightness(.8);opacity:.5}
 .painel .art{width:min(180px,46vw);border:6px solid #b8743f;border-radius:16px;box-shadow:0 0 0 3px #e8b47c,0 6px 14px #0005}
 .painel .row{gap:6px}
-.painel .track{width:100%;flex:1;height:28px;background:#8a5228;border-color:#e8b47c}
-.painel .track span{color:var(--t);text-align:center}
-.painel>.track{flex:none;width:100%;height:28px}
+.painel .medidor{width:100%;flex:1;height:28px;background:#8a5228;border-color:#e8b47c}
+.painel .medidor span{color:var(--t);text-align:center}
+.painel>.medidor{flex:none;width:100%;height:28px}
 .painel .heart{width:min(150px,40vw)}
 .painel .duo .btn{width:100%;font-size:18px;border-width:0 16px;border-image-width:0 16px}
 .painel .duo em{background:#a8683a;color:var(--t)}
@@ -169,8 +161,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="toast" role="status"></div>
 <img id="bg" alt="" hidden>
 <div id="ov" hidden></div>
-<div id="kl"><img class="fundo" alt=""><img class="logo" alt="Yarn Sort"><div class="carga"><span>Carregando...</span><div class="track"><i></i><span>0%</span></div></div></div>
-<script>if(window.self!==window.top)document.getElementById('kl').style.display='none';</script>
+<script src="/sdk/v1/kruuj-loader.js"></script>
+<script>
+/* tela de carregamento oficial da Kruuj; sem ela (HTML solto) o jogo abre direto */
+window.klPronto=new Promise(ok=>{if(!window.KruujLoader)return ok(false);
+  KruujLoader.start({gameName:'Yarn Sort',tagline:'Desfie o bordado, carretel por carretel.',
+    tips:['Só os carretéis de cima podem ser escolhidos.','Cada carretel puxa a sua cor pela base do desenho.','Cuidado para não lotar as vagas.'],
+    onComplete:()=>ok(true)})});
+</script>
 <script>
 /*ENGINE*/
 const C={w:'#f6f1e8',k:'#3a3844',r:'#ee4b5e',p:'#ff8fc0',m:'#b8448c',o:'#ff8c2b',y:'#ffd93a',g:'#3fbf6a',G:'#22874a',b:'#2f9bf5',B:'#3a4fb0',c:'#a8ecd0',l:'#c3b2f7',v:'#8338fc',n:'#8a4f32',s:'#f2c999',a:'#a6dcff'};
@@ -662,7 +660,7 @@ function win(){
   const estrelas=Math.max(1,3-help),streak=save.streak;
   setTimeout(()=>show(painel('Muito bem!',`<div class="estrelas">${[0,1,2].map(i=>`<i class="${[1,0,2][i]<estrelas?'':'off'}"></i>`).join('')}</div>
     <img class="art" src="${art.toDataURL()}" alt="${L.name}">
-    <div class="row"><span>🔥 ${streak}</span><div class="track"><i style="width:${Math.min(100,streak/6*100)}%"></i><span>${streak>=6?'Bônus máximo x3':`x${mult()} · próximo: ${streak<3?'x2':'x3'}`}</span></div></div>
+    <div class="row"><span>🔥 ${streak}</span><div class="medidor"><i style="width:${Math.min(100,streak/6*100)}%"></i><span>${streak>=6?'Bônus máximo x3':`x${mult()} · próximo: ${streak<3?'x2':'x3'}`}</span></div></div>
     <button class="btn green" data-a="dbl">${I.video} Dobrar +${coins*2}</button><button class="btn orange" data-a="next">Próxima fase +${coins}</button>`),
     {dbl:async()=>{if(await ad('rewardedBreak')){save.coins+=coins;persist();hud()}close();start(n+1)},next}),1200);
 }
@@ -680,7 +678,7 @@ function noMoves(){
 }
 function defeat(){
   state='end';trilha('menu');const n=L.n,pc=Math.round(100*(1-left/L.total));save.lives=Math.max(0,save.lives-1);save.streak=0;regen();persist();hud();sfx.lose();
-  show(painel('Você perdeu!',`<div class="track pc"><i style="width:${pc}%"></i><span>${pc}%</span></div><div class="heart">${I.broken}</div>
+  show(painel('Você perdeu!',`<div class="medidor pc"><i style="width:${pc}%"></i><span>${pc}%</span></div><div class="heart">${I.broken}</div>
    <button class="btn green" data-a="re">Recomeçar</button><button class="btn wood" data-a="home">Início</button>`),{re:async()=>{close();await ad('commercialBreak');start(n)},home});
 }
 function settings(){
@@ -720,17 +718,13 @@ let prev=performance.now();
 function frame(t){const dt=Math.min(.05,(t-prev)/1000);prev=t;if(!document.hidden){update(dt);draw(dt)}musTick();giroTick(state==='play'&&performance.now()-lastPull<140);requestAnimationFrame(frame)}
 setInterval(()=>{if(save.lives<5)hud()},1000);
 function loading(done){
-  const kl=$('kl');if(window.self!==window.top){kl.style.display='none';return done()}
-  const[bg,lg]=kl.querySelectorAll('img'),bar=kl.querySelector('i'),pc=kl.querySelector('.track span');
-  lg.src=logo();let ready=false,p=0;bg.onload=bg.onerror=()=>ready=true;setFundo(bg);setTimeout(()=>ready=true,4000);
-  const step=()=>{p=Math.min(ready?1:.9,p+.04);bar.style.width=p*100+'%';pc.textContent=Math.round(p*100)+'%';
-    if(p<1)requestAnimationFrame(step);else{kl.style.display='none';done()}};
-  step();
+  const fundo=new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;setFundo(i);setTimeout(ok,4000)});
+  fundo.then(()=>{window.KruujLoader&&KruujLoader.finish();return window.klPronto}).then(done);
 }
 function boot(){
   const fonts=document.fonts?Promise.race([document.fonts.load('800 40px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
   sdk('init');boosters();hud();layout();
-  fonts.catch(()=>{}).then(()=>loading(()=>{sdk('gameLoadingFinished');home();requestAnimationFrame(frame)}));
+  fonts.catch(()=>{}).then(()=>loading(oficial=>{if(!oficial)sdk('gameLoadingFinished');home();requestAnimationFrame(frame)}));
 }
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 

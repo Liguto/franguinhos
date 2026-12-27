@@ -1236,7 +1236,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-yarn-sort.jpg',
     iconUrl: '/icons/kruuj-yarn-sort.jpg',
     prefixUrl: '/games/kruuj-yarn-sort/',
-    version: '1.0.0',
+    version: '1.0.1',
     mouse: true,
     teclado: false,
     toque: true,
