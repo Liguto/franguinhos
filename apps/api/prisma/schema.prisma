@@ -133,3 +133,12 @@ model UserPlayHistory {
 
   @@unique([userId, gameSlug])
 }
+
+// Dados de acesso por e-mail/Google. Tabela separada de User; criada também no início da API.
+model UserAccount {
+  userId        String   @id
+  email         String?  @unique
+  googleId      String?  @unique
+  emailVerified Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
