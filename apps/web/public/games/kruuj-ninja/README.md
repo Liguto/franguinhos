@@ -19,4 +19,4 @@ Retrato e paisagem (um fundo para cada uma).
 ## Kruuj SDK
 `init`, `gameLoadingFinished`, `gameplayStart`, `gameplayStop`, `commercialBreak` e `rewardedBreak` (continuar uma vez no clássico ou na fase). Funciona sem o SDK.
 
-Versão 1.0.0
+Versão 1.0.1
