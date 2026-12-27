@@ -3072,7 +3072,6 @@ export default function App() {
     }
   ];
 
-  const spotlightGames = noveltyGames.flatMap((g, i) => trendingFeaturedGames[i] ? [g, trendingFeaturedGames[i]] : [g]);
   const TRENDING_SLUGS = ['kruuj-snake-neon', 'kruujio', 'kruuj-penalty', 'kruuj-overdrive', 'rocket-rise', 'kruujdoku'];
   const scrollToCatalog = () => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
 
@@ -3343,7 +3342,8 @@ export default function App() {
                       {agePreference === 'geral' && !activeParty && (
                         <>
                           <HomeSpotlight
-                            items={spotlightGames}
+                            featured={trendingFeaturedGames}
+                            news={noveltyGames}
                             playLabel={t.playNow}
                             onPlay={slug => {
                               const game = games.find(g => g.slug === slug) || defaultGamesCatalog.find(g => g.slug === slug);
