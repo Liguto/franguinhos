@@ -17,6 +17,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- Google AdSense Oficial -->
+    <script>
+      // Área infantil trancada: nenhum pedido de anúncio
+      try {
+        if (localStorage.getItem("kruuj_kids_area")) {
+          var ads = (window.adsbygoogle = window.adsbygoogle || []);
+          ads.pauseAdRequests = 1;
+          ads.tag_for_child_directed_treatment = 1;
+        }
+      } catch (e) {}
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5671870305018368"
          crossorigin="anonymous"></script>
 
