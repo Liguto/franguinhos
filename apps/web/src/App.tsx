@@ -13,6 +13,7 @@ import { DirectAdModal } from './ads/DirectAdModal';
 import { DevelopersModal } from './developers/DevelopersModal';
 import { DevelopersPage } from './developers/DevelopersPage';
 import { defaultGamesCatalog, Game, isMultiplayerGame } from './defaultCatalog';
+import { HomeHero, HomeSpotlight, HomeTrending, HomeSidebar } from './Home';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
 const publishedCatalog = defaultGamesCatalog.filter(g => g.statusEditorial === 'publicado');
@@ -2822,6 +2823,10 @@ export default function App() {
       );
     }
 
+    if (agePreference === 'family') {
+      result = result.filter(g => isMultiplayerGame(g));
+    }
+
     // 2. Filtragem por Categoria
     if (activeCategory !== 'Tudo') {
       result = result.filter(g => {
@@ -3067,33 +3072,10 @@ export default function App() {
     }
   ];
 
-  // Funções de navegação dos novos banners duplos
-  const nextNovelty = () => setNoveltyIndex((prev) => (prev + 1) % noveltyGames.length);
-  const prevNovelty = () => setNoveltyIndex((prev) => (prev - 1 + noveltyGames.length) % noveltyGames.length);
+  const spotlightGames = noveltyGames.flatMap((g, i) => trendingFeaturedGames[i] ? [g, trendingFeaturedGames[i]] : [g]);
+  const TRENDING_SLUGS = ['kruuj-snake-neon', 'kruujio', 'kruuj-penalty', 'kruuj-overdrive', 'rocket-rise', 'kruujdoku'];
+  const scrollToCatalog = () => document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
 
-  const nextTrending = () => setTrendingIndex((prev) => (prev + 1) % trendingFeaturedGames.length);
-  const prevTrending = () => setTrendingIndex((prev) => (prev - 1 + trendingFeaturedGames.length) % trendingFeaturedGames.length);
-
-  // Auto-rotação inteligente com timers independentes (pausa quando o mouse está sobre o card)
-  useEffect(() => {
-    if (isNoveltyHovered) return;
-    const timer = setInterval(() => {
-      setNoveltyIndex((prev) => (prev + 1) % noveltyGames.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [isNoveltyHovered, noveltyGames.length]);
-
-  useEffect(() => {
-    if (isTrendingHovered) return;
-    const timer = setInterval(() => {
-      setTrendingIndex((prev) => (prev + 1) % trendingFeaturedGames.length);
-    }, 8500);
-    return () => clearInterval(timer);
-  }, [isTrendingHovered, trendingFeaturedGames.length]);
-
-  const featuredGames = noveltyGames;
-  const nextFeatured = nextNovelty;
-  const prevFeatured = prevNovelty;
 
   
   // Abre o Palco Poki em modo de PRÉ-VISUALIZAÇÃO (com o vídeo/banner e botão Play Now)
@@ -3279,13 +3261,16 @@ export default function App() {
       ) : (
         <main className="kruuj-main-stage">
           {['home', 'favorites', 'profile', 'details', 'privacy', 'terms', 'contact', 'report'].includes(view) ? (
-          <div className="kruuj-layout-framework">
+          <div className="kruuj-layout-framework kh-with-side">
+            <HomeSidebar
+              view={view}
+              onHome={() => { setView('home'); setSelectedGame(null); setSearchQuery(''); setAgePreference('geral'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+              onExplore={() => { setView('home'); setSelectedGame(null); setSearchQuery(''); setTimeout(scrollToCatalog, 60); }}
+              onFavorites={() => { setView('favorites'); setSelectedGame(null); }}
+              onProfile={() => { setView('profile'); setSelectedGame(null); }}
+            />
             {/* ÁREA DE CONTEÚDO PRINCIPAL KRUUJ (EXPANDIDO FULL-WIDTH) */}
             <div className="kruuj-content-body">
-              {consentOptions.advertising && view === 'home' && !searchQuery && agePreference !== 'bebes' && (
-                <div className="ad-slot-leaderboard"></div>
-              )}
-
               {/* VIEW: HOME */}
               {view === 'home' && (
                 <>
@@ -3353,251 +3338,24 @@ export default function App() {
                     </div>
                   ) : (
                     <>
-                      {/* 1. Seletor de Categorias (Públicos) em Pílulas 3D (No Topo da Home) */}
-                      <div className="kruuj-categories-grid">
-                        <div 
-                          className={`kruuj-cat-pill kruuj-cat-baby ${agePreference === 'bebes' ? 'active' : ''}`}
-                          onClick={() => setAgePreference(agePreference === 'bebes' ? 'geral' : 'bebes')}
-                        >
-                          <div className="kruuj-cat-icon">🐱</div>
-                          <span className="kruuj-cat-title">Bebês</span>
-                          <span className="kruuj-cat-sub">0 a 3 anos</span>
-                        </div>
+                      <HomeHero name={user?.username} audience={agePreference} onSelect={setAgePreference} />
 
-                        <div 
-                          className={`kruuj-cat-pill kruuj-cat-kids ${agePreference === 'educacional' ? 'active' : ''}`}
-                          onClick={() => setAgePreference(agePreference === 'educacional' ? 'geral' : 'educacional')}
-                        >
-                          <div className="kruuj-cat-icon">👦</div>
-                          <span className="kruuj-cat-title">Crianças</span>
-                          <span className="kruuj-cat-sub">4 a 12 anos</span>
-                        </div>
-
-                        <div 
-                          className={`kruuj-cat-pill kruuj-cat-play ${agePreference === 'geral' ? 'active' : ''}`}
-                          onClick={() => setAgePreference('geral')}
-                        >
-                          <div className="kruuj-cat-icon">🎮</div>
-                          <span className="kruuj-cat-title">Geral</span>
-                          <span className="kruuj-cat-sub">Todas as idades</span>
-                        </div>
-
-                        <div 
-                          className={`kruuj-cat-pill kruuj-cat-senior ${agePreference === 'terceira_idade' ? 'active' : ''}`}
-                          onClick={() => setAgePreference(agePreference === 'terceira_idade' ? 'geral' : 'terceira_idade')}
-                        >
-                          <div className="kruuj-cat-icon">👵</div>
-                          <span className="kruuj-cat-title">60+</span>
-                          <span className="kruuj-cat-sub">Mente ativa</span>
-                        </div>
-
-                        <div 
-                          className={`kruuj-cat-pill kruuj-cat-edu ${agePreference === 'edu' ? 'active' : ''}`}
-                          onClick={() => setAgePreference(agePreference === 'edu' ? 'geral' : 'edu')}
-                        >
-                          <div className="kruuj-cat-icon">🎓</div>
-                          <span className="kruuj-cat-title">Educativo</span>
-                          <span className="kruuj-cat-sub">Aprender jogando</span>
-                        </div>
-                      </div>
-
-                      {/* 2. Grid de Banners Duplos Oficiais: NOVIDADE DA SEMANA & EM ALTA (Apenas quando nenhum filtro de público estiver ativo) */}
-                      {agePreference === 'geral' && (
-                        <div className="kruuj-dual-banners-grid">
-                          {/* Banner 1: NOVIDADE DA SEMANA */}
-                          <div 
-                            className="kruuj-featured-banner-card kruuj-banner-novelty"
-                            style={{
-                              backgroundImage: `linear-gradient(to top, rgba(5, 11, 36, 0.96) 0%, rgba(5, 11, 36, 0.74) 48%, rgba(5, 11, 36, 0.2) 85%, rgba(5, 11, 36, 0.05) 100%), url('${noveltyGames[noveltyIndex]?.bannerUrl || '/banners/welcome.jpg'}')`,
+                      {agePreference === 'geral' && !activeParty && (
+                        <>
+                          <HomeSpotlight
+                            items={spotlightGames}
+                            playLabel={t.playNow}
+                            onPlay={slug => {
+                              const game = games.find(g => g.slug === slug) || defaultGamesCatalog.find(g => g.slug === slug);
+                              if (game) handlePlayGame(game);
                             }}
-                            onClick={() => {
-                              const cur = noveltyGames[noveltyIndex];
-                              const matched = games.find(g => g.slug === cur.slug) || defaultGamesCatalog.find(g => g.slug === cur.slug) || defaultGamesCatalog[0];
-                              handlePlayGame(matched);
-                            }}
-                            onMouseEnter={() => setIsNoveltyHovered(true)}
-                            onMouseLeave={() => setIsNoveltyHovered(false)}
-                          >
-                            {/* Vídeo de Preview com Reprodução Automática no Computador */}
-                            {GAME_PREVIEWS[noveltyGames[noveltyIndex]?.slug] && !isMobileMode && (
-                              <video
-                                key={`novelty-vid-${noveltyGames[noveltyIndex]?.slug}`}
-                                src={GAME_PREVIEWS[noveltyGames[noveltyIndex]?.slug]}
-                                autoPlay
-                                loop
-                                muted
-                                playsInline
-                                className="kruuj-banner-video-bg"
-                              />
-                            )}
-                            <div className="kruuj-banner-gradient-overlay" />
-
-                            <button 
-                              className="kruuj-featured-arrow-left"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                prevNovelty();
-                              }}
-                              title="Anterior"
-                            >
-                              <ChevronLeft className="w-4 h-4" />
-                            </button>
-
-                            <div className="kruuj-banner-top-row">
-                              <span className="kruuj-featured-badge kruuj-badge-novelty">
-                                <Sparkles className="w-3.5 h-3.5 text-cyan-300" /> {isMobileMode ? 'DESTAQUE' : 'NOVIDADE DA SEMANA'}
-                              </span>
-                              <span className="kruuj-banner-subtag">
-                                {noveltyGames[noveltyIndex]?.tag}
-                              </span>
-                            </div>
-
-                            <div className="kruuj-banner-card-body">
-                              <h3 className="kruuj-banner-card-title">
-                                {noveltyGames[noveltyIndex]?.title}
-                              </h3>
-                              <p className="kruuj-banner-card-desc">
-                                {noveltyGames[noveltyIndex]?.subtitle}
-                              </p>
-                            </div>
-
-                            {/* Botão Jogar Agora na Parte Inferior Direita do Banner */}
-                            <div className="kruuj-banner-center-action">
-                              <button 
-                                className="kruuj-featured-play-btn kruuj-play-btn-center"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const cur = noveltyGames[noveltyIndex];
-                                  const matched = games.find(g => g.slug === cur.slug) || defaultGamesCatalog.find(g => g.slug === cur.slug) || defaultGamesCatalog[0];
-                                  handlePlayGame(matched);
-                                }}
-                              >
-                                <Play className="w-3.5 h-3.5 fill-current" /> {t.playNow}
-                              </button>
-                            </div>
-
-                            <button 
-                              className="kruuj-featured-arrow-right"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                nextNovelty();
-                              }}
-                              title="Próximo"
-                            >
-                              <ChevronRight className="w-4 h-4" />
-                            </button>
-
-                            <div className="kruuj-featured-card-dots">
-                              {noveltyGames.map((_, i) => (
-                                <span 
-                                key={i} 
-                                className={`kruuj-dot ${noveltyIndex === i ? 'active' : ''}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setNoveltyIndex(i);
-                                }}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Banner 2: EM ALTA */}
-                        <div 
-                          className="kruuj-featured-banner-card kruuj-banner-trending"
-                          style={{
-                            backgroundImage: `linear-gradient(to top, rgba(5, 11, 36, 0.96) 0%, rgba(5, 11, 36, 0.74) 48%, rgba(5, 11, 36, 0.2) 85%, rgba(5, 11, 36, 0.05) 100%), url('${trendingFeaturedGames[trendingIndex]?.bannerUrl || '/banners/welcome.jpg'}')`,
-                          }}
-                          onClick={() => {
-                            const cur = trendingFeaturedGames[trendingIndex];
-                            const matched = games.find(g => g.slug === cur.slug) || defaultGamesCatalog.find(g => g.slug === cur.slug) || defaultGamesCatalog[0];
-                            handlePlayGame(matched);
-                          }}
-                          onMouseEnter={() => setIsTrendingHovered(true)}
-                          onMouseLeave={() => setIsTrendingHovered(false)}
-                        >
-                          {/* Vídeo de Preview com Reprodução Automática no Computador */}
-                          {GAME_PREVIEWS[trendingFeaturedGames[trendingIndex]?.slug] && !isMobileMode && (
-                            <video
-                              key={`trending-vid-${trendingFeaturedGames[trendingIndex]?.slug}`}
-                              src={GAME_PREVIEWS[trendingFeaturedGames[trendingIndex]?.slug]}
-                              autoPlay
-                              loop
-                              muted
-                              playsInline
-                              className="kruuj-banner-video-bg"
-                            />
-                          )}
-                          <div className="kruuj-banner-gradient-overlay" />
-
-                          <button 
-                            className="kruuj-featured-arrow-left"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              prevTrending();
-                            }}
-                            title="Anterior"
-                          >
-                            <ChevronLeft className="w-4 h-4" />
-                          </button>
-
-                          <div className="kruuj-banner-top-row">
-                            <span className="kruuj-featured-badge kruuj-badge-trending">
-                              <Flame className="w-3.5 h-3.5 text-orange-400" /> EM ALTA
-                            </span>
-                            <span className="kruuj-banner-subtag">
-                              {trendingFeaturedGames[trendingIndex]?.tag}
-                            </span>
-                          </div>
-
-                          <div className="kruuj-banner-card-body">
-                            <h3 className="kruuj-banner-card-title">
-                              {trendingFeaturedGames[trendingIndex]?.title}
-                            </h3>
-                            <p className="kruuj-banner-card-desc">
-                              {trendingFeaturedGames[trendingIndex]?.subtitle}
-                            </p>
-                          </div>
-
-                          {/* Botão Jogar Agora na Parte Inferior Direita do Banner */}
-                          <div className="kruuj-banner-center-action">
-                            <button 
-                              className="kruuj-featured-play-btn kruuj-play-btn-trending kruuj-play-btn-center"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                const cur = trendingFeaturedGames[trendingIndex];
-                                const matched = games.find(g => g.slug === cur.slug) || defaultGamesCatalog.find(g => g.slug === cur.slug) || defaultGamesCatalog[0];
-                                handlePlayGame(matched);
-                              }}
-                            >
-                              <Play className="w-3.5 h-3.5 fill-current" /> {t.playNow}
-                            </button>
-                          </div>
-
-                          <button 
-                            className="kruuj-featured-arrow-right"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              nextTrending();
-                            }}
-                            title="Próximo"
-                          >
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-
-                          <div className="kruuj-featured-card-dots">
-                            {trendingFeaturedGames.map((_, i) => (
-                              <span 
-                                key={i} 
-                                className={`kruuj-dot ${trendingIndex === i ? 'active' : ''}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setTrendingIndex(i);
-                                }}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      </div>
+                          />
+                          <HomeTrending
+                            games={TRENDING_SLUGS.map(slug => games.find(g => g.slug === slug)).filter((g): g is Game => Boolean(g))}
+                            onPlay={handlePlayGame}
+                            onSeeAll={scrollToCatalog}
+                          />
+                        </>
                       )}
 
                       {/* Se houver uma categoria específica selecionada (Baby, Kids, Family, 60+, Edu), exibe a lista filtrada */}
@@ -3606,7 +3364,8 @@ export default function App() {
                           <div className="kruuj-shelf-header" style={{ alignItems: 'center' }}>
                             <div>
                               <h3 className="kruuj-shelf-title" style={{ fontSize: '1.25rem' }}>
-                                {agePreference === 'bebes' && '🐱 Jogos para Bebês (0 a 3 anos)'}
+                                {agePreference === 'bebes' && '👶 Jogos para Bebês (0 a 3 anos)'}
+                                {agePreference === 'family' && '👨‍👩‍👧 Para jogar junto'}
                                 {agePreference === 'educacional' && '👦 Jogos Kids & Infantis (4 a 12 anos)'}
                                 {agePreference === 'terceira_idade' && `👵 ${t.audSenior}`}
                                 {agePreference === 'edu' && `🎓 ${t.audEdu}`}
@@ -3642,7 +3401,7 @@ export default function App() {
                           </div>
                         </section>
                       ) : (
-                        <div className="kruuj-poki-section">
+                        <div className="kruuj-poki-section" id="catalogo">
                           <div className="kruuj-poki-grid">
                             {getFilteredGames().map((game) => (
                               <PokiGameCard
