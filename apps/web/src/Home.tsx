@@ -57,13 +57,17 @@ const SpotCard: React.FC<SpotProps> = ({ label, items, playLabel, onPlay }) => {
   return (
     <div className="kh-spot" onClick={() => onPlay(item.slug)} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <img key={`bg-${item.slug}`} className="kh-spot-bg" src={item.bannerUrl} alt="" />
+      <div className="kh-spot-panel">
+        <span className="kh-spot-tag">{label}</span>
+        <button type="button" className="kh-spot-play" aria-label={`${playLabel}: ${item.title}`} onClick={e => { e.stopPropagation(); onPlay(item.slug); }}>
+          <Play className="w-3.5 h-3.5 fill-current" /> {playLabel}
+        </button>
+        <div className="kh-spot-nav">
+          <button type="button" className="kh-arrow" aria-label="Anterior" onClick={move(-1)}><ChevronLeft className="w-4 h-4" /></button>
+          <button type="button" className="kh-arrow" aria-label="Próximo" onClick={move(1)}><ChevronRight className="w-4 h-4" /></button>
+        </div>
+      </div>
       <img key={item.slug} className="kh-spot-art" src={item.bannerUrl} alt={item.title} />
-      <span className="kh-spot-tag">{label}</span>
-      <button type="button" className="kh-spot-play" aria-label={`${playLabel}: ${item.title}`} onClick={e => { e.stopPropagation(); onPlay(item.slug); }}>
-        <Play className="w-3.5 h-3.5 fill-current" /> {playLabel}
-      </button>
-      <button type="button" className="kh-arrow kh-arrow-left" aria-label="Anterior" onClick={move(-1)}><ChevronLeft className="w-4 h-4" /></button>
-      <button type="button" className="kh-arrow kh-arrow-right" aria-label="Próximo" onClick={move(1)}><ChevronRight className="w-4 h-4" /></button>
     </div>
   );
 };
