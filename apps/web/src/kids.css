@@ -1,0 +1,33 @@
+/* Área infantil trancada */
+.ka { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; color: #f1f1f7; font-family: 'Outfit', sans-serif;
+  background: #020e28 url('/home/fundo.jpg') center top / cover no-repeat; overscroll-behavior: none; user-select: none; }
+.ka-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: rgba(11, 16, 48, .94); border-bottom: 1px solid rgba(217, 212, 253, .16); }
+.ka-bar > img { height: 24px; width: 92px; object-fit: contain; object-position: left; }
+.ka-bar > span { font-weight: 900; font-size: 1.05rem; }
+.ka-bar button { display: flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 8px 15px; min-width: 92px; justify-content: center; color: #fff; font: 800 .88rem 'Outfit', sans-serif; cursor: pointer; }
+.ka-bar svg { width: 17px; height: 17px; }
+.ka-back { background: linear-gradient(135deg, #8338fc, #5b2fe0); }
+.ka-exit { background: rgba(217, 212, 253, .14); }
+.ka iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #000; }
+.ka main { flex: 1; overflow-y: auto; padding: 14px 16px 30px; }
+.ka-hello { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.ka-hello img { height: 108px; }
+.ka-hello h1 { font-size: 2rem; font-weight: 900; text-shadow: 0 4px 16px #020e28; }
+.ka-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; max-width: 1000px; margin: 14px auto 0; }
+.ka-grid button { display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 22px; cursor: pointer; background: #1a214c; color: #fff; border: 3px solid rgba(255, 255, 255, .22); box-shadow: 0 12px 24px rgba(0, 0, 0, .4); transition: transform .15s; }
+.ka-grid button:hover, .ka-grid button:active { transform: scale(1.04); }
+.ka-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.ka-grid span { padding: 9px 8px; font: 800 .92rem 'Outfit', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ka-gate { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 14px; background: rgba(2, 8, 28, .92); overflow-y: auto; }
+.ka-gate > div { position: relative; width: min(330px, 100%); text-align: center; padding: 20px; border-radius: 24px; background: #141b45; border: 1px solid rgba(217, 212, 253, .2); }
+.ka-gate-close { position: absolute; top: 10px; right: 10px; background: none; border: 0; color: #aab0d8; cursor: pointer; }
+.ka-gate h2 { font-size: 1.25rem; font-weight: 900; }
+.ka-gate p { font-size: .85rem; color: #b9bee6; margin-top: 4px; }
+.ka-gate strong { display: block; font-size: 2.2rem; margin: 6px 0; }
+.ka-gate output { display: block; font-size: 1.6rem; font-weight: 900; border-radius: 12px; background: #080d28; padding: 4px; }
+.ka-gate .ka-gate-msg { color: #ff9aae; }
+.ka-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.ka-keys button { height: 48px; display: grid; place-items: center; border: 0; border-radius: 14px; background: rgba(217, 212, 253, .13); color: #fff; font: 800 1.2rem 'Outfit', sans-serif; cursor: pointer; }
+.ka-keys button.ka-ok { background: linear-gradient(135deg, #8338fc, #5b2fe0); }
+.ka-keys button:disabled { opacity: .4; }
+@media (max-height: 520px) { .ka-hello { display: none; } .ka-keys button { height: 36px; } .ka-gate strong { font-size: 1.5rem; margin: 2px 0; } }

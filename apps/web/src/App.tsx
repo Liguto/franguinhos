@@ -14,6 +14,7 @@ import { DevelopersModal } from './developers/DevelopersModal';
 import { DevelopersPage } from './developers/DevelopersPage';
 import { defaultGamesCatalog, Game, isMultiplayerGame } from './defaultCatalog';
 import { HomeHero, HomeSpotlight, HomeTrending, HomeSidebar } from './Home';
+import { enterKids } from './kids';
 import { AuthPanel, AccountSecurity, resetToken } from './Auth';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
@@ -3288,7 +3289,11 @@ export default function App() {
                     </div>
                   ) : (
                     <>
-                      <HomeHero name={user?.username} audience={agePreference} onSelect={setAgePreference} />
+                      <HomeHero name={user?.username} audience={agePreference} onSelect={a => {
+                        // Baby e Kids abrem a área infantil trancada
+                        if ((a === 'bebes' || a === 'educacional') && enterKids(a)) return;
+                        setAgePreference(a);
+                      }} />
 
                       {agePreference === 'geral' && !activeParty && (
                         <>
