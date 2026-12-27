@@ -42,7 +42,9 @@ export const HomeHero: React.FC<{ name?: string; audience: Audience; onSelect: (
 
 export interface Highlight { title: string; subtitle: string; slug: string; bannerUrl: string }
 
-export const HomeSpotlight: React.FC<{ items: Highlight[]; playLabel: string; onPlay: (slug: string) => void }> = ({ items, playLabel, onPlay }) => {
+interface SpotProps { label: string; items: Highlight[]; playLabel: string; onPlay: (slug: string) => void }
+
+const SpotCard: React.FC<SpotProps> = ({ label, items, playLabel, onPlay }) => {
   const [index, setIndex] = useState(0);
   const [hover, setHover] = useState(false);
   useEffect(() => {
@@ -53,21 +55,26 @@ export const HomeSpotlight: React.FC<{ items: Highlight[]; playLabel: string; on
   const item = items[index % items.length];
   const move = (step: number) => (e: React.MouseEvent) => { e.stopPropagation(); setIndex(i => (i + step + items.length) % items.length); };
   return (
-    <section className="kh-spot" onClick={() => onPlay(item.slug)} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-      <img key={item.slug} className="kh-spot-art" src={item.bannerUrl} alt="" />
-      <div className="kh-spot-body">
-        <span className="kh-spot-tag">KRUUJ recomenda</span>
-        <h3>{item.title}</h3>
-        <p>{item.subtitle}</p>
-        <button type="button" className="kh-spot-play" onClick={e => { e.stopPropagation(); onPlay(item.slug); }}>
-          <Play className="w-4 h-4 fill-current" /> {playLabel}
-        </button>
-      </div>
-      <button type="button" className="kh-arrow kh-arrow-left" aria-label="Anterior" onClick={move(-1)}><ChevronLeft className="w-5 h-5" /></button>
-      <button type="button" className="kh-arrow kh-arrow-right" aria-label="Próximo" onClick={move(1)}><ChevronRight className="w-5 h-5" /></button>
-    </section>
+    <div className="kh-spot" onClick={() => onPlay(item.slug)} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <img key={`bg-${item.slug}`} className="kh-spot-bg" src={item.bannerUrl} alt="" />
+      <img key={item.slug} className="kh-spot-art" src={item.bannerUrl} alt={item.title} />
+      <span className="kh-spot-tag">{label}</span>
+      <button type="button" className="kh-spot-play" aria-label={`${playLabel}: ${item.title}`} onClick={e => { e.stopPropagation(); onPlay(item.slug); }}>
+        <Play className="w-3.5 h-3.5 fill-current" /> {playLabel}
+      </button>
+      <button type="button" className="kh-arrow kh-arrow-left" aria-label="Anterior" onClick={move(-1)}><ChevronLeft className="w-4 h-4" /></button>
+      <button type="button" className="kh-arrow kh-arrow-right" aria-label="Próximo" onClick={move(1)}><ChevronRight className="w-4 h-4" /></button>
+    </div>
   );
 };
+
+export const HomeSpotlight: React.FC<{ featured: Highlight[]; news: Highlight[]; playLabel: string; onPlay: (slug: string) => void }> =
+  ({ featured, news, playLabel, onPlay }) => (
+    <section className="kh-spots">
+      <SpotCard label="⭐ Destaque" items={featured} playLabel={playLabel} onPlay={onPlay} />
+      <SpotCard label="✨ Novidades da semana" items={news} playLabel={playLabel} onPlay={onPlay} />
+    </section>
+  );
 
 export const HomeTrending: React.FC<{ games: Game[]; onPlay: (g: Game) => void; onSeeAll: () => void }> = ({ games, onPlay, onSeeAll }) => (
   <section>
