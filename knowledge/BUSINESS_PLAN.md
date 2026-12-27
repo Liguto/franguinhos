@@ -1,63 +1,79 @@
-# 📈 Plano de Negócios e Estratégia de Crescimento — Franguinhos Games
+# Plano de Negócios — Kruuj
 
-Este documento serve como um guia estratégico e executivo para transformar o **Franguinhos Games** de um MVP funcional em uma plataforma altamente lucrativa e sustentável, gerando uma fonte de renda secundária robusta.
+Atualizado em 27/12/2026. Substitui o plano anterior (Franguinhos Games).
 
-O foco aqui não é mais desenvolvimento de código (a arquitetura Max RPM, PWA e Lockscreens Imersivos já garantem a infraestrutura ideal), mas sim **Marketing, Retenção e Monetização Escalonável**.
+## 1. Onde estamos
 
----
+- Portal de jogos HTML5 no ar: kruuj.com.br (branch `siteoficial`) e kruuj-web.vercel.app (branch `main`).
+- Catálogo com 46 jogos publicados (8 para bebês, 7 no Sênior Play).
+- Equipe: o proprietário e o Claude.
+- Script do AdSense carregado no portal e `ads.txt` publicado.
+- **Anúncios dentro dos jogos ainda não geram receita:** no portal, `commercialBreak` só exibe campanha direta cadastrada (senão apenas espera) e `rewardedBreak` libera o prêmio sem exibir anúncio. Só 1 jogo (Hill Drive) chama essas pausas.
 
-## Pilar 1: Evolução da Monetização (Otimizando o RPM)
+**A confirmar:** situação da conta AdSense (aprovada, em análise ou pendente) e números reais de acesso.
 
-O modelo atual está preparado com *Ad Slots* distribuídos para maximizar o RPM (Receita por Mil Sessões). O objetivo inicial é tracionar com o Google AdSense, mas o futuro exige migração para redes mais rentáveis.
+## 2. Modelo de receita, em ordem
 
-1. **Suba de Divisão nas Ad Networks:** 
-   Assim que o portal atingir a marca de 10.000 a 50.000 pageviews mensais consistentes, substitua o AdSense por redes de anúncios Premium (ex: **AdThrive, Mediavine, Ezoic, NitroPay**). Elas negociam inventários diretos e pagam CPMs que podem ser até 4x maiores que as redes genéricas.
-2. **Rewarded Ads (Anúncios com Recompensa):** 
-   Implemente mecânicas onde o usuário escolhe assistir a um vídeo para obter uma vantagem no jogo (ex: *"Assista a um vídeo curto para ganhar uma Vida Extra"* no *Cyber Space Defense*). O engajamento voluntário gera os RPMs mais altos do mercado.
-3. **Anúncios Interstitiais Estratégicos:** 
-   Utilize a camada de overlay (como a tela de "Injetando chips estelares") para exibir banners de tela cheia, **somente** durante transições de fase ou na troca de jogos, garantindo que o fluxo da partida nunca seja interrompido.
+| Fase | Fonte | Quando começa |
+|---|---|---|
+| 1 | AdSense em espaços do portal | Conta aprovada |
+| 2 | Anúncios dentro dos jogos (Google H5 Games Ads: intervalo e recompensado) | Após inscrição e aceite do Google |
+| 3 | Patrocínio direto (cota fixa por jogo ou categoria) | Com 3 meses de números reais |
+| 4 | Jogo de marca (um jogo nosso com a identidade do anunciante) | Pode ser vendido antes, por projeto |
 
----
+O H5 Games Ads é por inscrição e exige AdSense aprovado; o aceite não é garantido.
 
-## Pilar 2: Geração de Tráfego Orgânico (Aquisição Custo Zero)
+## 3. Quanto esperar (cenários, não previsão)
 
-A arbitragem de tráfego (pagar por anúncios para trazer usuários) é arriscada. O foco deve ser a aquisição orgânica de alta conversão, e a infraestrutura de **SEO Dinâmico** já foi implementada no React para suportar isso.
+Receita = sessões ÷ 1.000 × RPM. Referências públicas para sites de jogos vão de cerca de US$ 0,40 a US$ 5 por mil páginas, em público majoritariamente dos EUA; para público brasileiro, planejar na parte baixa.
 
-1. **SEO de Cauda Longa (Long-Tail SEO):** 
-   Fugir de termos amplos ("jogos online"). As meta tags e títulos já estão programados para buscas ultra-específicas, como: *"jogos de soma de matemática para 8 anos online"*, *"sudoku fácil para celular sem instalar"* ou *"jogo da cobrinha neon"*.
-2. **Viralidade Direcionada via Vídeos Curtos (TikTok, Reels, Shorts):** 
-   Conteúdo nichado possui alto potencial viral. Grave a tela de gameplay do *Super Math Run*, adicione uma música em alta e um texto como: *"Como eu faço meu filho praticar matemática brincando"*. Inclua o link do portal na Bio.
-3. **O Poder do Pinterest (Tráfego de Longo Prazo):** 
-   Crie "Pins" verticais com as capas dos jogos focados nos públicos Educacional e Terceira Idade (ex: *"5 jogos gratuitos para estimular a memória de idosos"*). O Pinterest é altamente utilizado por educadores e familiares, gerando tráfego orgânico duradouro.
+| Sessões por mês | RPM US$ 0,50 | RPM US$ 1 | RPM US$ 2 |
+|---|---|---|---|
+| 10 mil | US$ 5 | US$ 10 | US$ 20 |
+| 100 mil | US$ 50 | US$ 100 | US$ 200 |
+| 1 milhão | US$ 500 | US$ 1.000 | US$ 2.000 |
 
----
+Conclusão: no começo o anúncio automático paga pouco. A receita que importa antes de centenas de milhares de sessões é patrocínio direto e jogo de marca.
 
-## Pilar 3: Retenção Viral (Criando Hábitos)
+Fontes: https://www.appadrevenue.com/guides/how-much-do-websites-earn e https://adsense.google.com/start/h5-games-ads/
 
-Reduzir o Custo de Aquisição de Clientes (CAC) passa por fazer o usuário voltar sozinho.
+## 4. Metas propostas (a confirmar pelo proprietário)
 
-1. **Exploração Agressiva do PWA (Progressive Web App):** 
-   Capitalize sobre o *toast* de instalação mobile. Um usuário que adiciona o portal à tela inicial do celular retorna sem depender de buscas ou redes sociais.
-2. **Sistema de Likes e Pertencimento:** 
-   O sistema reativo de corações já salva os jogos favoritos offline, criando um compromisso silencioso do usuário com a plataforma.
-3. **Compartilhamento Frictionless (Share API):** 
-   Facilite o "boca a boca" digital. Botões de compartilhamento nativos ao fim das partidas (*"Sobrevivi 3 minutos no Cyber Space! Tente bater meu recorde"*) via WhatsApp e redes sociais.
+| Prazo | Sessões por mês | Entregas |
+|---|---|---|
+| Jan–Fev 2027 | medir a base | Domínio oficial atualizado, medição confiável, AdSense aprovado, inscrição no H5 Games Ads |
+| Mar–Jun 2027 | 10 mil | Pausas de anúncio nos 10 jogos mais jogados, mídia kit de 1 página |
+| Jul–Dez 2027 | 50 mil | Primeiro patrocinador pago e primeiro jogo de marca |
 
----
+## 5. Como trazer gente
 
-## Pilar 4: Novos Fluxos de Receita e Venda Institucional (B2B)
+1. **Busca:** uma página por jogo com título e descrição do que a pessoa pesquisa ("sudoku para idosos", "jogo da cobrinha neon").
+2. **Vídeos curtos:** 2 por semana com jogo real (os vídeos de prévia servem de matéria-prima).
+3. **Compartilhar:** botão no fim da partida com o recorde e o link do jogo.
+4. **Voltar:** missões, níveis e skins (já no Snake Neon, KruujIO e Keyboard Runner) nos jogos mais jogados.
+5. **Distribuição:** testar publicação de 2 ou 3 jogos em Poki ou CrazyGames, como receita e vitrine. Ler exclusividade antes.
 
-Como as áreas Bebês (Toddler) e Neurodivergente (TEA) são desmonetizadas via anúncios tradicionais por questões de segurança, a rentabilidade dessas áreas se dará pelo corporativo:
+Não comprar tráfego enquanto a receita por sessão não for conhecida.
 
-1. **Patrocínios Diretos de Clínicas:** 
-   Venda de cotas fixas de patrocínio (ex: um selo no rodapé ou no cabeçalho do Modo TEA) direcionado a clínicas de psicopedagogia ou escolas infantis da sua região, sem depender do Google.
-2. **Branded Games (Gamificação Corporativa):** 
-   Empresas pagam para engajar seus clientes. Ofereça o serviço de re-skinning (trocar as texturas de um jogo como o *Snake Retro* pelas cores e logotipos de uma lanchonete ou marca local) e hospede "O Jogo da Marca X" como uma experiência premium patrocinada dentro do portal.
+## 6. Anunciante direto
 
----
+- **Quem abordar primeiro:** escolas, cursos, clínicas e comércios locais; marcas para famílias e para o público 60+.
+- **O que vender:** selo de patrocínio por categoria, card na página inicial, jogo de marca.
+- **O que mostrar:** sessões, tempo de jogo e jogos mais jogados, somente com dados reais medidos (nunca números de exemplo do painel).
 
-## 🎯 Plano de Ação Imediato
+## 7. Regras para público infantil (antes de vender ou ligar anúncios)
 
-1. **Subir o Portal (Deploy):** Finalizar a conta no GCP e hospedar a aplicação (Firebase/Cloudflare) para garantir que a URL saia do Localhost.
-2. **Geração de Conteúdo:** Publicar 2 vídeos curtos (Reels/TikTok/Shorts) por semana utilizando o *Lockscreen* como diferencial competitivo para pais (O "Celular Cadeado").
-3. **Expansão Curada do Catálogo:** Encontrar, licenciar e integrar novos jogos HTML5 focando na expansão do Modo Bebês e Educacional.
+A Lei 15.211/2025 (ECA Digital), em vigor desde 17/03/2026, proíbe publicidade direcionada por perfilamento a crianças e adolescentes, restringe caixas de recompensa e trata de verificação de idade.
+
+- Bebês: sem anúncios (já é a regra do portal).
+- Demais jogos com público infantil: apenas anúncio contextual. **Conferir se a marcação atual no código (`tag_for_child_directed_treatment`) é de fato respeitada pelo AdSense.**
+- Cohortes usadas nas campanhas diretas: revisar para não perfilar menores.
+- Pedir revisão de um advogado antes da primeira venda.
+
+## 8. Próximas ações
+
+1. Promover a `main` para o kruuj.com.br.
+2. Confirmar situação do AdSense e enviar a inscrição no H5 Games Ads.
+3. Conferir a medição de acessos e anotar a base de 30 dias.
+4. Ligar as pausas de anúncio no portal com a Ad Placement API.
+5. Confirmar licenças de áudio e arte (Creative Claw, Gemini, sons do Snake Neon).
