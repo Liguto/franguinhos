@@ -1,29 +1,30 @@
 # Kruuj Snake Neon
 
-Versão 0.0.0. Visual neon, cobra que desliza lisa, partículas, cores novas a cada fase e a coruja Kruuj reagindo.
+Versão 2.0.0. Arena de cobras neon contra rivais controlados pelo jogo.
 
 ## Como jogar
-Junte os orbes até abrir o portal e entre nele para avançar. Você tem 3 vidas.
+Coma os orbes para crescer. Se a sua cabeça bater no corpo de outra cobra (ou na borda da arena), a partida acaba. Faça os rivais baterem em você para derrotá-los e coma o que sobrar deles.
 
-- **Cerco:** feche o corpo em volta de um caçador para destruí-lo. Paredes e bordas ajudam.
-- **Combo:** coma em sequência para multiplicar os pontos (até x10).
-- **Turbo:** acelera enquanto houver energia.
-- **Poderes:** Escudo, Fantasma, Lento, Dobro e Encolher.
+- **Crescimento:** Filhote, Jovem, Caçadora, Gigante, Colossal e Lenda Neon.
+- **Turbo:** acelera gastando um pouco de tamanho.
+- **Poderes:** Ímã, Escudo, Turbo livre, Visão e Dobro.
+- **Missões, estrelas e níveis:** 3 missões por vez; cada nível libera uma skin nova.
+- **Skins:** 30, nas raridades Comum, Rara, Épica e Lendária (4 liberadas desde o início).
+- **Cenários:** 5, alternando a cada partida.
 
 ## Controles
 | Ação | Computador | Celular |
 |---|---|---|
-| Mover | Setas ou WASD | Deslizar o dedo ou direcional na tela (opção no menu) |
-| Turbo | Segurar Espaço ou Shift | Segurar o botão Turbo |
+| Mover | Mouse, setas ou WASD | Arrastar o dedo |
+| Turbo | Clique, Espaço ou Shift | Botão TURBO |
 | Pausar | P ou Esc | Botão II |
-| Silenciar | M (efeitos) ou menu | Menu inicial ou pausa |
+| Som | Menu inicial | Menu inicial |
 
-## Orientação recomendada
-Retrato no celular. Paisagem e computador também são suportados.
+## Orientação
+Retrato e paisagem, no celular e no computador.
 
 ## Técnico
-- HTML5 em um único `index.html`, sem requisições externas além do SDK do portal.
-- SDK: `/sdk/v1/kruuj-sdk.js`, com `init`, `gameLoadingFinished`, `gameplayStart` e `gameplayStop`.
-  Fora do portal o jogo funciona normalmente.
+- HTML5 em um único `index.html`, sem requisições externas além do SDK e do carregador do portal.
+- SDK: `/sdk/v1/kruuj-sdk.js`, com `gameLoadingFinished`, `gameplayStart` e `gameplayStop`. Fora do portal o jogo funciona normalmente.
 - Idioma: português (Brasil).
-- Recordes (top 5 por dificuldade) e preferências ficam no armazenamento local do navegador.
+- Estrelas, missões, skin escolhida, recorde e preferências ficam no armazenamento local do navegador.

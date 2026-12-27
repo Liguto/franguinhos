@@ -130,3 +130,7 @@ Composição original deste projeto, sintetizada no navegador. Sem arquivos de �
 ## A confirmar antes de uso comercial
 - O verso das cartas usa a coruja Kruuj com filtro de cor. Confirmar que a marca autoriza essa variação.
 - Confirmar a titularidade da Kruuj sobre logo, mascote e tela de carregamento.
+
+## Capa e ícone do portal (2026-12-26)
+
+Ilustração gerada no Google Gemini pelo proprietário da Kruuj, a partir de telas do próprio jogo, com montagem (selo, logo e título) pelo estúdio. Confirmar os termos de uso comercial do gerador antes de campanhas pagas.

@@ -390,7 +390,9 @@ const GAME_PREVIEWS: Record<string, string> = {
   'memory-match': '/previews/memory-match.mp4',
   'kruuj-word-search': '/previews/kruuj-word-search.mp4',
   'space-defense': '/previews/space-defense.mp4',
-  'kruuj-keyboard-runner': '/previews/kruuj-keyboard-runner.mp4'
+  'kruuj-keyboard-runner': '/previews/kruuj-keyboard-runner.mp4',
+  'kruuj-baby-music': '/previews/kruuj-baby-music.mp4',
+  'kruuj-baby-train': '/previews/kruuj-baby-train.mp4',
 };
 
 interface PokiGameCardProps {
@@ -3016,7 +3018,7 @@ export default function App() {
       subtitle: 'Encaixe blocos luminescentes e limpe linhas com efeitos neon eletrizantes!',
       tag: 'NOVO PUZZLE',
       slug: 'kruuj-neon-blocks',
-      bannerUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=60',
+      bannerUrl: '/banners/kruuj-neon-blocks.jpg',
       category: 'Puzzle / Blocos'
     },
     {
@@ -3024,7 +3026,7 @@ export default function App() {
       subtitle: 'Cerque territórios e domine a malha cibernética neste jogo de estratégia abstrata!',
       tag: 'ESTRATÉGIA',
       slug: 'kruuj-dominio',
-      bannerUrl: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&auto=format&fit=crop&q=60',
+      bannerUrl: '/banners/kruuj-dominio.jpg',
       category: 'Estratégia / Tabuleiro'
     }
   ];
