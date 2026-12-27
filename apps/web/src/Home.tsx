@@ -16,7 +16,7 @@ const CATEGORIES: { id: Audience; css: string; icon: string; title: string; sub:
 
 export const HomeHero: React.FC<{ name?: string; audience: Audience; onSelect: (a: Audience) => void }> = ({ name, audience, onSelect }) => (
   <section className="kh-hero">
-    <img className="kh-hero-owl" src="/kruuj-mascote.png" alt="" />
+    <img className="kh-hero-owl" src="/home/coruja.webp" alt="" />
     <div className="kh-hero-text">
       <h1>Olá, <span>{name || 'Explorador'}!</span></h1>
       <h2>O que você quer jogar hoje?</h2>

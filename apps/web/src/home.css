@@ -1,15 +1,9 @@
 /* Home KRUUJ: topo com coruja, categorias, destaque único e "Em alta" */
 .kh-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 34px 28px 22px;
-  background:
-    radial-gradient(circle at 82% 30%, rgba(131, 56, 252, .55), transparent 42%),
-    radial-gradient(circle at 62% 0%, rgba(40, 154, 253, .28), transparent 40%),
-    radial-gradient(circle at 95% 90%, rgba(236, 72, 153, .22), transparent 35%),
-    linear-gradient(135deg, #0b1030 0%, #141a48 55%, #1a1150 100%);
-  border: 1px solid rgba(217, 212, 253, .12); }
-.kh-hero-owl { position: absolute; right: 3%; top: -8px; width: 290px; height: 250px; object-fit: cover; object-position: center 45%; pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 58% 56% at 50% 44%, #000 62%, transparent 92%);
-          mask-image: radial-gradient(ellipse 58% 56% at 50% 44%, #000 62%, transparent 92%); }
-.kh-hero-text { position: relative; min-height: 180px; }
+  background: #020e28 url('/home/fundo.jpg') center / cover no-repeat; border: 1px solid rgba(217, 212, 253, .12); }
+.kh-hero-owl { position: absolute; right: 6%; top: 10px; height: 300px; width: auto; pointer-events: none;
+  filter: drop-shadow(0 12px 30px rgba(3, 8, 32, .55)); }
+.kh-hero-text { position: relative; min-height: 236px; padding-top: 30px; }
 .kh-hero-text h1 { font-size: 3rem; line-height: 1.05; font-weight: 900; color: #fff; font-family: 'Outfit', sans-serif; }
 .kh-hero-text h1 span { color: #a46bff; }
 .kh-hero-text h2 { font-size: 1.4rem; font-weight: 800; color: #fff; margin-top: 8px; }
@@ -76,8 +70,8 @@
 }
 @media (max-width: 640px) {
   .kh-hero { padding: 18px 12px 14px; }
-  .kh-hero-owl { width: 170px; height: 150px; right: -18px; top: -2px; opacity: .95; }
-  .kh-hero-text { min-height: 108px; padding-right: 110px; }
+  .kh-hero-owl { height: 132px; right: 6px; top: 8px; }
+  .kh-hero-text { min-height: 128px; padding-top: 14px; padding-right: 120px; }
   .kh-hero-text h1 { font-size: 1.7rem; }
   .kh-hero-text h2 { font-size: .95rem; }
   .kh-hero-text p { display: none; }
