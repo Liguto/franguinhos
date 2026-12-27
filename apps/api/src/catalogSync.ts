@@ -1224,6 +1224,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-070'
+  },
+  {
+    title: 'Yarn Sort',
+    slug: 'kruuj-yarn-sort',
+    description: 'Desfie bordados de tricô mandando os carretéis da cor certa para as vagas. Planeje a ordem, use os poderes e não deixe as vagas lotarem.',
+    category: 'Puzzle',
+    subcategories: 'Casual,Raciocínio',
+    tags: 'la,carreteis,trico,bordado,cores,puzzle,relaxante,casual',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-yarn-sort.jpg',
+    iconUrl: '/icons/kruuj-yarn-sort.jpg',
+    prefixUrl: '/games/kruuj-yarn-sort/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: false,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-071'
   }
 ];
 
