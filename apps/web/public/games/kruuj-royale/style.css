@@ -574,3 +574,130 @@ body.spec #team-marks, body.spec #down-overlay { display: none; }
 .lp-ok { grid-area: ok; font-style: normal; font-size: 10px; letter-spacing: 2px; font-weight: 800; color: #7dffa8; opacity: .9; }
 .lobby-tag.ally { background: rgba(14,70,70,.88); border-color: #4de3c1; color: #eafffb; font-size: 14px; box-shadow: 0 0 12px rgba(77,227,193,.55); }
 .lobby-tag.ally.me { background: rgba(70,56,10,.9); border-color: #ffe14d; color: #fff6c2; box-shadow: 0 0 12px rgba(255,225,77,.5); }
+
+
+/* ============================================================
+   CELULAR / TABLET (body.touch): controles de toque e HUD compacto
+   ============================================================ */
+#touch { position: fixed; inset: 0; z-index: 2; pointer-events: none; font-family: var(--font); user-select: none; -webkit-user-select: none; touch-action: none; }
+#touch.hidden { display: none; }
+#touch-zone { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+#touch > .tb { pointer-events: auto; touch-action: none; }
+#joy-base { position: fixed; left: 17vh; top: 78vh; width: 108px; height: 108px; margin: -54px 0 0 -54px; border-radius: 50%; background: rgba(255,255,255,.10); border: 3px solid rgba(255,255,255,.35); box-shadow: inset 0 0 18px rgba(255,255,255,.08); pointer-events: none; opacity: .55; transition: opacity .15s; }
+#joy-base.on { opacity: 1; background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.7); }
+#joy-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cdbdff 60%, #8f5cff); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.tb { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,.85); background: rgba(20,14,50,.62); color: #fff; font-family: var(--font); font-weight: 900; font-size: 24px; line-height: 1; text-shadow: 1px 1px 0 var(--ink); box-shadow: 0 3px 0 var(--ink), 0 0 12px rgba(0,0,0,.4); -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.tb b { font-size: 22px; font-style: italic; }
+.tb small { font-size: 8.5px; letter-spacing: .5px; opacity: .92; margin-top: 2px; font-weight: 900; }
+.tb.down { transform: scale(.92); background: rgba(255,255,255,.35); }
+.tb.on { background: rgba(255,200,60,.55); border-color: #ffd84a; }
+.tb.fire { right: 4.5vh; bottom: 5vh; width: 25vh; height: 25vh; font-size: 40px; background: rgba(255,70,110,.55); border-color: #ffd0dc; }
+.tb.fire small { font-size: 10px; }
+.tb.aim { right: 6vh; bottom: 34vh; width: 15vh; height: 15vh; }
+.tb.jump { right: 32vh; bottom: 6vh; width: 16.5vh; height: 16.5vh; background: rgba(60,150,255,.5); }
+.tb.crouch { right: 31vh; bottom: 25vh; width: 13vh; height: 13vh; font-size: 20px; }
+.tb.reload { right: 20vh; bottom: 35vh; width: 12.5vh; height: 12.5vh; font-size: 22px; }
+.tb.use { right: 4vh; bottom: 53vh; width: 13vh; height: 13vh; background: rgba(60,210,130,.5); }
+.tb.melee { right: 19vh; bottom: 49vh; width: 12vh; height: 12vh; font-size: 20px; }
+.tb.sm { top: 2.5vh; width: 11.5vh; height: 11.5vh; font-size: 19px; }
+.tb.sm small { font-size: 7px; margin-top: 1px; }
+#tb-bag { top: 12vh; right: 38vh; } #tb-map { top: 12vh; right: 25vh; }
+/* o que aparece em cada situação */
+#touch[data-mode="map"] > *, #touch[data-mode="downed"] > .tb { display: none; }
+#touch[data-mode="lobby"] #tb-bag, #touch[data-mode="lobby"] #tb-map { display: none; }
+#touch[data-mode="plane"] > .tb:not(#tb-jump):not(#tb-map), #touch[data-mode="sky"] > .tb:not(#tb-jump):not(#tb-map) { display: none; }
+#touch[data-mode="plane"] #tb-jump, #touch[data-mode="sky"] #tb-jump { width: 22vh; height: 22vh; right: 5vh; bottom: 6vh; font-size: 30px; background: rgba(60,150,255,.6); }
+#touch[data-mode="plane"] #tb-jump b, #touch[data-mode="sky"] #tb-jump b { font-size: 30px; }
+#touch[data-mode="plane"] #tb-jump small::after { content: ' DO AVIÃO'; }
+#touch[data-mode="sky"] #tb-jump small::after { content: ' PARAQUEDAS'; }
+#touch[data-mode="plane"] #tb-jump small, #touch[data-mode="sky"] #tb-jump small { font-size: 11px; }
+#touch[data-mode="plane"] #joy-base, #touch[data-mode="sky"] #joy-base { opacity: .35; }
+#tb-leave { position: fixed; z-index: 6; left: 1.6vh; top: 1.6vh; width: 8vh; height: 8vh; min-width: 34px; min-height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.7); background: rgba(80,20,40,.6); color: #fff; font-family: var(--font); font-weight: 900; font-size: 15px; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; text-shadow: 1px 1px 0 var(--ink); box-shadow: 0 2px 0 var(--ink); }
+#tb-leave small { font-size: 7px; margin-top: 1px; }
+#tb-leave.hidden { display: none; }
+#tb-leave.confirm { width: auto; border-radius: 14px; padding: 0 10px; background: #d9304f; font-size: 12px; }
+#rotate-hint { display: none; }
+
+/* HUD compacto */
+body.touch .hint, body.touch #lock-hint { display: none !important; }
+body.touch #clock { left: calc(1.6vh + 46px); top: 2vh; font-size: 12px; padding: 3px 8px; }
+body.touch #top-center { top: 1.4vh; transform: scale(.82); transform-origin: top center; }
+body.touch #top-right { top: 1.6vh; right: 1.6vh; width: 26vh; gap: 4px; transform: none; }
+body.touch #top-right .counters { transform: scale(.78); transform-origin: top right; }
+body.touch #minimap { width: 22vh; height: 22vh; border-width: 3px; }
+body.touch #killfeed { max-width: 36vh; font-size: 11px; }
+body.touch #bottom-left { left: 1.6vh; top: 11vh; bottom: auto; width: 28vh; }
+body.touch #bottom-left .bar-row { margin-top: 3px; }
+body.touch .bar { height: 12px; } body.touch .bar.shield { height: 8px; } body.touch .bar-num { font-size: 15px; width: 32px; } body.touch .bar-num.sh { font-size: 12px; }
+body.touch #bottom-right { right: auto; left: 50%; bottom: 1.6vh; transform: translateX(-62%); text-align: center; pointer-events: none; }
+body.touch #weapon-name { font-size: 11px; }
+body.touch .ammo { margin: 0 0 2px; } body.touch #ammo-mag { font-size: 30px; } body.touch .ammo .sep { font-size: 18px; } body.touch #ammo-res { font-size: 16px; }
+body.touch #weapon-slots { pointer-events: auto; gap: 4px; justify-content: center; }
+body.touch .slot { width: 7.6vh; height: 7vh; min-width: 38px; min-height: 36px; }
+body.touch #ammo-types { display: none; }
+body.touch #prompt { top: 50%; font-size: 13px; }
+body.touch #prompt kbd { display: none; }
+body.touch #prompt::before { content: 'USAR · '; color: var(--yellow); font-weight: 900; }
+body.touch #sky-prompt { font-size: 13px; }
+body.touch #bigmap { pointer-events: auto; }
+body.touch #altimeter { transform: scale(.8); transform-origin: left center; }
+body.touch .inv-box { max-height: 94vh; }
+body.touch #inventory { width: min(300px, 46vw); }
+body.touch #spec-bar { bottom: 8px; }
+body.touch #spec-bar .spec-btn { min-width: 44px; min-height: 40px; }
+body.touch #hud.lobbymode #bottom-left { display: none; }
+
+@media (orientation: portrait) {
+  body.touch #rotate-hint { position: fixed; inset: 0; z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #0A0A24; color: #fff; text-align: center; font-family: var(--font); padding: 24px; }
+  body.touch #rotate-hint div { font-size: 64px; } body.touch #rotate-hint b { font-size: 26px; font-style: italic; } body.touch #rotate-hint span { opacity: .75; font-size: 15px; }
+}
+
+/* lobby no celular */
+body.touch .lb-top { top: 1.2vh; transform: translateX(-50%) scale(.6); transform-origin: top center; }
+body.touch #lobby-status { top: 22vh; font-size: 12px; padding: 2px 14px; }
+body.touch #lobby-course { top: 30vh; transform: translateX(-50%) skewX(-8deg) scale(.72); transform-origin: top center; }
+body.touch .lb-left, body.touch .lb-hint, body.touch .lm-title { display: none; }
+body.touch #lobby-mapbox { left: 1.6vh; top: 12vh; bottom: auto; width: 19vh; }
+body.touch #lobby-map { width: 19vh; height: 19vh; border-width: 3px; }
+body.touch #lobby-party { left: 1.6vh; top: 33vh; transform: scale(.7); transform-origin: top left; }
+body.touch #team-panel { left: 1.6vh; top: 24vh; transform: scale(.72); transform-origin: top left; }
+body.touch #lobby-big b { font-size: 70px; }
+/* menu principal no celular deitado */
+body.touch .tt-tab { font-size: 11px; padding: 8px 9px; letter-spacing: .5px; }
+body.touch .tt-nav { gap: 3px; }
+body.touch #sky-prompt, body.touch #announce small { display: none !important; }
+body.touch #top-center { transform: scale(.7); }
+body.touch #top-right .counters { transform: scale(.66); }
+body.touch .inv-head small, body.touch #inv-drop, body.touch .bigmap-title small { display: none; }
+body.touch #inventory { width: min(460px, 62vw); }
+body.touch #inv-slots { display: grid; grid-template-columns: 1fr 1fr; }
+body.touch .bigmap-title::after { content: ' · toque para fechar'; font-size: 12px; opacity: .8; }
+.touch-only { display: none !important; }
+body.touch #controls-panel .grid:not(.touch-only) { display: none !important; }
+body.touch #controls-panel .grid.touch-only { display: grid !important; }
+body.touch #set-sens { }
+
+/* telas baixas (celular deitado): loja e vestiário compactos */
+@media (max-height: 520px) {
+  .shop-side { top: 76px; bottom: 8px; gap: 5px; padding: 6px 10px; }
+  .shop-head { gap: 8px; } .shop-title h2 { font-size: 22px; text-shadow: 2px 2px 0 var(--pink); } .shop-title small { display: none; }
+  .shop-wallet { padding: 2px 10px 2px 5px; } .shop-wallet .coin { width: 22px; height: 22px; } .shop-wallet b { font-size: 18px; } .shop-wallet small { font-size: 8px; letter-spacing: 2px; }
+  .shop-tabs button { font-size: 11px; padding: 4px 10px; letter-spacing: 1px; }
+  .shop-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .sk-name { font-size: 11px; padding: 3px 6px 0; } .sk-rar { font-size: 8px; padding: 0 6px; } .sk-foot { padding: 2px 6px 4px; font-size: 12px; min-height: 22px; }
+  .shop-detail { min-height: 0; padding: 4px 10px; gap: 8px; } .shop-detail h3 { font-size: 15px; } .shop-detail p { display: none; }
+  .sd-btn { font-size: 13px; padding: 6px 14px; }
+  .shop-close { left: auto; right: 14px; bottom: auto; top: 6px; padding: 3px 14px; font-size: 12px; z-index: 5; }
+  .tt-panel { top: 82px; }
+  .panel { max-height: calc(100vh - 90px); overflow-y: auto; touch-action: pan-y; }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  body.touch .tt-nav { display: flex; flex-wrap: nowrap; gap: 2px; }
+  body.touch .tt-tab { font-size: 9.5px; padding: 6px 5px; letter-spacing: 0; }
+  body.touch .tt-right { width: min(400px, 44vw); right: 12px; bottom: 12px; }
+  body.touch .tt-left { left: 12px; right: auto; bottom: 12px; top: auto; width: min(330px, 40vw); }
+  body.touch .tt-left .tt-card { display: flex; padding: 6px 12px; }
+  body.touch .tt-top { top: 8px; left: 12px; right: 12px; gap: 6px; }
+  body.touch .tt-logo .logo .kj-logo { width: 130px; }
+  body.touch .tt-logo .logo-sub { display: none; }
+}

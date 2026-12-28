@@ -2,9 +2,9 @@
 
 Battle Royale 3D em estilo anime (cel shading) para a plataforma Kruuj. Você salta de um avião numa ilha, procura armas em baús, foge da zona que fecha e tenta ser o último sobrevivente entre 100 jogadores. Os 99 oponentes são bots com IA: não há multiplayer online.
 
-- **Versão:** 1.0.0
+- **Versão:** 1.1.0
 - **Categoria sugerida:** Ação
-- **Orientação recomendada:** paisagem (deitado). Feito para computador (teclado e mouse).
+- **Orientação recomendada:** paisagem (deitado). Teclado e mouse no computador; controles de toque em celular e tablet (deitado).
 - **Idioma:** português
 
 ## Controles
@@ -13,7 +13,7 @@ Battle Royale 3D em estilo anime (cel shading) para a plataforma Kruuj. Você sa
 |---|---|
 | Teclado | W A S D mover · Shift correr · Espaço saltar/abrir paraquedas · Ctrl ou C agachar (correndo + agachar = deslizar) · E pegar item, abrir baú (segurar ≈1,5 s) ou reviver aliado · R recarregar · Q alterna lâmina e última arma · 1 a 5 trocam o slot · Tab inventário · M mapa |
 | Mouse | Mover a câmera · botão esquerdo atira, golpeia ou lança bolha/parede · botão direito mira · roda troca de slot |
-| Toque | Não suportado (jogo de teclado e mouse) |
+| Toque | Joystick flutuante à esquerda (empurre até o fim para correr) · arraste à direita para mover a câmera · botões ATIRAR (segure), MIRAR (liga/desliga), PULAR (também salta do avião e abre o paraquedas), AGACHAR (correndo, desliza), RECARREGAR, USAR (pega item; segure para abrir baú e reanimar), LÂMINA, MOCHILA e MAPA · toque nas armas para trocar de slot · SAIR pede dois toques |
 | Gamepad | Não suportado |
 
 Clique na tela para capturar o mouse. Não existe pausa: Esc só solta o mouse e a partida continua.
