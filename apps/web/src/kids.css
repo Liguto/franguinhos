@@ -1,4 +1,4 @@
-/* Área infantil trancada */
+/* Área Baby trancada */
 .ka { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; color: #f1f1f7; font-family: 'Outfit', sans-serif;
   background: #020e28 url('/home/fundo.jpg') center top / cover no-repeat; overscroll-behavior: none; user-select: none; }
 .ka-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: rgba(11, 16, 48, .94); border-bottom: 1px solid rgba(217, 212, 253, .16); }
@@ -23,11 +23,17 @@
 .ka-gate-close { position: absolute; top: 10px; right: 10px; background: none; border: 0; color: #aab0d8; cursor: pointer; }
 .ka-gate h2 { font-size: 1.25rem; font-weight: 900; }
 .ka-gate p { font-size: .85rem; color: #b9bee6; margin-top: 4px; }
-.ka-gate strong { display: block; font-size: 2.2rem; margin: 6px 0; }
-.ka-gate output { display: block; font-size: 1.6rem; font-weight: 900; border-radius: 12px; background: #080d28; padding: 4px; }
-.ka-gate .ka-gate-msg { color: #ff9aae; }
-.ka-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-.ka-keys button { height: 48px; display: grid; place-items: center; border: 0; border-radius: 14px; background: rgba(217, 212, 253, .13); color: #fff; font: 800 1.2rem 'Outfit', sans-serif; cursor: pointer; }
-.ka-keys button.ka-ok { background: linear-gradient(135deg, #8338fc, #5b2fe0); }
-.ka-keys button:disabled { opacity: .4; }
-@media (max-height: 520px) { .ka-hello { display: none; } .ka-keys button { height: 36px; } .ka-gate strong { font-size: 1.5rem; margin: 2px 0; } }
+.ka-gate strong { display: block; font-size: 2.6rem; margin: 10px 0 14px; }
+.ka-gate .ka-gate-msg { color: #ff9aae; margin-top: 12px; }
+.ka-answers { display: flex; justify-content: center; gap: 14px; }
+.ka-answers button { position: relative; width: 82px; height: 82px; flex: none; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: linear-gradient(135deg, #8338fc, #5b2fe0);
+  touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+.ka-answers button.holding { transform: scale(1.06); }
+.ka-answers span { position: relative; font: 900 1.7rem 'Outfit', sans-serif; }
+.ka-answers svg { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); transform: rotate(-90deg); pointer-events: none; }
+.ka-answers circle { fill: none; stroke: rgba(217, 212, 253, .2); stroke-width: 7; }
+.ka-answers circle.ka-ring { stroke: #fda41d; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.ka-answers button.holding .ka-ring { opacity: 1; animation: ka-fill 2s linear forwards; }
+@keyframes ka-fill { to { stroke-dashoffset: 0; } }
+.ka-answers button:disabled { opacity: .4; }
+@media (max-height: 520px) { .ka-hello { display: none; } .ka-gate strong { font-size: 1.8rem; margin: 4px 0 10px; } }

@@ -14,7 +14,7 @@ import { DevelopersModal } from './developers/DevelopersModal';
 import { DevelopersPage } from './developers/DevelopersPage';
 import { defaultGamesCatalog, Game, isMultiplayerGame } from './defaultCatalog';
 import { HomeHero, HomeSpotlight, HomeTrending, HomeSidebar } from './Home';
-import { enterKids } from './kids';
+import { enterBabyArea, isBabyGame as isForBaby } from './kids';
 import { AuthPanel, AccountSecurity, resetToken } from './Auth';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
@@ -811,8 +811,8 @@ export default function App() {
     navProfile: "Perfil",
     navSettings: "Ajustes",
     audAll: "Todos os Jogos",
-    audBaby: "Bebês (0-4 anos)",
-    audKids: "Crianças (5-10 anos)",
+    audBaby: "Bebês (2-5 anos)",
+    audKids: "Crianças (6-12 anos)",
     audPlay: "Geral (Casual)",
     audFamily: "Família (Jogar Juntos)",
     audSenior: "60+ (Mente Ativa & Zen)",
@@ -1484,11 +1484,11 @@ export default function App() {
       try {
         const ads = (window as any).adsbygoogle || [];
         if (isBabyMode) {
-          // 1. Bebês (0 a 3 anos): Tolerância ZERO — congela 100% dos anúncios
+          // 1. Bebês (2 a 5 anos): Tolerância ZERO — congela 100% dos anúncios
           ads.pauseAdRequests = 1;
           ads.tag_for_child_directed_treatment = 1;
         } else if (isKidsOrEduMode) {
-          // 2. Crianças (4 a 12 anos) & Educativo: Monetização Segura — ativa anúncios contextuais sem cookies comportamentais (COPPA TFCD)
+          // 2. Crianças (6 a 12 anos) & Educativo: Monetização Segura — ativa anúncios contextuais sem cookies comportamentais (COPPA TFCD)
           ads.pauseAdRequests = 0;
           ads.tag_for_child_directed_treatment = 1;
         } else {
@@ -2751,14 +2751,14 @@ export default function App() {
         g.tags.some(t => ['bebes', 'bebe', 'baby'].includes(t.toLowerCase()))
       );
     } else if (agePreference === 'educacional') { // Kids
-      result = result.filter(g => 
+      result = result.filter(g => !isForBaby(g) && ( 
         g.category === 'Educacional' || 
         g.category === 'Infantil' || 
         g.category === 'Memória' || 
         g.tags.some(t => ['kids', 'infantil', 'desenho', 'crianca', 'cores'].includes(t.toLowerCase())) || 
         g.slug === 'math-run' || 
         g.slug === 'memory-match'
-      );
+      ));
     } else if (agePreference === 'terceira_idade') { // 60+
       result = result.filter(g => 
         g.category === 'Sênior Play' || 
@@ -3293,8 +3293,8 @@ export default function App() {
                   ) : (
                     <>
                       <HomeHero name={user?.username} audience={agePreference} onSelect={a => {
-                        // Baby e Kids abrem a área infantil trancada
-                        if ((a === 'bebes' || a === 'educacional') && enterKids(a)) return;
+                        // Só o Baby abre a área trancada
+                        if (a === 'bebes' && enterBabyArea()) return;
                         setAgePreference(a);
                       }} />
 
@@ -3323,9 +3323,9 @@ export default function App() {
                           <div className="kruuj-shelf-header" style={{ alignItems: 'center' }}>
                             <div>
                               <h3 className="kruuj-shelf-title" style={{ fontSize: '1.25rem' }}>
-                                {agePreference === 'bebes' && '👶 Jogos para Bebês (0 a 3 anos)'}
+                                {agePreference === 'bebes' && '👶 Jogos para Bebês (2 a 5 anos)'}
                                 {agePreference === 'family' && '👨‍👩‍👧 Para jogar junto'}
-                                {agePreference === 'educacional' && '👦 Jogos Kids & Infantis (4 a 12 anos)'}
+                                {agePreference === 'educacional' && '👦 Jogos Kids & Infantis (6 a 12 anos)'}
                                 {agePreference === 'terceira_idade' && `👵 ${t.audSenior}`}
                                 {agePreference === 'edu' && `🎓 ${t.audEdu}`}
                               </h3>

@@ -6,8 +6,8 @@ import './home.css';
 type Audience = 'geral' | 'educacional' | 'terceira_idade' | 'bebes' | 'family' | 'edu' | 'premium';
 
 const CATEGORIES: { id: Audience; css: string; icon: string; title: string; sub: string }[] = [
-  { id: 'bebes', css: 'baby', icon: 'baby', title: 'Baby', sub: '0 a 3 anos' },
-  { id: 'educacional', css: 'kids', icon: 'kids', title: 'Kids', sub: '4 a 12 anos' },
+  { id: 'bebes', css: 'baby', icon: 'baby', title: 'Baby', sub: '2 a 5 anos' },
+  { id: 'educacional', css: 'kids', icon: 'kids', title: 'Kids', sub: '6 a 12 anos' },
   { id: 'geral', css: 'play', icon: 'play', title: 'Play', sub: 'Todas as idades' },
   { id: 'family', css: 'family', icon: 'family', title: 'Family', sub: 'Jogue junto' },
   { id: 'terceira_idade', css: 'senior', icon: 'senior', title: '60+', sub: 'Mente ativa' },

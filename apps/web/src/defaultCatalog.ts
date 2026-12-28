@@ -472,7 +472,7 @@ export   const defaultGamesCatalog: Game[] = [
       id: '23',
       slug: 'kruuj-baby-bath',
       title: 'KRUUJ Care',
-      description: 'Cuide da corujinha: dê comida, banho e carinho, leve ao penico, coloque para dormir e brinque de bola. Para crianças de 2 a 7 anos, sem pressa e sem como perder.',
+      description: 'Cuide da corujinha: dê comida, banho e carinho, leve ao penico, coloque para dormir e brinque de bola. Para crianças de 2 a 5 anos, sem pressa e sem como perder.',
       category: 'Bebês',
       subcategories: ['Cuidado', 'Banho', 'Alimentação', 'Sono', 'Brincadeira'],
       tags: ['bebes', 'coruja', 'cuidado', 'banho', 'comida', 'dormir', 'bola', 'penico'],
