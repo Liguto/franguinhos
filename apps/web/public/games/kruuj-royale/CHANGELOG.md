@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-28
+
+### Corrigido
+- Travamentos no celular: o terreno agora é desenhado em blocos (só o que está na tela), a névoa e o alcance de visão deixaram de desenhar objetos muito além do que se enxerga, e a carga gráfica no chão caiu de ~7 milhões para menos de 1 milhão de triângulos.
+
+### Adicionado
+- Qualidade "Celular" escolhida automaticamente em aparelhos de toque: sem sombras, sem suavização de borda (antialias), resolução e alcance menores, grama, árvores, prédios e personagens com malhas mais simples.
+- Ajuste automático: se o FPS ficar abaixo de ~28 por alguns segundos, o jogo reduz resolução e alcance de visão (até dois níveis).
+
+### Alterado
+- No celular os ícones das skins são gerados só quando a loja ou o vestiário abrem, e personagens de distância média animam em quadros alternados.
+- No computador o terreno em blocos também reduz a carga da GPU.
+
 ## [1.1.0] - 2026-12-28
 
 ### Adicionado

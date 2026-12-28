@@ -2,7 +2,7 @@
 
 Battle Royale 3D em estilo anime (cel shading) para a plataforma Kruuj. Você salta de um avião numa ilha, procura armas em baús, foge da zona que fecha e tenta ser o último sobrevivente entre 100 jogadores. Os 99 oponentes são bots com IA: não há multiplayer online.
 
-- **Versão:** 1.1.0
+- **Versão:** 1.1.1
 - **Categoria sugerida:** Ação
 - **Orientação recomendada:** paisagem (deitado). Teclado e mouse no computador; controles de toque em celular e tablet (deitado).
 - **Idioma:** português
@@ -38,3 +38,7 @@ Clique na tela para capturar o mouse. Não existe pausa: Esc só solta o mouse e
 ## Arquivos
 
 `index.html` (marcação e ponte com o SDK), `style.css`, `game.js` (jogo completo, Three.js incluído, gerado do código-fonte do projeto). Sons gerados em tempo real com Web Audio; há controle de volume e mudo nas configurações.
+
+## Desempenho no celular
+
+Em aparelhos de toque o jogo escolhe sozinho a qualidade **Celular** (sem sombras, sem suavização de borda, alcance de visão menor, vegetação e personagens mais simples). Se a taxa de quadros cair, ele reduz resolução e alcance automaticamente. Dá para mudar em Configurações > Qualidade.
