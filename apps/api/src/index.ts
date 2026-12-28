@@ -10,8 +10,10 @@ import { adminRouter } from './routes/admin';
 import { analyticsRouter } from './routes/analytics';
 import { userRouter } from './routes/user';
 import { lobbyRouter } from './routes/lobby';
+import { votesRouter } from './routes/votes';
 import { syncDatabaseWithCatalog } from './catalogSync';
 import { ensureAccountTable } from './services/accountStore';
+import { ensureVoteTable } from './services/voteStore';
 
 // Carregar variáveis de ambiente
 dotenv.config();
@@ -58,6 +60,7 @@ app.use('/api/user', userRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/lobby', lobbyRouter);
+app.use('/api/votes', votesRouter);
 
 // Handler global de erros
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -71,4 +74,5 @@ app.listen(PORT, () => {
   // Sincroniza jogos oficiais no Supabase PostgreSQL de forma idempotente e segura
   syncDatabaseWithCatalog();
   ensureAccountTable();
+  ensureVoteTable();
 });
