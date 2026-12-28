@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-28
+
+### Adicionado
+- Controles de toque para celular e tablet (deitado): joystick flutuante à esquerda (empurrar até o fim corre), arrastar à direita para mover a câmera e botões ATIRAR, MIRAR, PULAR, AGACHAR, RECARREGAR, USAR, LÂMINA, MOCHILA e MAPA. Tocar nas armas da barra troca de slot.
+- Botão SAIR com confirmação em dois toques, aviso para girar o celular quando estiver em pé e tela de Controles com a lista dos comandos de toque.
+- HUD, lobby, menu, loja, vestiário, inventário e mapa ajustados para telas pequenas (mapa fecha com um toque).
+
+### Alterado
+- Em aparelhos de toque o jogo deixa de pedir "clique para controlar a câmera" e esconde as dicas de teclado.
+- O catálogo agora informa suporte a toque.
+
 ## [1.0.0] - 2026-12-28
 
 ### Adicionado
