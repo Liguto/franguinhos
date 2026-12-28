@@ -97,12 +97,13 @@ export const HomeTrending: React.FC<{ games: Game[]; onPlay: (g: Game) => void; 
   </section>
 );
 
-export const HomeSidebar: React.FC<{ view: string; onHome: () => void; onExplore: () => void; onFavorites: () => void; onProfile: () => void }> =
-  ({ view, onHome, onExplore, onFavorites, onProfile }) => (
+export const HomeSidebar: React.FC<{ view: string; onHome: () => void; onExplore: () => void; onFavorites: () => void; onProfile: () => void; extra?: React.ReactNode }> =
+  ({ view, onHome, onExplore, onFavorites, onProfile, extra }) => (
     <nav className="kh-side" aria-label="Menu principal">
       <button type="button" className={view === 'home' ? 'active' : ''} onClick={onHome}><Gamepad2 /> Início</button>
       <button type="button" onClick={onExplore}><Compass /> Explorar</button>
       <button type="button" className={view === 'favorites' ? 'active' : ''} onClick={onFavorites}><Heart /> Favoritos</button>
       <button type="button" className={view === 'profile' ? 'active' : ''} onClick={onProfile}><User /> Perfil</button>
+      {extra}
     </nav>
   );

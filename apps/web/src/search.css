@@ -1,0 +1,33 @@
+.sr { display: grid; gap: 20px; text-align: left; }
+.sr-main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.sr-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.sr h2 { margin: 0; font-size: 22px; font-weight: 900; color: #fff; }
+.sr h2 span { font-size: 13px; color: #d9d4fd; background: rgba(131, 56, 252, .25); border-radius: 999px; padding: 2px 10px; vertical-align: middle; }
+.sr h3 { margin: 18px 0 0; font-size: 18px; font-weight: 900; color: #fff; }
+.sr-clear { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(131, 56, 252, .6);
+  background: rgba(131, 56, 252, .18); color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.sr-clear:hover { background: #8338fc; }
+.sr-clear svg { width: 15px; height: 15px; }
+.sr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+.sr-empty { margin: 0; color: #d9d4fd; font-weight: 700; }
+.sr-aside { display: none; }
+.sr-promo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px; cursor: pointer;
+  border-radius: 18px; border: 1px solid rgba(131, 56, 252, .45); background: linear-gradient(160deg, #1a214c, #2b1466); color: #f1f1f7; font: inherit; text-align: center; }
+.sr-promo span { font-size: 34px; }
+.sr-promo strong { font-size: 15px; font-weight: 900; }
+.sr-promo small { font-size: 12px; color: #c7c3ee; }
+.sr-promo em { font-style: normal; font-size: 12px; font-weight: 800; background: #fda41d; color: #1a214c; border-radius: 999px; padding: 7px 14px; }
+.sr-promo:hover { border-color: #fda41d; }
+.sr-promo-tall { min-height: 300px; }
+.sr-promo-small { margin-top: 14px; min-height: 180px; }
+@media (min-width: 1100px) {
+  .sr-with-aside { grid-template-columns: minmax(0, 1fr) 220px; align-items: start; }
+  .sr-aside { display: block; position: sticky; top: 88px; }
+}
+@media (max-width: 640px) {
+  .sr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}
+/* dentro do menu lateral, não herda o estilo dos itens do menu */
+.kh-side button.sr-promo { flex-direction: column; gap: 8px; border: 1px solid rgba(131, 56, 252, .45); border-radius: 18px;
+  background: linear-gradient(160deg, #1a214c, #2b1466); color: #f1f1f7; padding: 14px; }
+.kh-side button.sr-promo:hover { border-color: #fda41d; }

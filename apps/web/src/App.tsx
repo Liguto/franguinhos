@@ -17,6 +17,7 @@ import { HomeHero, HomeSpotlight, HomeTrending, HomeSidebar } from './Home';
 import { enterBabyArea, isBabyGame as isForBaby } from './kids';
 import { AuthPanel, AccountSecurity, resetToken } from './Auth';
 import { useGameVotes } from './votes';
+import { SearchPage, PromoSlot, suggestGames } from './SearchPage';
 import { ProfileEditor, avatarSrc } from './ProfileEditor';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
@@ -2658,7 +2659,7 @@ export default function App() {
   const formatCategoryName = (cat: string) => (cat === 'Terceira Idade' ? 'Sênior Play' : cat);
 
   // Filtragem de Jogos baseada nas preferências ativas e busca (Home)
-  const getFilteredGames = () => {
+  const getFilteredGames = (ignoreSearch = false) => {
     let result = [...games];
 
     // 0. Modo Online / Party Ativa: Exibe estritamente jogos com suporte multiplayer
@@ -2713,7 +2714,7 @@ export default function App() {
     }
 
     // 3. Filtragem por Busca
-    if (searchQuery) {
+    if (searchQuery && !ignoreSearch) {
       const q = searchQuery.toLowerCase();
       result = result.filter(g => 
         g.title.toLowerCase().includes(q) || 
@@ -3137,6 +3138,11 @@ export default function App() {
               onExplore={() => { setView('home'); setSelectedGame(null); setSearchQuery(''); setTimeout(scrollToCatalog, 60); }}
               onFavorites={() => { setView('favorites'); setSelectedGame(null); }}
               onProfile={() => { setView('profile'); setSelectedGame(null); }}
+              extra={view === 'home' && searchQuery && !getFilteredGames().some(isForBaby) ? (
+                <PromoSlot size="small" icon="🦉" title={user ? 'Seu perfil' : 'Ganhe 100 XP'}
+                  text={user ? 'Escolha seu avatar e junte XP.' : 'Crie sua conta grátis.'} action={user ? 'Abrir perfil' : 'Criar conta'}
+                  onClick={() => { setSearchQuery(''); if (user) setView('profile'); else { setAuthMode('register'); setShowAuthModal(true); } }} />
+              ) : null}
             />
             {/* ÁREA DE CONTEÚDO PRINCIPAL KRUUJ (EXPANDIDO FULL-WIDTH) */}
             <div className="kruuj-content-body">
@@ -3178,21 +3184,21 @@ export default function App() {
                       </div>
                     </div>
                   )}
-                  {searchQuery ? (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-black text-white">
-                          Resultados para "{searchQuery}"
-                        </h2>
-                        <button 
-                          className="text-xs text-cyan-400 font-bold hover:underline"
-                          onClick={() => setSearchQuery('')}
-                        >
-                          Limpar busca
-                        </button>
-                      </div>
-                      <div className="kruuj-shelf-row">
-                        {getFilteredGames().map(game => (
+                  {searchQuery ? (() => {
+                    const results = getFilteredGames();
+                    const babyResults = results.some(isForBaby);
+                    const pool = getFilteredGames(true).filter(g => babyResults || !isForBaby(g));
+                    return (
+                      <SearchPage
+                        query={searchQuery}
+                        results={results}
+                        suggestions={suggestGames(results, pool)}
+                        onClear={() => setSearchQuery('')}
+                        aside={babyResults ? undefined : (
+                          <PromoSlot size="tall" icon="📣" title="Anuncie na KRUUJ" text="Sua marca ao lado de jogos para toda a família."
+                            action="Fale com a gente" onClick={() => { setSearchQuery(''); setView('contact'); window.scrollTo({ top: 0 }); }} />
+                        )}
+                        renderCard={game => (
                           <ShelfGameCard
                             key={game.id}
                             game={game}
@@ -3202,10 +3208,10 @@ export default function App() {
                             isMobile={isMobileMode}
                             renderCover={renderGameCover}
                           />
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
+                        )}
+                      />
+                    );
+                  })() : (
                     <>
                       <HomeHero name={user?.username} audience={agePreference} onSelect={a => {
                         // Só o Baby abre a área trancada

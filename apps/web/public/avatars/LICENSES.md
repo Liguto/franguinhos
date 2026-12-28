@@ -1,0 +1,1 @@
+- Avatares (apps/web/public/avatars): coleção fornecida pelo proprietário da KRUUJ.

@@ -1,7 +1,7 @@
 // Regras do perfil: nome, avatar e XP de cadastro.
 export const AVATARS = [
   'coruja-dj', 'coruja-sabida', 'coruja-rainha', 'coruja-maga', 'coruja-astronauta', 'coruja-pirata', 'coruja-skatista', 'coruja-lacinho',
-  'bicho-ciclope', 'bicho-et', 'bicho-sapo', 'bicho-robo', 'bicho-fantasma', 'bicho-polvo', 'bicho-lagarto', 'bicho-gato'
+  'bicho-ciclope', 'bicho-et', 'bicho-sapo', 'bicho-robo', 'bicho-fantasma', 'bicho-lagarto', 'bicho-gato'
 ];
 
 const BLOCKED = ['admin', 'moderador', 'suporte', 'kruuj', 'porra', 'caralho', 'merda', 'puta', 'viado', 'buceta', 'foder', 'fodase',

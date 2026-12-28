@@ -3,11 +3,11 @@ import './profile.css';
 
 const AVATARS = [
   'coruja-dj', 'coruja-sabida', 'coruja-rainha', 'coruja-maga', 'coruja-astronauta', 'coruja-pirata', 'coruja-skatista', 'coruja-lacinho',
-  'bicho-ciclope', 'bicho-et', 'bicho-sapo', 'bicho-robo', 'bicho-fantasma', 'bicho-polvo', 'bicho-lagarto', 'bicho-gato'
+  'bicho-ciclope', 'bicho-et', 'bicho-sapo', 'bicho-robo', 'bicho-fantasma', 'bicho-lagarto', 'bicho-gato'
 ];
 
 export const avatarSrc = (avatar?: string | null) =>
-  !avatar ? '/kruuj-avatar.png' : avatar.startsWith('data:') ? avatar : `/avatars/${avatar}.svg`;
+  !avatar ? '/kruuj-avatar.png' : avatar.startsWith('data:') ? avatar : `/avatars/${avatar}.webp`;
 
 // Corta o centro e reduz para 160px no próprio aparelho (isso também apaga os dados escondidos da foto).
 async function shrinkPhoto(file: File): Promise<string> {
