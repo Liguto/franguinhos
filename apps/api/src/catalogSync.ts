@@ -1332,7 +1332,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruujidle.jpg',
     iconUrl: '/icons/kruujidle.jpg',
     prefixUrl: '/games/kruujidle/',
-    version: '1.0.0',
+    version: '1.1.0',
     mouse: true,
     teclado: false,
     toque: true,

@@ -7,6 +7,7 @@ RPG idle com gacha em pixel art. Sua equipe luta sozinha, você abre baús, equi
 - Orientação: paisagem ou retrato (a tela se adapta).
 
 ## Regras
+- Tutorial jogável para jogadores novos (começa criando o personagem); pode ser refeito em Configurações.
 - 10 classes, 7 raridades (Comum a Exótico) e 6 espaços de equipamento.
 - 4 baús (Comum, Incomum, Raro, Exótico). Só o baú Exótico dá itens e heróis Exóticos, com pity.
 - Recursos: ouro, cristais, fragmentos, materiais e chaves. Missões, coleção e loja.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-28
+### Adicionado
+- Tutorial jogável de 15 passos para jogadores novos: criação do personagem, batalha, equipe, abertura de baú, montar equipe e equipar itens, inventário, loja, mercado, missões e coleção.
+- Prêmio único ao concluir o tutorial (ouro, cristais e chaves).
+- Botão "Refazer tutorial" nas configurações; saves antigos não recebem o tutorial automaticamente.
+
 ## 1.0.0 - 2026-12-28
 - Primeira versão na Kruuj.
 - Batalha automática com inimigos e chefes, 10 classes, 7 raridades, 6 espaços de equipamento.
