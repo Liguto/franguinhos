@@ -1,7 +1,7 @@
 # Licenças
 
-## Pendência antes de uso comercial
-- **Efeitos sonoros gravados** (passos, botão, galinha, ovelha, porco e dois monstros): enviados pelo responsável da Kruuj. A origem e a licença ainda NÃO foram confirmadas. Confirmar que são próprios ou livres para uso comercial.
+## Efeitos sonoros
+Passos, botão, galinha, ovelha, porco e dois monstros: baixados do Pixabay (https://pixabay.com), conforme informado pelo responsável da Kruuj em 28/12/2026. Licença de Conteúdo Pixabay (https://pixabay.com/service/license-summary/): uso gratuito, inclusive comercial, sem exigência de crédito; não permite revender ou redistribuir os arquivos sozinhos. Os links de cada arquivo não foram registrados.
 
 ## Próprio
 Código do jogo, texturas, sprites, personagem, animais, logo em blocos, mugido e trilha (WebAudio): feitos para este jogo. Selo Kruuj Studio: marca da Kruuj.
