@@ -1118,6 +1118,27 @@ export   const defaultGamesCatalog: Game[] = [
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '55',
+      slug: 'kruuj-caca-sementes',
+      title: 'Kruuj Caça-Sementes',
+      description: 'Pegue sementes nos jardins vigiados, fuja do guardião até a vila e plante na sua fazenda. Escolha suas primeiras sementes, colha, ganhe moedas e abra 8 mundos com pomares, mascotes e tarefas.',
+      category: 'Casual',
+      subcategories: ['Aventura', 'Simulação'],
+      tags: ['fazenda', 'sementes', 'plantar', 'colheita', 'fuga', 'aventura', 'coletar', 'casual'],
+      ageRating: 'Livre',
+      bannerUrl: '/banners/kruuj-caca-sementes.jpg',
+      iconUrl: '/icons/kruuj-caca-sementes.jpg',
+      prefixUrl: '/games/kruuj-caca-sementes/',
+      version: '1.0.0',
+      controls: { mouse: true, teclado: true, toque: true, gamepad: false },
+      orientation: 'both',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
