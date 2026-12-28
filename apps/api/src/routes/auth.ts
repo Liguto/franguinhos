@@ -5,6 +5,8 @@ import jwt from 'jsonwebtoken';
 import { prisma } from '../prisma';
 import { AuthenticatedRequest, requireAuth, JWT_SECRET } from '../middleware/auth';
 import { findByUserId, findByEmail, findByGoogleId, saveAccount, markEmailVerified } from '../services/accountStore';
+import { getAvatar, saveAvatar } from '../services/profileStore';
+import { cleanUsername, usernameProblem, isAutoName, avatarProblem, profileXp } from '../services/profileRules';
 import { canEmailUsers, sendPasswordResetEmail } from '../services/emailService';
 
 const router = Router();
@@ -33,7 +35,11 @@ const passwordProblem = (p: string) =>
 async function userDto(user: any) {
   let email: string | null = null;
   try { email = (await findByUserId(user.id))?.email ?? null; } catch { /* tabela ainda não criada */ }
+  let avatar: string | null = null;
+  try { avatar = await getAvatar(user.id); } catch { /* tabela ainda não criada */ }
+  const hasName = !isAutoName(user.username);
   return {
+    avatar, hasName, xp: profileXp(hasName, Boolean(avatar)),
     id: user.id, username: user.username, role: user.role, status: user.status,
     agePreference: user.agePreference, createdAt: user.createdAt, updatedAt: user.updatedAt, email
   };
@@ -245,6 +251,32 @@ router.post('/account', requireAuth, async (req: AuthenticatedRequest, res: Resp
     return res.json({ user: await userDto(user) });
   } catch (error) {
     console.error('Erro ao atualizar a conta:', error);
+    return res.status(500).json({ error: 'Erro interno. Tente novamente.' });
+  }
+});
+
+// POST /api/auth/profile  (logado: escolher nome de usuário e/ou avatar)
+router.post('/profile', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  if (tooMany(`profile:${req.user!.id}`, 20, 10 * 60_000)) return res.status(429).json({ error: 'Muitas tentativas. Espere alguns minutos.' });
+  const username = cleanUsername(req.body.username);
+  const avatar = str(req.body.avatar);
+  if (avatar && avatarProblem(avatar)) return res.status(400).json({ error: avatarProblem(avatar) });
+
+  try {
+    let user = await prisma.user.findUnique({ where: { id: req.user!.id } });
+    if (!user) return res.status(404).json({ error: 'Usuário não encontrado.' });
+    if (username && username !== user.username) {
+      const problem = usernameProblem(username);
+      if (problem) return res.status(400).json({ error: problem });
+      const taken = await prisma.$queryRawUnsafe<{ id: string }[]>(
+        'SELECT "id" FROM "User" WHERE LOWER("username") = LOWER($1) AND "id" <> $2 LIMIT 1', username, user.id);
+      if (taken.length) return res.status(400).json({ error: 'Este nome de usuário já está em uso.' });
+      user = await prisma.user.update({ where: { id: user.id }, data: { username } });
+    }
+    if (avatar) await saveAvatar(user.id, avatar);
+    return session(res, user); // o token leva o nome, então sai um novo
+  } catch (error) {
+    console.error('Erro ao salvar o perfil:', error);
     return res.status(500).json({ error: 'Erro interno. Tente novamente.' });
   }
 });

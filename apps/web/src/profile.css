@@ -1,0 +1,26 @@
+.pf-editor { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 24px; text-align: left; color: #f1f1f7;
+  background: #121836; border: 1px solid rgba(131, 56, 252, .45); }
+.pf-name { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
+.pf-name span, .pf-label { font-weight: 800; font-size: 14px; }
+.pf-name input { height: 46px; border-radius: 14px; border: 1px solid rgba(217, 212, 253, .25); background: #0a0f26; color: #fff; padding: 0 14px; font: inherit; font-size: 16px; }
+.pf-name input:focus { outline: 2px solid #8338fc; }
+.pf-editor small { color: #aab0d8; font-size: 12px; }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; max-width: 760px; }
+.pf-grid button, .pf-upload { aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; padding: 2px; background: none; cursor: pointer; width: 100%; }
+.pf-grid img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.pf-grid button.active { border-color: #fda41d; box-shadow: 0 0 14px rgba(253, 164, 29, .55); }
+.pf-grid button:focus-visible, .pf-upload:focus-within { outline: 2px solid #289afd; outline-offset: 2px; }
+.pf-upload { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed rgba(217, 212, 253, .4); font-size: 10px; font-weight: 700; }
+.pf-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pf-upload b { font-size: 22px; line-height: 1; }
+.pf-error { margin: 0; color: #fecaca; font-size: 13px; }
+.pf-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.pf-actions button { border-radius: 999px; padding: 11px 24px; font: inherit; font-weight: 800; cursor: pointer; border: 0; color: #fff; }
+.pf-save { background: #8338fc; }
+.pf-cancel { background: rgba(255, 255, 255, .08); }
+.pf-save:disabled { opacity: .6; }
+.pf-edit-btn { border: 0; background: none; padding: 0; cursor: pointer; width: 100%; height: 100%; }
+.pf-hint { margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(253, 164, 29, .12); border: 1px solid rgba(253, 164, 29, .4); color: #ffe3b3; font-size: 13px; font-weight: 700; text-align: left; }
+.kruuj-profile-card-header { flex-wrap: wrap; gap: 16px; }
+.kruuj-profile-meta-row, .kruuj-profile-meta-row span { white-space: nowrap; }
+.pf-top-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }

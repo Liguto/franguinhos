@@ -14,6 +14,7 @@ import { votesRouter } from './routes/votes';
 import { syncDatabaseWithCatalog } from './catalogSync';
 import { ensureAccountTable } from './services/accountStore';
 import { ensureVoteTable } from './services/voteStore';
+import { ensureProfileTable } from './services/profileStore';
 
 // Carregar variáveis de ambiente
 dotenv.config();
@@ -75,4 +76,5 @@ app.listen(PORT, () => {
   syncDatabaseWithCatalog();
   ensureAccountTable();
   ensureVoteTable();
+  ensureProfileTable();
 });
