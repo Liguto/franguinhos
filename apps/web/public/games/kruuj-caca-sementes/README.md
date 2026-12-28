@@ -7,12 +7,16 @@ A tela inicial explica como jogar. Na primeira vez, o jogador escolhe 4 sementes
 
 Orientação: retrato e paisagem.
 
+## Mochila e guarda-roupa
+A mochila tem 4 espaços, um por espécie. Toque no espaço (ou teclas 1 a 4) para escolher o que plantar. Se o guardião alcançar o jogador, perde-se só o que ainda não chegou à vila. O guarda-roupa fica dentro da casa.
+
 ## Controles
 | Ação | Computador | Celular |
 |---|---|---|
 | Andar | WASD ou setas | Controle à esquerda |
 | Pular | Espaço | Botão PULAR |
 | Pegar, plantar, abrir, comprar, vender | E (segurar para pegar e vender) | Botão AÇÃO |
+| Adubar planta colhida | F | Botão ADUBAR |
 | Girar câmera | Arrastar o mouse | Arrastar a tela |
 | Índice / Fazenda / Pausa | I / L / P | Botões na tela |
 
@@ -24,7 +28,7 @@ Vila no centro (área segura) com 8 fazendas (a sua e 7 de robôs) e, em volta, 
 - Cada jardim tem dois guardiões no fundo (o principal e o Jr.), que se revezam: só um persegue cada ladrão, e um fica sempre reservado para o jogador. Bots pegos perdem a semente.
 - Dá para pular as cercas (e ficar em cima delas) e os móveis da casa são sólidos.
 - Pomar: 12 mudas de árvore na loja de sementes, liberadas por nível, com seção própria no Índice.
-- 40 plantas em 5 raridades, com variantes Dourada (3x) e Arco-Íris (10x). Plantas rendem por segundo, inclusive até 2 h com o jogo fechado.
+- 40 plantas em 5 raridades, com variantes Dourada (2x) e Arco-Íris (4x). Plantas colhidas rendem por segundo (25 min de vida; árvores 40 min), com adubo para renovar; com o jogo fechado rendem 25% por até 30 min. No máximo 3 fazendas (a sua e 2 vizinhas).
 - Lojinhas: sementes (estoque renovado a cada 3 min; Lendária e Mítica só roubando), ferramentas (tênis, regador, adubo), chapéus e academia.
 - 9 trilhas (rastro e um pouco de velocidade), troféus e até 3 tarefas na tela.
 - Ciclo de dia e noite (8 min). Na sua casa, dá para dormir à noite e acordar de manhã; as plantas avançam o tempo pulado.
@@ -34,7 +38,7 @@ Vila no centro (área segura) com 8 fazendas (a sua e 7 de robôs) e, em volta, 
 
 ## Música
 
-`musica/menu.mp3` toca na tela inicial. `musica/dia-1.mp3` e `dia-2.mp3` se alternam de dia; `noite.mp3` (lo-fi) toca à noite, com transição suave. Na perseguição a música abaixa e entra o som de alerta.
+`musica/menu.mp3` toca na tela inicial, `dia-2.mp3` (calma) de dia, `noite.mp3` (lo-fi) à noite e `dia-1.mp3` (animada) enquanto o jogador foge com sementes.
 
 ## Tarefas
 
