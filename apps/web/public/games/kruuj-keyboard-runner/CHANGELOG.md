@@ -2,7 +2,7 @@
 
 ## [1.0.1] - 2026-12-27
 ### Corrigido
-- Tela de carregamento Kruuj exibida também dentro do portal.
+- Adicionada a tela de carregamento oficial da Kruuj (`/sdk/v1/kruuj-loader.js`).
 
 ## [1.0.0] - 2026-12-24
 ### Adicionado

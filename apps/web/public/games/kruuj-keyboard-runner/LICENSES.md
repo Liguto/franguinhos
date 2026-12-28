@@ -8,7 +8,7 @@
 | Efeitos sonoros e música | Sintetizados em tempo real com Web Audio, sem arquivos de áudio | Proprietária |
 | Fontes | Fontes do sistema, nenhuma embutida | — |
 | Three.js r188 (`three.min.js`) | three.js authors | MIT (abaixo) |
-| Kruuj SDK | Portal Kruuj | Uso interno |
+| Kruuj SDK e tela de carregamento (logo, coruja, fonte Outfit via Google Fonts, SIL OFL 1.1) | Portal Kruuj | Uso interno |
 
 A ideia de "obby em teclado" é um gênero comum em jogos; nenhum código, arte, nome ou áudio de outros jogos foi usado.
 

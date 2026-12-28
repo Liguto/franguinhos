@@ -119,6 +119,9 @@
 </style>
 </head>
 <body>
+<!-- Tela de carregamento oficial Kruuj: aparece também dentro do portal -->
+<script src="/sdk/v1/kruuj-loader.js"></script>
+
 <canvas id="c"></canvas>
 
 <div class="hud">
@@ -194,6 +197,7 @@ let state = 'menu', score = 0, lives = 3, best = 0, elapsed = 0, spawnIn = 0;
 let slow = 0, frenzy = 0, shake = 0, flash = 0, revived = false, sliced = 0, bestCombo = 0;
 let objs = [], halves = [], parts = [], texts = [], splats = [], flashes = [], trail = [], queue = [];
 let loaded = false;
+if (window.KruujLoader) window.KruujLoader.start({ gameName: 'Kruuj Ninja', tagline: 'Afie a lâmina!', tips: ['Corte 3 ou mais de uma vez para fazer combo.', 'Fuja das bombas!', 'A maçã dourada vale 10 pontos.'] });
 let combo = [], comboT = 0, muted = false, swooshAt = 0;
 try { best = +localStorage.getItem('kruuj-ninja-best') || 0; } catch (e) {}
 
@@ -410,7 +414,11 @@ function paintBg() {
     g.fillStyle = gr; g.fillRect(0, 0, bg.width, bg.height);
   }
 }
-function ready() { if (!loaded) { loaded = true; sdk('gameLoadingFinished'); } }
+// Não chamar gameLoadingFinished aqui: o SDK esconde o loader na hora. O próprio loader avisa ao terminar.
+function ready() {
+  if (loaded) return; loaded = true;
+  if (window.KruujLoader) window.KruujLoader.finish(); else sdk('gameLoadingFinished');
+}
 addEventListener('resize', resize); resize();
 
 /* ---------- Progresso: fases, conquistas e lâminas ---------- */
@@ -824,7 +832,7 @@ document.addEventListener('click', e => { if (e.target.closest('button')) { audi
 music('musica-menu');
 addEventListener('contextmenu', e => e.preventDefault());
 hud(); show('menu');
-addEventListener('load', () => { sdk('init'); if (loaded) sdk('gameLoadingFinished'); });
+addEventListener('load', () => sdk('init'));
 setTimeout(ready, 4000);
 </script>
 </body>
