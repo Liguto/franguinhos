@@ -1202,6 +1202,27 @@ export   const defaultGamesCatalog: Game[] = [
       statusDoc: 'aprovado',
       author: 'KRUUJ Studio',
       licenseName: 'Proprietário'
+    },
+    {
+      id: '59',
+      slug: 'kruuj-blocks',
+      title: 'Kruuj Blocks',
+      description: 'Mundo aberto de blocos em 3D: junte material, construa sua casa, plante, cuide das vacas e explore cavernas. De noite os monstros aparecem, então prepare suas ferramentas!',
+      category: 'Ação',
+      subcategories: ['Sobrevivência', 'Construção', 'Mundo Aberto'],
+      tags: ['blocos', 'construcao', 'sobrevivencia', 'mundoaberto', '3d', 'fazenda', 'mineracao', 'aventura'],
+      ageRating: '10+',
+      bannerUrl: '/banners/kruuj-blocks.jpg',
+      iconUrl: '/icons/kruuj-blocks.jpg',
+      prefixUrl: '/games/kruuj-blocks/',
+      version: '1.0.0',
+      controls: { mouse: true, teclado: true, toque: true, gamepad: false },
+      orientation: 'both',
+      statusTechnical: 'aprovado',
+      statusEditorial: 'publicado',
+      statusDoc: 'aprovado',
+      author: 'KRUUJ Studio',
+      licenseName: 'Proprietário'
     }
   ];
 
