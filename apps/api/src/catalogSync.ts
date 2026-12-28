@@ -1272,6 +1272,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-072'
+  },
+  {
+    title: 'Dragon Run',
+    slug: 'kruuj-dragon-run',
+    description: 'Choque o ovo do seu dragão e voe em quatro vales cheios de castelos. Atravesse o centro das argolas, ataque quem está na frente, desvie de pedras e raios e vença os chefões. Ganhe moedas para chocar novos dragões e melhorá-los.',
+    category: 'Ação',
+    subcategories: 'Corrida,Aventura',
+    tags: 'dragao,corrida,voar,aventura,argolas,chefoes,fantasia,3d',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-dragon-run.jpg',
+    iconUrl: '/icons/kruuj-dragon-run.jpg',
+    prefixUrl: '/games/kruuj-dragon-run/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-073'
   }
 ];
 
