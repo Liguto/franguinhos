@@ -1212,7 +1212,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-ninja.jpg',
     iconUrl: '/icons/kruuj-ninja.jpg',
     prefixUrl: '/games/kruuj-ninja/',
-    version: '1.0.0',
+    version: '1.0.1',
     mouse: true,
     teclado: false,
     toque: true,
