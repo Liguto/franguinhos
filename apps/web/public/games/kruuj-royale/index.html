@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <script src="/sdk/v1/kruuj-sdk.js"></script>
+  <title>KRUUJ Royale — Battle Royale 3D</title>
+  <meta name="theme-color" content="#0A0A24" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A24'/%3E%3Cpath d='M14 46V18h9v11l11-11h11L31 31l14 15H34L23 35v11z' fill='%23fff'/%3E%3Cpath d='M40 8h14c-1 8-7 13-14 13-3 0-5-2-5-5 0-4 2-8 5-8z' fill='%237C3AFD'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* trava de gestos (mobile): a página não rola nem dá zoom com o dedo */
+    html, body, #game-canvas { touch-action: none; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    .shop-grid, .inv-box { touch-action: pan-y; }
+  </style>
+  <script>
+    /* Ponte com o Kruuj SDK (opcional: sem o SDK o jogo funciona normalmente).
+       gameLoadingFinished: mundo carregado. gameplayStart: partida de verdade em andamento.
+       gameplayStop: fim da partida, volta ao menu/lobby, aba oculta ou janela sem foco. */
+    window.KruujPlat = (function () {
+      var on = false;
+      function call(n) { try { var k = window.KruujSDK || window.PokiSDK; if (k && typeof k[n] === 'function') { var r = k[n](); if (r && r.catch) r.catch(function () {}); } } catch (e) { /* SDK indisponível */ } }
+      return {
+        loaded: function () { call('gameLoadingFinished'); try { window.parent.postMessage({ type: 'game_loaded', gameSlug: 'kruuj-royale' }, '*'); } catch (e) { /* fora do portal */ } },
+        start: function () { if (!on) { on = true; call('gameplayStart'); } },
+        stop: function () { if (on) { on = false; call('gameplayStop'); } }
+      };
+    })();
+    document.addEventListener('visibilitychange', function () { if (document.hidden) window.KruujPlat.stop(); });
+    window.addEventListener('blur', function () { window.KruujPlat.stop(); });
+    /* sem menu de contexto nem gesto de pinça na página */
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kj-logo" viewBox="381 210 1321 312"><path fill="#FFFFFF" fill-rule="evenodd" d="M669 510.24L610.96 510.24C591.55 510.24 572.24 503.99 557.4 491.29L489 432.71C480.25 425.21 477.84 425.02 477.84 437.42L477.85 490.45C477.85 505.89 472.5 510.24 457.39 510.23L406.35 510.22C390.94 510.22 386.42 505.04 386.42 489.9L386.44 291.77C386.44 276.63 392.11 271.76 406.95 271.76L456.98 271.75C472.68 271.75 477.85 276.32 477.85 292.23L477.86 342.26C477.86 354.64 480.33 354.17 489.27 346.97L555.48 293.59C571.63 280.57 590.41 272.79 611.46 272.81L669.5 272.85C692 272.87 682.35 287.7 671.2 296.74L565.52 382.48C557.41 389.06 556.88 389.96 564.97 396.89L673.66 489.95C685.41 500.01 688.36 510.24 669 510.24ZM936.05 511.73L886.03 511.75C872.52 511.75 866.2 505.56 860.07 493.99L840.87 457.75C836.45 449.4 832.92 447.88 823.61 447.87L791.6 447.84C780.68 447.84 778.16 450.85 778.15 461.6L778.13 492.61C778.12 507.07 774.28 511.65 759.56 511.66L719.54 511.7C704.62 511.71 700.86 508.12 700.86 493.12L700.86 433.09C700.86 399.79 722.46 377.11 756.23 377.11L847.28 377.12C876.52 377.13 876.25 345.92 846.63 345.92L716.57 345.93C703.59 345.94 700.89 343.91 700.89 330.7L700.91 289.68C700.92 275.83 703.3 271.75 717.75 271.75L855.82 271.74C914.22 271.74 962.8 330.01 946.21 387.26C942.49 400.11 936.2 412.12 927.41 422.23C924.32 425.79 913.46 433.16 912.24 436.59C911.16 439.62 914.72 443.05 916.15 445.42L945.58 494.27C952.84 506.34 950.36 511.73 936.05 511.73ZM966.11 408.08L966.07 291.03C966.06 275.99 970.93 271.78 985.74 271.76L1021.75 271.72C1036.97 271.7 1041.9 276.57 1041.9 291.83L1041.89 388.88C1041.89 438.28 1108.99 438.76 1109 389.35L1109.02 292.3C1109.02 277.24 1112.99 271.72 1128.6 271.73L1164.61 271.77C1179.25 271.78 1184.51 275.64 1184.51 290.83L1184.52 401.89C1184.52 420.63 1180.8 439.22 1172.19 455.98C1128.73 540.64 1005.55 532.71 973.25 443.21C969.21 432 966.12 420.1 966.11 408.08ZM1209.47 408.16L1209.4 291.13C1209.4 276.24 1214.44 271.74 1229.11 271.74L1266.12 271.72C1279.9 271.71 1285.48 277.97 1285.48 291.58L1285.43 389.61C1285.41 438.07 1352.34 438.38 1352.34 389.24L1352.35 291.21C1352.35 276.44 1357.47 271.77 1372.06 271.76L1408.07 271.72C1423.08 271.71 1427.27 276.66 1427.27 291.47L1427.28 402.5C1427.28 421.01 1423.52 439.02 1415.15 455.61C1374.38 536.47 1260.83 533.29 1221.22 453.37C1214.51 439.83 1209.48 423.4 1209.47 408.16ZM1459.49 391.78L1490.49 391.83C1517.5 391.87 1506.28 410.68 1523.41 423.33C1548.72 442 1576.9 421.02 1576.9 392.35L1576.88 312.35C1576.87 301.1 1580.1 298.29 1591.25 298.29L1651.25 298.26C1662.02 298.25 1664.89 301.19 1664.89 311.93L1664.91 396.93C1664.93 496.92 1538.58 558.98 1468.62 485.12C1452 467.57 1442.88 443.95 1441.79 419.94C1441.04 403.43 1438.82 391.75 1459.49 391.78Z"/><path fill="#7C3AFD" fill-rule="evenodd" d="M1617 278.18L1583.98 278.34C1558.99 278.47 1552.66 257.65 1563.71 237.7C1571.98 222.78 1588.28 215.44 1604.69 215.43L1685.74 215.42C1688.51 215.42 1693.25 214.69 1695.46 216.71C1701.38 222.12 1684.76 243.4 1680.9 247.8C1664.63 266.39 1641.79 278.05 1617 278.18Z"/></symbol></svg>
+  <canvas id="game-canvas"></canvas>
+  <div id="dmg-layer"></div>
+  <div id="grade"></div>
+  <div id="sun-glare"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div id="storm-tint"></div>
+    <div id="damage-vignette"></div>
+    <div id="scope" class="hidden"><div class="scope-ring"></div></div>
+
+    <div id="clock">☀ 07:00</div>
+    <div id="top-center">
+      <div id="zone-status">Aguardando...</div>
+      <div id="zone-sub"></div>
+    </div>
+
+    <div id="top-right">
+      <div class="counters">
+        <div class="counter"><span class="ico">👥</span><span id="alive-count">100</span><small>VIVOS</small></div>
+        <div class="counter teams hidden"><span class="ico">⚑</span><span id="teams-count">0</span><small>EQUIPES</small></div>
+        <div class="counter kills"><span class="ico">✦</span><span id="kill-count">0</span><small>ELIM.</small></div>
+      </div>
+      <canvas id="minimap" width="190" height="190"></canvas>
+      <div id="killfeed"></div>
+    </div>
+
+    <div id="bottom-left">
+      <div class="bar-row"><div class="bar shield"><div id="sh-fill" class="fill"></div></div><span id="sh-text" class="bar-num sh">0</span></div>
+      <div class="bar-row"><div class="bar hp"><div id="hp-fill" class="fill"></div></div><span id="hp-text" class="bar-num">100</span></div>
+      <div class="hint">Clique: usar item na mão · TAB: inventário · Ctrl/C: agachar · M: mapa</div>
+    </div>
+
+    <div id="bottom-right">
+      <div id="weapon-name"></div>
+      <div class="ammo"><span id="ammo-mag">–</span><span class="sep">/</span><span id="ammo-res">–</span></div>
+      <div id="weapon-slots"></div>
+      <div id="ammo-types"></div>
+    </div>
+
+    <div id="team-panel" class="hidden"></div>
+    <div id="team-marks"></div>
+    <div id="down-overlay" class="hidden">
+      <div class="do-title">DERRUBADO</div>
+      <div class="do-sub" id="do-sub">Engatinhe até um aliado — ele precisa segurar <kbd>E</kbd> perto de você</div>
+      <div class="do-bars">
+        <div class="do-row"><span>SANGRANDO</span><div class="do-track bleed"><div id="do-bleed"></div></div></div>
+        <div class="do-row"><span id="do-rv-label">AJUDA</span><div class="do-track rv"><div id="do-rv"></div></div></div>
+      </div>
+    </div>
+    <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+    <div id="hitmarker"></div>
+    <div id="dmg-dirs"></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="action-progress" class="hidden"><div id="action-label"></div><div class="track"><div id="action-fill"></div></div></div>
+    <div id="toast"></div>
+    <div id="announce"></div>
+    <div id="spec-bar" class="hidden">
+      <button id="spec-back" class="spec-btn back" title="Voltar à tela de derrota (Esc)">← VOLTAR</button>
+      <div class="spec-nav">
+        <button id="spec-prev" class="spec-btn arrow" title="Jogador anterior (←)">◀</button>
+        <div class="spec-who"><small>ASSISTINDO <i id="spec-killer"></i></small><b id="spec-name">–</b><span id="spec-stats"></span></div>
+        <button id="spec-next" class="spec-btn arrow" title="Próximo jogador (→)">▶</button>
+      </div>
+    </div>
+    <div id="fps"></div>
+    <div id="altimeter" class="hidden"><div class="alt-track"><div id="alt-fill"></div><div class="alt-mark"></div></div><div id="alt-text">0 m</div></div>
+    <div id="sky-prompt" class="hidden"></div>
+    <div id="lock-hint" class="hidden">
+      <div id="lock-msg">Clique na tela para controlar a câmera <small>(a partida continua rodando — não há pausa)</small></div>
+      <button id="btn-leave" class="btn danger">ABANDONAR PARTIDA</button>
+    </div>
+
+    <div id="inventory" class="hidden">
+      <div class="inv-box">
+        <div class="inv-head"><span>INVENTÁRIO</span><small>Arraste para reorganizar · clique para equipar · TAB fecha</small></div>
+        <div id="inv-slots"></div>
+        <div class="inv-foot"><div id="inv-ammo"></div><div id="inv-drop">⬇ Arraste aqui para soltar</div><button id="inv-close" class="btn">FECHAR</button></div>
+      </div>
+    </div>
+
+    <div id="bigmap" class="hidden">
+      <div class="bigmap-inner">
+        <div class="bigmap-title">MAPA DA ILHA <small>(M para fechar)</small></div>
+        <canvas id="bigmap-canvas" width="640" height="640"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TELA DE TÍTULO (lobby inicial) ================= -->
+  <div id="menu" class="screen hidden">
+    <div class="tt-shade"></div>
+    <div class="tt-top">
+      <div class="tt-logo">
+        <div class="logo-sub">KRUUJ STUDIO</div>
+        <h1 class="logo" aria-label="KRUUJ Royale"><svg class="kj-logo" viewBox="0 0 1321 312"><use href="#kj-logo" width="1321" height="312"/></svg><span>ROYALE</span></h1>
+      </div>
+      <nav class="tt-nav">
+        <button id="btn-tab-play" class="tt-tab active">JOGAR</button>
+        <button id="btn-wardrobe" class="tt-tab">VESTIÁRIO</button>
+        <button id="btn-shop" class="tt-tab">LOJA<i class="tt-dot hidden" id="shop-dot"></i></button>
+        <button id="btn-controls" class="tt-tab">CONTROLES</button>
+        <button id="btn-settings" class="tt-tab">CONFIGURAÇÕES</button>
+      </nav>
+      <div class="tt-net"><i></i><span>SERVIDOR BR · <b id="tt-ping">18</b> ms</span></div>
+      <button id="tt-coins" class="tt-coins" title="Abrir a loja"><i class="coin"></i><b id="tt-coins-n">0</b><em>+</em></button>
+    </div>
+
+    <div class="tt-left">
+      <div class="tt-card">
+        <div class="tt-avatar" id="tt-avatar">J</div>
+        <div class="tt-who"><small>NOME DO JOGADOR</small><input id="player-name" maxlength="14" value="Jogador" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <div class="tt-mode"><small>MODO DE JOGO</small>
+        <div class="mode-pick" id="mode-pick">
+          <button data-mode="solo" class="on"><b>SOLO</b><i>1</i></button>
+          <button data-mode="duo"><b>DUO</b><i>2</i></button>
+          <button data-mode="trio"><b>TRIO</b><i>3</i></button>
+        </div>
+        <span id="mode-desc">100 jogadores · cada um por si · 1 sobrevivente</span>
+      </div>
+    </div>
+
+    <div class="tt-right">
+      <div id="mm" class="tt-mm">
+        <div class="mm-status"><i></i><span id="mm-status">Pronto para a batalha</span></div>
+        <div class="mm-found"><b id="mm-title">PRONTO PARA JOGAR</b><div class="mm-orbit"><i></i><i></i><i></i></div></div>
+        <div class="mm-bar"><div id="mm-fill"></div></div>
+        <div class="mm-row"><span id="mm-time">TEMPO 0:00</span><span>REGIÃO: BRASIL</span></div>
+        <button id="btn-play" class="btn-go"><span>BUSCAR PARTIDA</span></button>
+      </div>
+    </div>
+
+    <div id="controls-panel" class="panel tt-panel hidden">
+      <div class="grid">
+        <span><kbd>W A S D</kbd> mover</span><span><kbd>Mouse</kbd> câmera</span>
+        <span><kbd>Botão esq.</kbd> atirar</span><span><kbd>Botão dir.</kbd> mirar</span>
+        <span><kbd>Espaço</kbd> pular</span><span><kbd>Shift</kbd> correr</span>
+        <span><kbd>R</kbd> recarregar</span><span><kbd>E</kbd> coletar itens</span>
+        <span><kbd>1-5</kbd> / roda: slots</span><span><kbd>Botão esq.</kbd> usa cura/escudo na mão</span>
+        <span><kbd>Ctrl</kbd> ou <kbd>C</kbd> agachar</span><span>Correndo + agachar: deslizar</span>
+        <span><kbd>Tab</kbd> inventário</span><span><kbd>E</kbd> (segurar) reanimar aliado</span>
+        <span><kbd>M</kbd> mapa</span><span><kbd>Espaço</kbd> saltar / paraquedas</span>
+      </div>
+    </div>
+    <div id="settings-panel" class="panel tt-panel hidden">
+      <label>Qualidade gráfica
+        <select id="set-quality"><option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option></select>
+      </label>
+      <label>Sensibilidade do mouse <input id="set-sens" type="range" min="1" max="100" /></label>
+      <label>Volume <input id="set-vol" type="range" min="0" max="100" /></label>
+    </div>
+
+    <div id="shop" class="shop hidden">
+      <div id="shop-stage" class="shop-stage" title="Arraste para girar o personagem"><span>⟲ ARRASTE PARA GIRAR</span></div>
+      <aside class="shop-side">
+        <header class="shop-head">
+          <div class="shop-title"><h2>LOJA</h2><small id="shop-reset">Vitrine renova em --:--:--</small></div>
+          <div class="shop-wallet"><i class="coin"></i><div><b id="shop-coins">0</b><small>MOEDAS KRUUJ</small></div></div>
+        </header>
+        <div class="shop-tabs">
+          <button data-tab="daily" class="on">VITRINE DO DIA</button>
+          <button data-tab="all">CATÁLOGO</button>
+          <button data-tab="melee">CORPO A CORPO</button>
+          <button id="shop-bonus" class="bonus">BÔNUS DIÁRIO</button>
+        </div>
+        <div id="shop-grid" class="shop-grid"></div>
+        <footer id="shop-detail" class="shop-detail"></footer>
+      </aside>
+      <button id="shop-close" class="shop-close">← VOLTAR</button>
+      <div id="shop-toast" class="shop-toast"></div>
+      <div id="shop-confirm" class="shop-confirm hidden">
+        <div class="sc-box">
+          <div id="sc-avatar" class="sc-avatar"></div>
+          <h3 id="sc-name"></h3>
+          <p id="sc-text"></p>
+          <div class="sc-row"><button id="sc-no" class="sc-btn">CANCELAR</button><button id="sc-yes" class="sc-btn yes">CONFIRMAR</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="wardrobe" class="shop wardrobe hidden">
+      <div id="wd-stage" class="shop-stage" title="Arraste para girar o personagem"><span>⟲ ARRASTE PARA GIRAR · ← → TROCAR</span></div>
+      <aside class="shop-side">
+        <header class="shop-head">
+          <div class="shop-title"><h2>VESTIÁRIO</h2><small>Escolha como você entra na ilha</small></div>
+          <div class="wd-coll"><small>COLEÇÃO</small><b id="wd-count">1 / 1</b><div class="wd-meter"><i id="wd-bar"></i></div></div>
+        </header>
+        <div class="shop-tabs">
+          <button data-tab="mine" class="on">MINHAS</button>
+          <button data-tab="locked">BLOQUEADAS</button>
+          <button data-tab="melee">CORPO A CORPO</button>
+          <button id="wd-rand" class="bonus">🎲 ALEATÓRIA</button>
+        </div>
+        <div id="wd-grid" class="shop-grid"></div>
+        <footer id="wd-detail" class="shop-detail"></footer>
+      </aside>
+      <button id="wd-close" class="shop-close">← VOLTAR</button>
+      <div id="wd-toast" class="shop-toast"></div>
+    </div>
+    <div id="tt-flash"></div>
+  </div>
+
+  <!-- ================= LOBBY DE ESPERA (ilha jogável) ================= -->
+  <div id="lobby" class="hidden">
+    <div id="lobby-tags"></div>
+    <div id="lobby-top" class="lb-top">
+      <div class="lb-count">
+        <small>JOGADORES NO LOBBY</small>
+        <div class="lb-num"><b id="lobby-count">1</b><i>/100</i><em id="lobby-plus"></em></div>
+        <div id="lobby-segs" class="lb-segs"></div>
+        <div class="lb-split"><span><b id="lobby-humans">1</b> JOGADOR</span><span><b id="lobby-bots">0</b> BOTS</span><span id="lobby-mode">SOLO</span></div>
+      </div>
+      <div class="lb-clock">
+        <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle id="lobby-ring" cx="50" cy="50" r="44" transform="rotate(-90 50 50)"/></svg>
+        <div class="lb-time"><small id="lobby-timer-label">INÍCIO EM</small><b id="lobby-timer">1:00</b></div>
+      </div>
+    </div>
+    <div id="lobby-status">Aguardando jogadores<span class="dots"></span></div>
+    <div id="lobby-course" class="hidden">
+      <small>PISTA DE OBSTÁCULOS</small><b id="lc-time">0:00.0</b>
+      <div class="lc-row"><span id="lc-cp">CHECKPOINT —</span><span id="lc-best"></span></div>
+    </div>
+    <div class="lb-left">
+      <div class="lb-feed-title">ENTRANDO AGORA</div>
+      <div id="lobby-feed"></div>
+    </div>
+    <div id="lobby-party" class="hidden">
+      <div class="lp-title">SUA EQUIPE <b id="lp-mode">DUO</b></div>
+      <div id="lp-list"></div>
+    </div>
+    <div id="lobby-mapbox"><canvas id="lobby-map" width="360" height="360"></canvas><div class="lm-title">ILHA CELESTE</div></div>
+    <div class="lb-hint"><b>TREINO LIVRE</b> — nada daqui afeta a sua partida · <kbd>E</kbd> pegar · <kbd>Clique</kbd> atirar · <kbd>Espaço</kbd> pular · <kbd>Shift</kbd> correr</div>
+    <div id="lobby-big" class="hidden"></div>
+    <div id="lb-flash"></div>
+  </div>
+
+  <!-- ================= CARREGAMENTO ================= -->
+  <div id="loading" class="screen hidden">
+    <div class="load-inner">
+      <h2 class="logo small" aria-label="KRUUJ Royale"><svg class="kj-logo" viewBox="0 0 1321 312"><use href="#kj-logo" width="1321" height="312"/></svg><span>ROYALE</span></h2>
+      <div id="load-label">Carregando...</div>
+      <div class="load-track"><div id="load-fill"></div></div>
+      <div id="load-tip"></div>
+    </div>
+  </div>
+
+  <!-- ================= FIM DE PARTIDA ================= -->
+  <div id="end" class="screen hidden">
+    <div class="end-inner">
+      <div class="end-burst"></div>
+      <h1 id="end-title">VITÓRIA ROYALE!</h1>
+      <div id="end-sub"></div>
+      <div class="stats">
+        <div><b id="end-place">#1</b><small>COLOCAÇÃO</small></div>
+        <div><b id="end-kills">0</b><small>ELIMINAÇÕES</small></div>
+        <div><b id="end-dmg">0</b><small>DANO CAUSADO</small></div>
+        <div><b id="end-time">0:00</b><small>SOBREVIVÊNCIA</small></div>
+      </div>
+      <div id="end-reward" class="end-reward"></div>
+      <div class="menu-row">
+        <button id="btn-again" class="btn primary">↻ JOGAR NOVAMENTE</button>
+        <button id="btn-spectate" class="btn">👁 ASSISTIR</button>
+        <button id="btn-menu" class="btn">MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

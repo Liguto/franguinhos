@@ -1296,6 +1296,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-073'
+  },
+  {
+    title: 'KRUUJ Royale',
+    slug: 'kruuj-royale',
+    description: 'Salte do avião numa ilha estilizada, procure armas nos baús e fuja da zona que fecha para ser o último de 100 jogadores. Jogue solo, em dupla ou em trio contra 99 bots com IA e personalize seu herói com skins de pessoas e animais.',
+    category: 'Ação',
+    subcategories: 'Battle Royale,Tiro',
+    tags: 'battleroyale,tiro,3d,sobrevivencia,anime,bots,equipes,skins',
+    ageRating: '12+',
+    bannerUrl: '/banners/kruuj-royale.jpg',
+    iconUrl: '/icons/kruuj-royale.jpg',
+    prefixUrl: '/games/kruuj-royale/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: true,
+    toque: false,
+    gamepad: false,
+    orientation: 'landscape',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-074'
   }
 ];
 
