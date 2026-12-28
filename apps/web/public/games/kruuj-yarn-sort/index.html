@@ -83,14 +83,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .heart{width:min(200px,52vw);filter:drop-shadow(0 8px 12px #0009)}
 .sub{margin:0;font-size:17px;line-height:1.35;font-weight:600}
 .logo{width:100%;max-width:360px}
-#kl{position:fixed;inset:0;z-index:9;background:#eec096;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6vh 14px calc(4vh + env(safe-area-inset-bottom))}
-#kl .fundo{z-index:0}
-#kl .logo,.carga{position:relative;z-index:1}
-#kl .logo{width:min(360px,90vw,62vh)}
-.carga{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:20px;text-shadow:0 2px 0 #1c5a9c,0 0 6px #1c5a9c}
-.carga .track{width:min(280px,72vw)}
-.carga .track i{width:0;transition:width .1s}
-.carga .track span{text-align:center}
 @media (min-aspect-ratio:11/10){.home .logo{width:min(480px,40vw,58vh)}}
 .scr.home{height:100%;justify-content:space-between;padding:2vh 0 env(safe-area-inset-bottom);animation:none}
 .home .logo{width:min(340px,86vw,56vh)}
@@ -169,8 +161,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="toast" role="status"></div>
 <img id="bg" alt="" hidden>
 <div id="ov" hidden></div>
-<div id="kl"><img class="fundo" alt=""><img class="logo" alt="Yarn Sort"><div class="carga"><span>Carregando...</span><div class="track"><i></i><span>0%</span></div></div></div>
-<script>if(window.self!==window.top)document.getElementById('kl').style.display='none';</script>
+<!-- Tela de carregamento oficial Kruuj: aparece também dentro do portal -->
+<script src="/sdk/v1/kruuj-loader.js"></script>
+<script>if(window.KruujLoader)KruujLoader.start({gameName:'Yarn Sort',tagline:'Separando os novelos…',tips:['Puxe os fios com o carretel da mesma cor.','Use os poderes quando apertar.','Planeje antes de puxar.']});</script>
 <script>
 /*ENGINE*/
 const C={w:'#f6f1e8',k:'#3a3844',r:'#ee4b5e',p:'#ff8fc0',m:'#b8448c',o:'#ff8c2b',y:'#ffd93a',g:'#3fbf6a',G:'#22874a',b:'#2f9bf5',B:'#3a4fb0',c:'#a8ecd0',l:'#c3b2f7',v:'#8338fc',n:'#8a4f32',s:'#f2c999',a:'#a6dcff'};
@@ -719,18 +712,16 @@ new ResizeObserver(()=>{layout();if(!$('bg').hidden)setFundo($('bg'))}).observe(
 let prev=performance.now();
 function frame(t){const dt=Math.min(.05,(t-prev)/1000);prev=t;if(!document.hidden){update(dt);draw(dt)}musTick();giroTick(state==='play'&&performance.now()-lastPull<140);requestAnimationFrame(frame)}
 setInterval(()=>{if(save.lives<5)hud()},1000);
+// Espera o fundo do jogo e libera o loader oficial; ele mesmo avisa o SDK ao terminar.
 function loading(done){
-  const kl=$('kl');if(window.self!==window.top){kl.style.display='none';return done()}
-  const[bg,lg]=kl.querySelectorAll('img'),bar=kl.querySelector('i'),pc=kl.querySelector('.track span');
-  lg.src=logo();let ready=false,p=0;bg.onload=bg.onerror=()=>ready=true;setFundo(bg);setTimeout(()=>ready=true,4000);
-  const step=()=>{p=Math.min(ready?1:.9,p+.04);bar.style.width=p*100+'%';pc.textContent=Math.round(p*100)+'%';
-    if(p<1)requestAnimationFrame(step);else{kl.style.display='none';done()}};
-  step();
+  let ok=false;const im=new Image();
+  const fim=()=>{if(ok)return;ok=true;if(window.KruujLoader)KruujLoader.finish();else sdk('gameLoadingFinished');done()};
+  im.onload=im.onerror=fim;setFundo(im);setTimeout(fim,4000);
 }
 function boot(){
   const fonts=document.fonts?Promise.race([document.fonts.load('800 40px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
   sdk('init');boosters();hud();layout();
-  fonts.catch(()=>{}).then(()=>loading(()=>{sdk('gameLoadingFinished');home();requestAnimationFrame(frame)}));
+  fonts.catch(()=>{}).then(()=>loading(()=>{home();requestAnimationFrame(frame)}));
 }
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 

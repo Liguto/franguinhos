@@ -50,6 +50,9 @@ body.touch #toque{display:block}
 </style>
 </head>
 <body>
+<!-- Tela de carregamento oficial Kruuj: aparece também dentro do portal -->
+<script src="/sdk/v1/kruuj-loader.js"></script>
+<script>if(window.KruujLoader)KruujLoader.start({gameName:'Keyboard Runner',tagline:'Aqueça os dedos…',tips:['Pule de tecla em tecla e desvie dos slimes.','Aperte R para voltar ao checkpoint.','Suba de nível para liberar novas pistas.']});</script>
 <div id="topo"><div class="pill" id="local">Lobby</div><div class="pill" id="tempo">Recorde --</div><div class="pill" id="grana">0 moedas · 0 troféus</div></div>
 <div id="botoes"><button id="mudo" title="Som">Som: ligado</button><button id="abrirLoja">Loja (P)</button><button id="abrirMissoes">Missões (M)</button><button id="volta">Checkpoint (R)</button><button id="casa">Lobby (L)</button></div>
 <div id="nivel"><div id="vel">8.0</div><div class="pill" id="nv">Nível 1</div><div id="barra"><i></i></div></div>
@@ -1015,16 +1018,19 @@ function desenhar(dt){
 }
 camera.position.set(0,7,P.z+9);mascarar(dados.mascara);pinta();hud();
 let ant=performance.now(),acum=0;
-let sdkPronto=false,sdkJogando=false;
-function sdk(){const k=window.KruujSDK;if(!k)return;if(!sdkPronto){sdkPronto=true;k.init().then(()=>k.gameLoadingFinished()).catch(()=>{})}
+let sdkPronto=false,sdkJogando=false,jaDesenhou=false;
+function sdk(){const k=window.KruujSDK;if(!k)return;if(!sdkPronto){sdkPronto=true;k.init().then(()=>{if(!window.KruujLoader)k.gameLoadingFinished()}).catch(()=>{})}
   const j=rodando&&!document.hidden;if(j!==sdkJogando){sdkJogando=j;j?k.gameplayStart():k.gameplayStop()}}
 document.addEventListener('visibilitychange',sdk);
 function quadro(agora){sdk();
   const dt=Math.min(.1,(agora-ant)/1000);ant=agora;
-  acum+=dt;while(acum>=1/120){atualizar(1/120);acum-=1/120}desenhar(dt);
+  acum+=dt;while(acum>=1/120){atualizar(1/120);acum-=1/120}
+  // com o loader na frente, desenha só o primeiro quadro para não atrasar o carregamento
+  const kl=document.getElementById('kl');if(!jaDesenhou||!kl||kl.style.display==='none'){desenhar(dt);jaDesenhou=true}
   requestAnimationFrame(quadro);
 }
 requestAnimationFrame(quadro);
+if(window.KruujLoader)KruujLoader.finish();
 </script>
 </body>
 </html>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 2026-12-27
+### Corrigido
+- Tela de carregamento Kruuj exibida também dentro do portal.
+
 ## 1.0.0 - 2026-12-27
 ### Adicionado
 - Primeira versão: desfiar bordados de tricô com carretéis, carretel gigante, carretel surpresa e três poderes.
