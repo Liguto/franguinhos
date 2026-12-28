@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Yarn Sort</title>
-<meta name="claude:search" content="Yarn Sort is a cozy yarn unravel puzzle game in Brazilian Portuguese. Pick spools to unravel big knitted pictures from the bottom without running out of slots, with giant spools, boosters, coins and hearts. Similar to yarn sort and knit puzzle games.">
+<title>Kruuj Yarn Sort</title>
+<meta name="claude:search" content="Kruuj Yarn Sort is a cozy yarn unravel puzzle game in Brazilian Portuguese. Pick spools to unravel big knitted pictures from the bottom without running out of slots, with giant spools, boosters, coins and hearts. Similar to yarn sort and knit puzzle games.">
 <script async src="/sdk/v1/kruuj-sdk.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -83,9 +83,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .heart{width:min(200px,52vw);filter:drop-shadow(0 8px 12px #0009)}
 .sub{margin:0;font-size:17px;line-height:1.35;font-weight:600}
 .logo{width:100%;max-width:360px}
-@media (min-aspect-ratio:11/10){.home .logo{width:min(480px,40vw,58vh)}}
+@media (min-aspect-ratio:11/10){.home .logo{width:min(420px,36vw,50vh)}}
 .scr.home{height:100%;justify-content:space-between;padding:2vh 0 env(safe-area-inset-bottom);animation:none}
-.home .logo{width:min(340px,86vw,56vh)}
+.home .logo{width:min(310px,80vw,44vh)}
 .home .pe{display:flex;flex-direction:column;align-items:center;gap:8px}
 .home .btn.mini{min-height:44px;min-width:170px;font-size:18px}
 @media (max-width:768px){.hud{padding-left:68px!important}}
@@ -146,6 +146,28 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes estrela{0%{scale:0;rotate:-60deg;filter:brightness(2)}70%{filter:brightness(1.5)}100%{scale:1;rotate:0deg;filter:brightness(1)}}
 .somh{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:54px;height:54px;border:0;padding:0;cursor:pointer;background:url(kit/som.webp) center/contain no-repeat}
 .somh.off{filter:grayscale(1)}.somh.off:after{content:'';position:absolute;left:8px;right:8px;top:25px;height:5px;border-radius:3px;background:#e5233f;transform:rotate(-45deg);box-shadow:0 0 0 2px #fff}
+/* em pé: faixa de poderes mais fina para o bordado crescer */
+.bar{padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+.boost{margin-top:-10px;width:54px;height:55px}.boost svg{width:28px;height:28px}
+/* deitado: placas nas laterais e o jogo com a altura toda */
+@media (min-aspect-ratio:11/10){
+ #app{display:grid;grid-template-columns:148px minmax(0,1fr) 92px;grid-template-rows:minmax(0,1fr)}
+ #app .hud{grid-column:1;grid-row:1;flex-direction:column;justify-content:flex-start;align-items:center;gap:10px;width:100%;margin:0;padding:12px 8px}
+ #app #fase{flex:none;width:128px;max-width:none}
+ #app .res{align-items:center;gap:8px}
+ #app #gear{position:absolute;right:18px;top:calc(12px + env(safe-area-inset-top))}
+ #stage{grid-column:2;grid-row:1}
+ #app .bar{grid-column:3;grid-row:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:16px;padding:0 0 calc(16px + env(safe-area-inset-bottom));background:none;border:0;box-shadow:none}
+ #app .bar::before{display:none}
+ #app .boost{margin:0;width:60px;height:61px}
+}
+@media (min-aspect-ratio:11/10) and (max-width:768px){
+ #app{grid-template-columns:112px minmax(0,1fr) 68px}
+ #app .hud{padding:64px 4px 8px!important}
+ #app #fase{width:100px}#app #fase span{font-size:15px}
+ #app #gear{right:12px}
+ #app .boost{width:52px;height:53px}
+}
 </style>
 </head>
 <body>
@@ -163,7 +185,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="ov" hidden></div>
 <!-- Tela de carregamento oficial Kruuj: aparece também dentro do portal -->
 <script src="/sdk/v1/kruuj-loader.js"></script>
-<script>if(window.KruujLoader)KruujLoader.start({gameName:'Yarn Sort',tagline:'Separando os novelos…',tips:['Puxe os fios com o carretel da mesma cor.','Use os poderes quando apertar.','Planeje antes de puxar.']});</script>
+<script>if(window.KruujLoader)KruujLoader.start({gameName:'Kruuj Yarn Sort',tagline:'Separando os novelos…',tips:['Puxe os fios com o carretel da mesma cor.','Use os poderes quando apertar.','Planeje antes de puxar.']});</script>
 <script>
 /*ENGINE*/
 const C={w:'#f6f1e8',k:'#3a3844',r:'#ee4b5e',p:'#ff8fc0',m:'#b8448c',o:'#ff8c2b',y:'#ffd93a',g:'#3fbf6a',G:'#22874a',b:'#2f9bf5',B:'#3a4fb0',c:'#a8ecd0',l:'#c3b2f7',v:'#8338fc',n:'#8a4f32',s:'#f2c999',a:'#a6dcff'};
@@ -407,7 +429,7 @@ function setFundo(img){const f=fundo();if(img.getAttribute('src')!==f)img.src=f}
 let logoURL='';
 function logo(){
   if(logoURL)return logoURL;
-  const c=mk(720,330),g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const c=mk(720,450),g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   const knit=col=>{const t=mk(14,16),q=t.getContext('2d');q.fillStyle=col;q.fillRect(0,0,14,16);for(const d of[-1,1]){ell(q,7+d*3.4,8,3,9,hex(col,.16),d*-.55)}q.strokeStyle=hex(col,-.22);q.lineWidth=1.6;q.beginPath();q.moveTo(7,0);q.lineTo(7,16);q.stroke();return g.createPattern(t,'repeat')};
   const word=(txt,y,size,cols)=>{
     g.font=`800 ${size}px ${FONT}`;const ws=[...txt].map(ch=>g.measureText(ch).width*.98);let x=360-ws.reduce((a,b)=>a+b,0)/2;
@@ -417,8 +439,9 @@ function logo(){
     each(p=>{g.lineWidth=32;g.strokeStyle='#fff';g.strokeText(p.ch,0,0)});
     each(p=>{g.lineWidth=12;g.strokeStyle=hex(p.col,-.45);g.strokeText(p.ch,0,0);g.fillStyle=knit(p.col);g.fillText(p.ch,0,0)});
   };
-  word('YARN',92,154,['#ff4f9a','#fda41d','#2fb8f0','#8338fc']);
-  word('SORT',240,154,['#2fb8f0','#8338fc','#ff4f9a','#fda41d']);
+  word('KRUUJ',72,104,['#8338fc','#2fb8f0','#ff4f9a','#fda41d']);
+  word('YARN',204,154,['#ff4f9a','#fda41d','#2fb8f0','#8338fc']);
+  word('SORT',352,154,['#2fb8f0','#8338fc','#ff4f9a','#fda41d']);
   return logoURL=c.toDataURL();
 }
 
@@ -436,16 +459,24 @@ function strip(c){const u=G.unit,n=c.length,cv2=mk(u+1,n*u+1),g=cv2.getContext('
 function layout(){
   const r=$('stage').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W_=r.width;H_=r.height;cv.width=W_*d;cv.height=H_*d;ctx.setTransform(d,0,0,d,0,0);
   if(!L)return;
-  const gw=Math.min(W_,Math.max(330,H_*.72),560),slot=Math.min((gw-16)/7.5,H_*.085,58);
-  const cell=Math.min((H_*.5-20)/H,(gw-44)/W),pw=cell*W,ph=cell*H,px=(W_-pw)/2,py=17;
-  const slotY=py+ph+slot*1.05,qy=slotY+slot*1.72,spool=Math.min(gw/6.6,(H_-qy)/2.5,60);
-  G={gw,slot,cell,pw,ph,px,py,slotY,qy,spool,row:spool*.95,colW:Math.min(gw/4.5,spool*1.55)};
-  G.dpr=d;G.unit=Math.max(4,Math.round(cell*d));strips=[];
+  const land=W_/H_>1.05&&W_>=400,py=36;
+  if(land){ /* deitado: bordado e vagas de um lado, fila de carretéis do outro */
+    const qw=Math.max(190,Math.min(W_*.36,320)),gap=20,livre=W_-qw-gap-20;
+    const slot=Math.min(H_*.105,livre/8.4,56),cell=Math.min((H_-py-slot*1.95-14)/H,(livre-30)/W),pw=cell*W,ph=cell*H;
+    const sw=Math.max(pw+30,slot*1.14*7+14),x0=(W_-sw-gap-qw)/2,cx=x0+sw/2,qx=x0+sw+gap+qw/2;
+    const spool=Math.min(qw/4.7,H_/6.2,64);
+    G={land,cx,qx,qw,sw,slot,cell,pw,ph,px:cx-pw/2,py,slotY:py+ph+slot*1.05,qy:py+spool*.5+8,spool,row:spool*.95,colW:Math.min(qw/4.25,spool*1.55)};
+  }else{
+    const gw=Math.min(W_,560),slot=Math.min((gw-16)/7.5,H_*.08,56),spool=Math.min(gw/6.6,H_*.075,60);
+    const cell=Math.min((H_-py-slot*2.75-spool*2.55)/H,(gw-30)/W),pw=cell*W,ph=cell*H,slotY=py+ph+slot*1.05;
+    G={land,cx:W_/2,qx:W_/2,qw:gw,sw:gw,slot,cell,pw,ph,px:(W_-pw)/2,py,slotY,qy:slotY+slot*1.72,spool,row:spool*.95,colW:Math.min(gw/4.5,spool*1.55)};
+  }
+  G.dpr=d;G.unit=Math.max(4,Math.round(G.cell*d));strips=[];
 }
 /* posição de cada carretel da fila; o gigante ocupa duas colunas */
 function queueLayout(){
   const out=[],done=new Set(),rows=[0,0,0,0];
-  const x=k=>W_/2+(k-1.5)*G.colW;
+  const x=k=>G.qx+(k-1.5)*G.colW;
   for(let j=0;j<6;j++)for(let k=0;k<KQ;k++){const it=q[k][j];if(!it||done.has(it))continue;done.add(it);
     if(it.giant){const g=it.k,row=Math.max(rows[g],rows[g+1]);out.push({it,k:g,j,front:q[g][0]===it&&q[g+1][0]===it,x:(x(g)+x(g+1))/2,y:G.qy+row*G.row+G.row*.4,size:G.spool*1.6});rows[g]=rows[g+1]=row+1.8}
     else{out.push({it,k,j,front:j===0,x:x(k),y:G.qy+rows[k]*G.row,size:G.spool});rows[k]++}
@@ -453,7 +484,7 @@ function queueLayout(){
   return out.filter(o=>o.y<H_+G.spool);
 }
 function slotLayout(){
-  const n=capacity(),step=Math.min(G.slot*1.14,(G.gw-14)/(n+(extra<2?1:0))),total=step*(n+(extra<2?1:0)),x0=W_/2-total/2+step/2;
+  const n=capacity(),step=Math.min(G.slot*1.14,(G.sw-14)/(n+(extra<2?1:0))),total=step*(n+(extra<2?1:0)),x0=G.cx-total/2+step/2;
   let i=0;const items=act.map(a=>{const o={a,x:x0+step*(i+(a.size-1)/2),y:G.slotY,step};i+=a.size;return o});
   return{n,step,x0,items,plus:extra<2?{x:x0+step*n,y:G.slotY}:null};
 }
@@ -527,7 +558,7 @@ function burst(x,y,col){
   spray('fiber',x,y,14,60,150,i=>({vy:-70,gr:380,drag:2.2,life:rnd(.55,.9),size:rnd(3,5),vr:rnd(-12,12),col:i%3?col:claro}));
   spray('dot',x,y,12,80,190,i=>({vy:-40,gr:260,drag:3,life:rnd(.4,.75),size:rnd(1.2,2.4),col:i%2?'#fff':claro}));
   spray('spark',x,y,9,25,95,i=>({vy:-35,drag:2.5,life:rnd(.5,.95),size:rnd(6,13),t:-rnd(0,.18),vr:rnd(-2,2),col:i%3?'#ffd84a':claro}));
-  for(let i=0;i<5;i++)emit('fly',x,y,{t:-.12-i*.055,life:.6,size:rnd(8,12),col:'#ffd84a',x0:x,y0:y,cx:x+rnd(-90,90),cy:y-rnd(20,110),tx:W_/2+rnd(-14,14),ty:16});
+  for(let i=0;i<5;i++)emit('fly',x,y,{t:-.12-i*.055,life:.6,size:rnd(8,12),col:'#ffd84a',x0:x,y0:y,cx:x+rnd(-90,90),cy:y-rnd(20,110),tx:G.cx+rnd(-14,14),ty:16});
 }
 /* carretel saiu da fila */
 function puff(x,y,col){spray('spark',x,y,6,45,90,i=>({drag:4,life:rnd(.28,.45),size:rnd(4,8),col:i%2?'#fff':hex(col,.35)}))}
@@ -567,10 +598,10 @@ function draw(dt){
   const g=ctx;g.clearRect(0,0,W_,H_);if(!L)return;
   const{px,py,pw,ph,cell}=G;
   const s=slotLayout(),r=s.step*.44;
-  const tw0=Math.min(W_-8,Math.max(pw+44,s.step*7.3+18));
+  const tw0=G.land?G.qw:Math.min(W_-8,Math.max(pw+44,s.step*7.3+18));
   /* mesa dos carretéis */
-  const top=G.slotY+G.slot*.78;
-  madeira(g,W_/2-tw0/2,top,tw0,H_-top+30,24,'#f6d6a8','#e8b980','#b8743f','#8a5228');
+  const top=G.land?py-9:G.slotY+G.slot*.78;
+  madeira(g,G.qx-tw0/2,top,tw0,G.land?G.slotY+r+8-top:H_-top+30,24,'#f6d6a8','#e8b980','#b8743f','#8a5228');
   /* moldura do bordado */
   madeira(g,px-13,py-9,pw+26,ph+23,18,'#d9975c','#b36f3a','#eab581','#7a4621',false);
   g.fillStyle='#fff6e6';rr(g,px-4,py-2,pw+8,ph+9,9);g.fill();
@@ -583,12 +614,12 @@ function draw(dt){
   for(let i=0;i<W;i++)ell(g,px+(i+.5)*cell,py+ph+3,cell*.34,cell*.55,'#f4dcc0');
   /* placar */
   g.font=`800 17px ${FONT}`;const txt=String(score),tw=Math.max(64,g.measureText(txt).width+44);
-  madeira(g,W_/2-tw/2,2,tw,28,14,'#c98a54','#a8683a','#eab581','#7a4621',false);
-  g.fillStyle='#ffd21f';star(g,W_/2-tw/2+8,16,17,8,1);
-  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W_/2+10,18);
+  madeira(g,G.cx-tw/2,2,tw,28,14,'#c98a54','#a8683a','#eab581','#7a4621',false);
+  g.fillStyle='#ffd21f';star(g,G.cx-tw/2+8,16,17,8,1);
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,G.cx+10,18);
   /* vagas */
   const sw=(s.n+(s.plus?1:0))*s.step+12;
-  madeira(g,W_/2-sw/2,G.slotY-r-8,sw,2*r+16,18,'#d9975c','#b8743f','#eab581','#7a4621',false);
+  madeira(g,G.cx-sw/2,G.slotY-r-8,sw,2*r+16,18,'#d9975c','#b8743f','#eab581','#7a4621',false);
   for(let i=0;i<s.n;i++){const x=s.x0+i*s.step;rr(g,x-r,G.slotY-r,2*r,2*r,11);g.fillStyle='#7d4a27';g.fill();
     g.fillStyle='#ffffff26';rr(g,x-r+4,G.slotY+r*.5,2*r-8,r*.36,5);g.fill();
     if(s.n-used()<=1){g.lineWidth=3;g.strokeStyle=`rgba(255,80,110,${.65+.35*Math.sin(time*7)})`;rr(g,x-r,G.slotY-r,2*r,2*r,11);g.stroke()}}
@@ -631,7 +662,7 @@ function close(){$('ov').hidden=true;$('bg').hidden=true}
 async function ad(kind){adPlaying=true;const was=state;state='ad';let ok=true;try{ok=await sdk(kind)}catch(e){ok=kind!=='rewardedBreak'}adPlaying=false;state=was;return ok!==false}
 function home(){
   trilha('menu');state='home';sdk('gameplayStop');L=null;hud();
-  show(`<img class="logo" src="${logo()}" alt="Yarn Sort">
+  show(`<img class="logo" src="${logo()}" alt="Kruuj Yarn Sort">
   <div class="pe"><button class="btn yellow" data-a="play">Jogar · Fase ${save.level}</button><button class="btn blue mini" data-a="help">Como jogar</button></div><button class="somh${save.mudo?' off':''}" data-a="mute" aria-label="Silenciar ou ligar os sons"></button>`,{mute:toggleMute,play:()=>start(save.level),help:help_},true);
   $('ov').firstElementChild.classList.add('home');
 }

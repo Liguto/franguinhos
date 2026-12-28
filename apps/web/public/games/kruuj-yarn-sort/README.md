@@ -1,4 +1,4 @@
-# Yarn Sort
+# Kruuj Yarn Sort
 
 Puzzle casual de carretéis: desfie o bordado de tricô enviando carretéis da cor certa para as vagas.
 

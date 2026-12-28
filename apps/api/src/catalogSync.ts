@@ -1226,7 +1226,7 @@ export const REAL_18_GAMES = [
     contractNumber: 'CON-2026-070'
   },
   {
-    title: 'Yarn Sort',
+    title: 'Kruuj Yarn Sort',
     slug: 'kruuj-yarn-sort',
     description: 'Desfie bordados de tricô mandando os carretéis da cor certa para as vagas. Planeje a ordem, use os poderes e não deixe as vagas lotarem.',
     category: 'Puzzle',
@@ -1236,7 +1236,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-yarn-sort.jpg',
     iconUrl: '/icons/kruuj-yarn-sort.jpg',
     prefixUrl: '/games/kruuj-yarn-sort/',
-    version: '1.0.1',
+    version: '1.1.0',
     mouse: true,
     teclado: false,
     toque: true,

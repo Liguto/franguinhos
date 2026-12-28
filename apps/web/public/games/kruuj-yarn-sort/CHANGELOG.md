@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-27
+### Alterado
+- Nome do jogo: Kruuj Yarn Sort (logo, título, carregamento e catálogo).
+- Layout novo em tela deitada: fase, corações e moedas à esquerda, pausa e poderes à direita, bordado maior e fila de carretéis ao lado.
+- Em tela em pé, faixa dos poderes mais fina e bordado maior.
+
 ## 1.0.1 - 2026-12-27
 ### Corrigido
 - Tela de carregamento Kruuj exibida também dentro do portal.
