@@ -1194,7 +1194,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruujidle.jpg',
       iconUrl: '/icons/kruujidle.jpg',
       prefixUrl: '/games/kruujidle/',
-      version: '1.0.0',
+      version: '1.1.0',
       controls: { mouse: true, teclado: false, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',

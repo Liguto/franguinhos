@@ -1304,12 +1304,12 @@ function newGame(){
  const g={v:1,gold:300,crystals:120,dust:30,keys:[6,1,0,0],chars:{},frag:{},team:[...STARTERS],items:[],uid:1,stage:1,maxStage:1,kills:0,autoAdv:true,
   pity:CHESTS.map(c=>c.pity.map(()=>0)),hist:[],stats:{kills:0,bosses:0,opened:0,upg:0,gold:0,evo:0},
   q:{day:'',week:'',d:{kills:0,bosses:0,opened:0,upg:0,gold:0},w:{kills:0,bosses:0,opened:0,upg:0,gold:0},claimed:{},login:{last:'',streak:0}},
-  mk:{claimed:{},sold:0,earned:0},pl:{name:'Aventureiro',skin:1,bt:1,es:0,ey:1,mo:0,fx:0,hs:0,hc:1,os:0,oc:1,tc:4,pc:0,bc:0,ac:0,bk:0},cfg:{offCap:8,autoRep:true,speed:1},seen:{chars:{},items:{}},shop:{day:'',bought:{}},boostUntil:0,ms:{},last:Date.now(),sel:STARTERS[0]};
+  mk:{claimed:{},sold:0,earned:0},tut:{s:0,done:false,rw:0},pl:{name:'Aventureiro',skin:1,bt:1,es:0,ey:1,mo:0,fx:0,hs:0,hc:1,os:0,oc:1,tc:4,pc:0,bc:0,ac:0,bk:0},cfg:{offCap:8,autoRep:true,speed:1},seen:{chars:{},items:{}},shop:{day:'',bought:{}},boostUntil:0,ms:{},last:Date.now(),sel:STARTERS[0]};
  STARTERS.forEach(id=>{g.chars[id]={lvl:1,stars:0};g.seen.chars[id]=1});
  return g;
 }
 function save(){G.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(G))}catch(e){}}
-function load(){try{const s=localStorage.getItem(SAVE_KEY);if(s){const g=JSON.parse(s);const d=newGame();for(const k in d)if(!(k in g))g[k]=d[k];if(!g.mk.claimed)g.mk.claimed={};
+function load(){try{const s=localStorage.getItem(SAVE_KEY);if(s){const g=JSON.parse(s);if(!('tut' in g))g.tut={s:0,done:true,rw:0};const d=newGame();for(const k in d)if(!(k in g))g[k]=d[k];if(!g.mk.claimed)g.mk.claimed={};
   for(const k in d.stats)if(!(k in g.stats))g.stats[k]=0;g.pity=CHESTS.map((c,i)=>c.pity.map((_,j)=>(g.pity[i]&&g.pity[i][j])||0));return g}}catch(e){}return null}
 function resetDay(){const t=today(),w=weekKey();
  if(G.q.day!==t){G.q.day=t;G.q.d={kills:0,bosses:0,opened:0,upg:0,gold:0};for(const k of Object.keys(G.q.claimed))if(k[0]==='d')delete G.q.claimed[k]}
@@ -2501,7 +2501,7 @@ function showSettings(){
  <div class="panel"><h3>Som</h3><div class="row"><label><input type="checkbox" data-act="sfxon" ${G.cfg.sfx!==false?'checked':''}> Efeitos sonoros</label><input type="range" min="0" max="100" value="${Math.round((G.cfg.sfxv!=null?G.cfg.sfxv:.5)*100)}" data-act="sfxvol" style="flex:1;min-width:90px"></div><div class="row" style="margin-top:6px"><label><input type="checkbox" data-act="muson" ${G.cfg.mus?'checked':''}> Música ambiente</label></div></div>
  <div class="row panel"><label><input type="checkbox" data-act="autorep" ${G.cfg.autoRep?'checked':''}> Substituir automaticamente por equipamentos melhores ao abrir baús</label></div>
  <div class="panel"><div class="mut">Salvamento automático a cada 8s e ao fechar. Exporte para guardar um backup.</div><div class="row" style="margin:6px 0"><button class="btn sm sec" data-act="exp">EXPORTAR</button><button class="btn sm sec" data-act="imp">IMPORTAR</button></div><textarea id="sv" placeholder="Cole aqui um save exportado"></textarea></div>
- <button class="btn red sm" data-act="reset">APAGAR PROGRESSO</button>
+ <button class="btn sm sec" data-act="tutRedo">REFAZER TUTORIAL</button> <button class="btn red sm" data-act="reset">APAGAR PROGRESSO</button>
  <p class="mut" style="font-size:17px">Conteúdo modular: raridades, classes, heróis, equipamentos, baús, inimigos e loja são tabelas no início do código — basta adicionar entradas.</p>`);
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(!f)return;if(el.tagName==='SELECT'||(el.tagName==='INPUT'))return;f(el,e)});
@@ -2596,6 +2596,79 @@ function musicSet(on){G.cfg.mus=!!on;clearInterval(AU.music);AU.music=null;if(on
  document.addEventListener('click',e=>{if(e.target.closest('[data-act],.btn'))sfx('click')},true);
  // retomar música salva
  document.addEventListener('pointerdown',function f(){if(G&&G.cfg&&G.cfg.mus&&!AU.music)musicSet(true);document.removeEventListener('pointerdown',f)},{once:false});
+})();
+/* ================= TUTORIAL JOGÁVEL ================= */
+var T={on:false,key:'',base:0,pl:0,bt:0,ae:0,skip:0,scrolled:'',iv:null};
+var TUTN={battle:'JOGAR',chars:'HERÓIS',equip:'INVENTÁRIO',chests:'BAÚS',quests:'MISSÕES',shop:'LOJA',coll:'COLEÇÃO'};
+var TUT=[
+ {t:'Bem-vindo ao KRUUJIDLE!',x:'Aqui você monta uma equipe de heróis que luta sozinha, <b>mesmo com o jogo fechado</b>. Seu trabalho é abrir baús, equipar seus heróis e ficar cada vez mais forte. Este tutorial é jogável: você vai fazer tudo na prática e ganhar um <b>prêmio no final</b>.',nx:1},
+ {t:'1. Crie seu personagem',x:'Primeiro, quem é você? Escolha <b>nome, rosto, cabelo, roupa e acessórios</b>. Seu personagem é só visual: ele não luta e não tem poderes, mas acompanha sua equipe andando. Quando estiver pronto, toque em <b>SALVAR</b>.',hl:'[data-act=plSave]',ok:()=>T.pl,open:1,btn:['ABRIR CRIADOR','tutPl']},
+ {t:'2. A batalha',x:'Esta é a tela principal. Sua equipe luta <b>automaticamente</b> contra monstros que ficam mais fortes a cada estágio. A cada 10 estágios aparece um <b>chefe</b>. Perceba seu personagem andando atrás da equipe!',tab:'battle',hl:'#cvw',nx:1},
+ {t:'3. Sua equipe',x:'Até <b>5 heróis</b> lutam juntos. Cada um tem um papel: <b>Tanque</b> segura os golpes, <b>DPS</b> causa dano e <b>Suporte</b> cura e protege. O <b>Poder da Equipe</b> resume a força de todos.',tab:'battle',hl:'.tp',nx:1},
+ {t:'4. Derrote inimigos',x:'Aguarde e veja a equipe lutar. Cada inimigo derrotado dá <b>ouro</b>. Derrote <b>3 inimigos</b> para continuar.',tab:'battle',hl:'#cvw',ok:()=>G.stats.kills>=T.base+3,prog:()=>Math.min(3,G.stats.kills-T.base)+' / 3',init:()=>{T.base=G.stats.kills}},
+ {t:'5. Abra um baú',x:'Baús dão <b>heróis e equipamentos</b>. Existem 4 tipos: Comum, Incomum, Raro e Exótico. Presenteamos você com uma chave: toque em <b>ABRIR ×1</b> no baú Comum.',tab:'chests',hl:'[data-act=open][data-t="0"][data-n="1"]',ok:()=>G.stats.opened>T.base&&!$('#gacha').classList.contains('show'),init:()=>{T.base=G.stats.opened;if(G.keys[0]<1)G.keys[0]=1;if(tab==='chests')renderTab()}},
+ {t:'6. Raridades e chances',x:'Tudo tem uma raridade: <b>Comum, Incomum, Raro, Épico, Lendário, Mítico e Exótico</b>. Só o <b>Baú Exótico</b> pode dar itens e heróis Exóticos. Em cada baú, o botão de chances mostra as probabilidades reais, e o <b>pity</b> garante prêmios raros se a sorte demorar. Itens repetidos viram fragmentos para evoluir heróis.',tab:'chests',nx:1},
+ {t:'7. Monte sua equipe',x:'Agora vá para <b>HERÓIS</b>. Seus heróis aparecem em cartas com classe, papel e nível. Toque em <b>MONTAR MELHOR EQUIPE</b> e o jogo escolhe os 5 mais fortes e equilibrados.',tab:'chars',hl:'#v-other [data-act=bestTeam]',ok:()=>T.bt},
+ {t:'8. Equipe seu time',x:'Cada herói tem <b>6 espaços de equipamento</b>. Itens não mudam a aparência, só os atributos. Toque em <b>EQUIPAR MELHORES ITENS</b> para vestir o melhor que você tem.',tab:'chars',hl:'#v-other [data-act=autoAll]',ok:()=>T.ae},
+ {t:'9. Inventário e forja',x:'No <b>INVENTÁRIO</b> ficam todos os seus itens. Toque num item para ver atributos e bônus, <b>melhorá-lo</b> com Pó de Forja ou <b>desmontá-lo</b> para recuperar pó. O jogo também substitui por itens melhores sozinho ao abrir baús (dá para desligar nas configurações).',tab:'equip',nx:1},
+ {t:'10. Loja',x:'Na <b>LOJA</b> você troca ouro e cristais por chaves e materiais. As ofertas diárias renovam todo dia.',tab:'shop',nx:1},
+ {t:'11. Mercado de jogadores',x:'Na aba <b>MERCADO</b> jogadores de verdade vendem heróis e itens. Em <b>VENDER</b> você anuncia o que não usa e escolhe o preço, mas atenção: <b>não dá para cancelar</b>, e você só recebe o ouro quando alguém compra. Antes de anunciar, o jogo sempre pede confirmação.',tab:'shop',nx:1},
+ {t:'12. Missões',x:'Em <b>MISSÕES</b> há tarefas diárias e semanais, além do bônus de login. Complete e toque em coletar para ganhar ouro, cristais e chaves.',tab:'quests',nx:1},
+ {t:'13. Coleção',x:'A <b>COLEÇÃO</b> mostra todos os heróis e itens que você já viu. Tente completar tudo!',tab:'coll',nx:1},
+ {t:'14. Ajustes finais',x:'Toque no seu <b>perfil</b> (canto superior direito) para mudar visual e ver suas <b>estatísticas e rank</b>. Em ⚙ ficam o som, o limite de ganho offline e o backup do save. O jogo salva sozinho. Se ficar fora, seus heróis continuam ganhando ouro (até o limite offline).',hl:'#pcard',nx:1},
+ {t:'Tutorial concluído!',x:'Você já sabe tudo. Pegue seu prêmio e boa sorte, aventureiro!',reward:1}
+];
+function tutCss(){if(document.getElementById('tutcss'))return;const s=document.createElement('style');s.id='tutcss';s.textContent=`
+#tutbox{position:fixed;left:50%;transform:translateX(-50%);width:min(580px,94vw);z-index:75;background:linear-gradient(#2c2150,#171030);border:3px solid #ffd35a;border-radius:10px;box-shadow:0 6px 24px #000c,0 0 0 3px #000;padding:10px 12px;display:none;gap:10px;align-items:flex-start;color:#f4ecff}
+#tutbox.show{display:flex}#tutbox .utg{width:52px;height:52px;flex:none;border:2px solid #ffd35a;border-radius:8px;background:#0e0a1e;image-rendering:pixelated;object-fit:cover}
+#tutbox .utt{font-family:'Press Start 2P',monospace;font-size:10px;color:#ffd35a;margin-bottom:5px;line-height:1.4}#tutbox .utx{font-size:14px;line-height:1.35}
+#tutbox .utc{font-size:11px;color:#a898d8;margin-bottom:2px}#tutbox .utb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+#tutbox .utbar{height:5px;background:#0006;border-radius:3px;margin-top:7px;overflow:hidden}#tutbox .utbar i{display:block;height:100%;background:#ffd35a}
+.tuthl{outline:3px solid #ffd35a!important;outline-offset:2px;box-shadow:0 0 0 6px #ffd35a44,0 0 22px #ffd35a!important;animation:tutp 1s ease-in-out infinite;position:relative}
+@keyframes tutp{50%{box-shadow:0 0 0 10px #ffd35a22,0 0 32px #ffd35a}}
+.tutbn{background:#3a2a00;border:2px solid #ffd35a;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:14px;color:#ffe9a8;line-height:1.35}`;document.head.appendChild(s);
+ const b=document.createElement('div');b.id='tutbox';document.body.appendChild(b)}
+function tutStep(){return TUT[Math.min(G.tut.s,TUT.length-1)]}
+function tutEnter(){const s=tutStep();T.key='';T.scrolled='';if(s.init)s.init();if(s.open&&!($('#modal').classList.contains('show')))showProfile()}
+function tutGo(n){G.tut.s=n;save();tutEnter();tutTick()}
+function tutHl(sel,s){document.querySelectorAll('.tuthl').forEach(e=>e.classList.remove('tuthl'));if(!sel)return null;const e=document.querySelector(sel);if(!e)return null;e.classList.add('tuthl');
+ if(T.scrolled!==sel+G.tut.s&&!document.body.classList.contains('fit')&&!$('#modal').classList.contains('show')){T.scrolled=sel+G.tut.s;try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}return e}
+function tutTick(){if(!T.on||!G.tut||G.tut.done){return}const box=$('#tutbox'),s=tutStep();
+ const mod=$('#modal').classList.contains('show'),gch=$('#gacha').classList.contains('show');
+ if(s.ok&&s.ok()&&G.tut.s<TUT.length-1){if(s.init&&0){}tutGo(G.tut.s+1);return}
+ const wrongTab=s.tab&&tab!==s.tab;
+ let sel=wrongTab?'#nav [data-tab='+s.tab+']':s.hl;if(s.open&&!mod)sel=null;
+ if(mod&&!s.open)sel=null;
+ const el=tutHl(sel,s);
+ const prog=s.prog?s.prog():'';
+ const key=[G.tut.s,wrongTab,prog,mod,gch,s.open&&!mod,T.skip].join('|');
+ if(mod&&s.open||gch){box.classList.remove('show');return}
+ if(mod){box.classList.remove('show');return}
+ if(key!==T.key){T.key=key;let b='';
+  if(s.nx&&!wrongTab)b+=`<button class="btn" data-act="tutNext">PRÓXIMO</button>`;
+  if(s.btn&&!mod)b+=`<button class="btn" data-act="${s.btn[1]}">${s.btn[0]}</button>`;
+  if(s.reward)b+=`<button class="btn org" data-act="tutReward">RECEBER PRÊMIO</button>`;
+  if(!s.reward&&G.tut.s>0)b+=`<button class="btn sec sm" data-act="tutSkip">${T.skip?'Tem certeza? Toque de novo':'Pular tutorial'}</button>`;
+  const n=TUT.length-1;
+  box.innerHTML=`<img class="utg" src="${portraitURL(CH[G.team[0]]||CH[STARTERS[0]])}" alt=""><div style="flex:1;min-width:0"><div class="utc">TUTORIAL ${Math.min(G.tut.s,n)}/${n}</div><div class="utt">${s.t}</div><div class="utx">${s.x}${wrongTab?`<br><b style="color:#ffd35a">👉 Toque em «${TUTN[s.tab]}» na barra de cima.</b>`:''}${prog?`<br><b style="color:#7ee08a">Progresso: ${prog}</b>`:''}</div><div class="utb">${b}</div><div class="utbar"><i style="width:${Math.round(G.tut.s/n*100)}%"></i></div></div>`}
+ box.classList.add('show');
+ const top=$('#top').getBoundingClientRect().bottom+6;let atTop=false;
+ if(el){const r=el.getBoundingClientRect();atTop=(r.top+r.height/2)>innerHeight*.5}
+ box.style.top=atTop?top+'px':'auto';box.style.bottom=atTop?'auto':'10px'}
+function tutStart(){if(!G.tut||G.tut.done)return;tutCss();T.on=true;tutEnter();clearInterval(T.iv);T.iv=setInterval(tutTick,250);tutTick()}
+function tutStop(){T.on=false;clearInterval(T.iv);const b=$('#tutbox');if(b)b.classList.remove('show');document.querySelectorAll('.tuthl').forEach(e=>e.classList.remove('tuthl'))}
+(function(){
+ ACT.tutNext=()=>tutGo(G.tut.s+1);
+ ACT.tutPl=()=>showProfile();
+ ACT.tutSkip=()=>{if(!T.skip){T.skip=1;T.key='';setTimeout(()=>{T.skip=0;T.key=''},3500);tutTick();return}G.tut.done=true;T.skip=0;save();tutStop();toast('Tutorial encerrado. Você pode refazê-lo em ⚙ Configurações.')};
+ ACT.tutReward=()=>{if(!G.tut.rw){G.tut.rw=1;G.gold+=1000;G.crystals+=100;G.keys[1]+=2;G.keys[0]+=3;toast('Prêmio: +1000 ouro, +100 cristais, 2 chaves incomuns, 3 comuns!');sfx('stage')}G.tut.done=true;save();tutStop();refreshTop();renderTab()};
+ ACT.tutRedo=()=>{G.tut={s:0,done:false,rw:G.tut&&G.tut.rw};closeModal();save();setTab('battle');tutStart()};
+ const ob=ACT.bestTeam;ACT.bestTeam=function(){T.bt=1;return ob.apply(this,arguments)};
+ const oa=ACT.autoAll;ACT.autoAll=function(){T.ae=1;return oa.apply(this,arguments)};
+ const ops=plSave;plSave=function(){T.pl=1;return ops.apply(this,arguments)};
+ ACT.plSave=()=>plSave();
+ const osp=showProfile;showProfile=function(){const r=osp.apply(this,arguments);if(T.on&&G.tut&&!G.tut.done&&G.tut.s===1){const m=$('#mc');if(m)m.insertAdjacentHTML('afterbegin','<div class="tutbn"><b>TUTORIAL 1/15:</b> escolha seu nome e aparência. Quando terminar, toque em <b>SALVAR</b>.</div>');setTimeout(()=>{const b=document.querySelector('#mc [data-act=plSave]');if(b)b.classList.add('tuthl')},50)}return r};
+ tutStart();
 })();
 /* Ciclo de vida da plataforma KRUUJ (SDK opcional: o jogo funciona sem ele) */
 (function(){
