@@ -3,9 +3,9 @@ import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { KidsArea } from './KidsArea';
-import { getKidsMode } from './kids';
+import { isBabyLocked } from './kids';
 
-const kidsMode = getKidsMode();
+const babyLocked = isBabyLocked();
 
 // Registro do Service Worker para suporte PWA oficial e instalação na tela inicial
 if ('serviceWorker' in navigator) {
@@ -18,6 +18,6 @@ if ('serviceWorker' in navigator) {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {kidsMode ? <KidsArea mode={kidsMode} /> : <App />}
+    {babyLocked ? <KidsArea /> : <App />}
   </React.StrictMode>,
 );

@@ -1,6 +1,6 @@
 # Kruuj Animaizinhos e Sons
 
-Fazendinha infantil (menores de 4 anos), sem pontuação, sem derrota e sem leitura obrigatória.
+Fazendinha infantil (2 a 5 anos), sem pontuação, sem derrota e sem leitura obrigatória.
 
 - **Versão:** 2.0.0
 - **Orientação:** celular deitado (landscape). Em pé, aparece o aviso "gire o celular".

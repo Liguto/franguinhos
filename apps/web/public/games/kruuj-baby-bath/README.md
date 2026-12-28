@@ -4,7 +4,7 @@
 - **ID do Jogo:** KJ-kruuj-baby-bath
 - **Versão:** 2.0.0
 - **Slug:** kruuj-baby-bath (mantido para preservar o cadastro)
-- **Público:** 2 a 7 anos
+- **Público:** 2 a 5 anos
 - **Orientação:** retrato e paisagem
 - **Idiomas:** português, inglês e espanhol (`?lang=`)
 

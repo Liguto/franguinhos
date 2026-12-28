@@ -1,39 +1,55 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Delete, Lock, X } from 'lucide-react';
+import { ArrowLeft, Lock, X } from 'lucide-react';
 import type { Game } from './defaultCatalog';
-import { exitKids, kidsGames, type KidsMode } from './kids';
+import { babyGames, exitBabyArea } from './kids';
 import './kids.css';
 
-const newQuestion = () => ({ a: 12 + Math.floor(Math.random() * 8), b: 6 + Math.floor(Math.random() * 4) });
+// Tabuada até 5: fácil para o adulto, e o botão certo precisa ficar pressionado.
+const HOLD_MS = 2000;
+const newQuestion = () => {
+  const a = 2 + Math.floor(Math.random() * 4);
+  const b = 2 + Math.floor(Math.random() * 4);
+  const wrong = [a * b + a, a * b - a, a * b + b, a * b - b, a + b]
+    .filter((n, i, all) => n > 0 && n !== a * b && all.indexOf(n) === i)
+    .sort(() => Math.random() - 0.5).slice(0, 2);
+  return { a, b, options: [a * b, ...wrong].sort(() => Math.random() - 0.5) };
+};
 
 const AdultGate: React.FC<{ onCancel: () => void }> = ({ onCancel }) => {
   const [question, setQuestion] = useState(newQuestion);
-  const [typed, setTyped] = useState('');
+  const [holding, setHolding] = useState<number | null>(null);
   const [errors, setErrors] = useState(() => Number(sessionStorage.getItem('kruuj_gate_errors') || 0));
   const [wait, setWait] = useState(() => Math.max(0, Math.ceil((Number(sessionStorage.getItem('kruuj_gate_until') || 0) - Date.now()) / 1000)));
+  const timer = useRef<number>();
 
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
     if (!wait) return;
-    const timer = setTimeout(() => setWait(w => w - 1), 1000);
-    return () => clearTimeout(timer);
+    const tick = setTimeout(() => setWait(w => w - 1), 1000);
+    return () => clearTimeout(tick);
   }, [wait]);
 
-  const confirm = () => {
-    if (!typed || wait) return;
-    if (Number(typed) === question.a * question.b) {
-      sessionStorage.removeItem('kruuj_gate_errors');
-      exitKids();
+  const release = () => { window.clearTimeout(timer.current); setHolding(null); };
+
+  const press = (value: number) => {
+    if (wait) return;
+    release();
+    if (value !== question.a * question.b) {
+      const total = errors + 1;
+      setErrors(total);
+      sessionStorage.setItem('kruuj_gate_errors', String(total));
+      if (total % 3 === 0) {
+        sessionStorage.setItem('kruuj_gate_until', String(Date.now() + 30000));
+        setWait(30);
+      }
+      setQuestion(newQuestion());
       return;
     }
-    const total = errors + 1;
-    setErrors(total);
-    sessionStorage.setItem('kruuj_gate_errors', String(total));
-    if (total % 3 === 0) {
-      sessionStorage.setItem('kruuj_gate_until', String(Date.now() + 30000));
-      setWait(30);
-    }
-    setTyped('');
-    setQuestion(newQuestion());
+    setHolding(value);
+    timer.current = window.setTimeout(() => {
+      sessionStorage.removeItem('kruuj_gate_errors');
+      exitBabyArea();
+    }, HOLD_MS);
   };
 
   return (
@@ -41,25 +57,28 @@ const AdultGate: React.FC<{ onCancel: () => void }> = ({ onCancel }) => {
       <div>
         <button type="button" className="ka-gate-close" onClick={onCancel} aria-label="Fechar"><X /></button>
         <h2>Só para adultos</h2>
-        <p>Para sair da área infantil, resolva:</p>
+        <p>Segure a resposta certa até o círculo fechar.</p>
         <strong>{question.a} × {question.b}</strong>
-        <output>{typed || '?'}</output>
-        <p className="ka-gate-msg">{wait ? `Espere ${wait} s para tentar de novo.` : errors ? 'Resposta errada. Tente esta.' : '\u00a0'}</p>
-        <div className="ka-keys">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(n => (
-            <button type="button" key={n} disabled={!!wait} onClick={() => setTyped(t => (t + n).slice(0, 3))}>{n}</button>
+        <div className="ka-answers">
+          {question.options.map(value => (
+            <button type="button" key={value} disabled={!!wait} className={holding === value ? 'holding' : ''}
+              onPointerDown={e => { if (e.button === 0) press(value); }}
+              onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
+              onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); press(value); } }}
+              onKeyUp={release} onBlur={() => { if (holding === value) release(); }} onContextMenu={e => e.preventDefault()}>
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" /><circle className="ka-ring" cx="50" cy="50" r="45" pathLength="100" /></svg>
+              <span>{value}</span>
+            </button>
           ))}
-          <button type="button" aria-label="Apagar" disabled={!!wait} onClick={() => setTyped(t => t.slice(0, -1))}><Delete /></button>
-          <button type="button" disabled={!!wait} onClick={() => setTyped(t => (t + '0').slice(0, 3))}>0</button>
-          <button type="button" className="ka-ok" disabled={!!wait} onClick={confirm}>OK</button>
         </div>
+        <p className="ka-gate-msg">{wait ? `Espere ${wait} s para tentar de novo.` : errors ? 'Resposta errada. Tente esta.' : '\u00a0'}</p>
       </div>
     </div>
   );
 };
 
-export const KidsArea: React.FC<{ mode: KidsMode }> = ({ mode }) => {
-  const games = useMemo(() => kidsGames(mode), [mode]);
+export const KidsArea: React.FC = () => {
+  const games = useMemo(babyGames, []);
   const [game, setGame] = useState<Game | null>(null);
   const [gate, setGate] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -102,12 +121,12 @@ export const KidsArea: React.FC<{ mode: KidsMode }> = ({ mode }) => {
   };
 
   return (
-    <div className={`ka ka-${mode}`}>
+    <div className="ka">
       <div className="ka-bar">
         {game
           ? <button type="button" className="ka-back" onClick={() => setGame(null)}><ArrowLeft /> Jogos</button>
           : <img src="/kruuj-logo.svg" alt="KRUUJ" />}
-        <span>{mode === 'bebes' ? 'Área Baby' : 'Área Kids'}</span>
+        <span>Área Baby</span>
         <button type="button" className="ka-exit" onClick={() => setGate(true)}><Lock /> Sair</button>
       </div>
 

@@ -18,9 +18,9 @@
     
     <!-- Google AdSense Oficial -->
     <script>
-      // Área infantil trancada: nenhum pedido de anúncio
+      // Área Baby trancada: nenhum pedido de anúncio
       try {
-        if (localStorage.getItem("kruuj_kids_area")) {
+        if (localStorage.getItem("kruuj_kids_area") === "bebes") {
           var ads = (window.adsbygoogle = window.adsbygoogle || []);
           ads.pauseAdRequests = 1;
           ads.tag_for_child_directed_treatment = 1;
