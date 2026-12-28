@@ -1,6 +1,6 @@
 # Dragon Run
 
-Corrida de dragões 3D. Choque o ovo, atravesse o centro das argolas, ataque quem está na frente e desvie de pedras, raios e golpes por trás.
+Corrida de dragões 3D. Choque ovos, colecione 20 dragões, atravesse as argolas, ataque quem está na frente e desvie de pedras, raios e golpes por trás.
 
 ## Controles
 - **Toque:** arraste para voar; botões EMPURRAR, ataque e poder.
@@ -11,10 +11,11 @@ Corrida de dragões 3D. Choque o ovo, atravesse o centro das argolas, ataque que
 Retrato e paisagem.
 
 ## Regras
-- A argola só vale no centro: dourada +20, rosa +30. Cada acerto dá 1 munição.
+- Argolas em sequência: dourada +20, rosa +30. Vale com cerca de 60% do dragão dentro. Cada acerto dá 1 munição.
 - Vence quem tiver mais pontos, contando o bônus de chegada (150, 100, 60, 30).
 - 4 vales com 3 fases cada (a 3ª é um chefão). Três estrelas por fase.
-- Moedas compram ovos (Gelo, Pedra, Trovão) e melhorias. O dragão cresce correndo.
+- Moedas compram ovos (20 dragões em cinco raridades) e melhorias. O dragão começa filhote e cresce correndo.
+- Ovo da sorte: 900 moedas do jogo. Comum 55%, Raro 28%, Épico 12%, Lendário 4%, Mítico 1%; Épico ou melhor garantido em até 10 ovos. Repetido vira crescimento. Não há compra com dinheiro real.
 - O Desafio é liberado depois de vencer as 12 fases.
 - Níveis Fácil, Normal e Difícil.
 
