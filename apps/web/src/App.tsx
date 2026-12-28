@@ -16,6 +16,7 @@ import { defaultGamesCatalog, Game, isMultiplayerGame } from './defaultCatalog';
 import { HomeHero, HomeSpotlight, HomeTrending, HomeSidebar } from './Home';
 import { enterBabyArea, isBabyGame as isForBaby } from './kids';
 import { AuthPanel, AccountSecurity, resetToken } from './Auth';
+import { useGameVotes } from './votes';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
 const publishedCatalog = defaultGamesCatalog.filter(g => g.statusEditorial === 'publicado');
@@ -643,53 +644,8 @@ export default function App() {
     return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   });
 
-  // Base determinística de 50 a 89 curtidas iniciais por jogo
-  const getDeterministicBaseLikes = (gameId: string) => {
-    let hash = 0;
-    const str = String(gameId || 'kruuj');
-    for (let i = 0; i < str.length; i++) {
-      hash = (hash << 5) - hash + str.charCodeAt(i);
-      hash |= 0;
-    }
-    return 50 + (Math.abs(hash) % 40); // Intervalo garantido de 50 a 89
-  };
-
-  // Votos registrados pelo usuário no navegador atual (persistente)
-  const [userVotes, setUserVotes] = useState<Record<string, 'like' | 'dislike'>>(() => {
-    try {
-      const saved = localStorage.getItem('kruuj_user_votes');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return {};
-  });
-
-  // Cálculo imutável: Base de 50-89 + 1 se o usuário curtiu. É MATEMATICAMENTE IMPOSSÍVEL inflar múltiplos votos!
-  const getGameVotes = (gameId: string) => {
-    const baseLikes = getDeterministicBaseLikes(gameId);
-    const vote = userVotes[gameId];
-    return {
-      likes: baseLikes + (vote === 'like' ? 1 : 0),
-      dislikes: vote === 'dislike' ? 1 : 0
-    };
-  };
-
-  const handleVoteGame = (gameId: string, type: 'like' | 'dislike') => {
-    setUserVotes(prev => {
-      const current = prev[gameId];
-      const nextVotes = { ...prev };
-      if (current === type) {
-        // Clicou no mesmo botão: desfaz o voto (toggle off)
-        delete nextVotes[gameId];
-      } else {
-        // Aplica o voto único (máximo de 1 voto por jogador)
-        nextVotes[gameId] = type;
-      }
-      try {
-        localStorage.setItem('kruuj_user_votes', JSON.stringify(nextVotes));
-      } catch (e) {}
-      return nextVotes;
-    });
-  };
+  // Curtidas reais: os totais vêm do servidor; cada jogador tem 1 voto por jogo
+  const { getGameVotes, myVotes, voteGame } = useGameVotes();
 
   const [isMobileMode, setIsMobileMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -903,27 +859,6 @@ export default function App() {
 
   const [adminMetrics, setAdminMetrics] = useState<any | null>(null);
   const [adminInsights, setAdminInsights] = useState<any[]>([]);
-
-  // Contador de Likes de cada jogo (curtidas reais persistidas localmente)
-  const [likesCount, setLikesCount] = useState<Record<string, number>>(() => {
-    const storedLikes = localStorage.getItem('arcade_likes_count');
-    if (storedLikes) {
-      return JSON.parse(storedLikes);
-    }
-    return {
-      '1': 142, // Snake Retro Arcade
-      '2': 98,  // Figurinhas da Memória
-      '3': 210, // Cyber Space Defense
-      '4': 15,  // Tetris Neon Block
-      '5': 84,  // Super Math Run
-      '6': 76,  // Sudoku Zen Master
-    };
-  });
-
-  // Salva os contadores de likes no disco local sempre que alterados
-  useEffect(() => {
-    localStorage.setItem('arcade_likes_count', JSON.stringify(likesCount));
-  }, [likesCount]);
 
   // --- GERENCIADOR DO MODO ONLINE / PARTY GLOBAL ---
   const makePartyCode = () => {
@@ -2145,10 +2080,8 @@ export default function App() {
 
     if (isFav) {
       nextFavorites = favorites.filter(f => f !== id && f !== slug);
-      setLikesCount(prev => ({ ...prev, [id]: Math.max(0, (prev[id] || 1) - 1) }));
     } else {
       nextFavorites = [...favorites, id];
-      setLikesCount(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
       logEvent('favorite_added', { gameId: id, slug });
     }
 
@@ -3367,9 +3300,9 @@ export default function App() {
                         <h2 className="kruuj-profile-username">{user ? user.username : 'Explorer_123'}</h2>
                         <div className="kruuj-profile-meta-row">
                           <span className="kruuj-profile-level-badge">
-                            Nível 5
+                            Nível 1
                           </span>
-                          <span className="kruuj-profile-xp-text">• 1.250 pontos XP</span>
+                          <span className="kruuj-profile-xp-text">• 0 pontos XP</span>
                         </div>
                       </div>
                     </div>
@@ -3394,12 +3327,12 @@ export default function App() {
 
                   {/* Barra de Progresso de Nível */}
                   <div className="kruuj-profile-progress-box">
-                    <div className="flex justify-between kruuj-profile-progress-text">
-                      <span className="text-gray-300">Progresso para o Nível 6</span>
-                      <span className="text-cyan-400 font-bold">1.250 / 2.000 XP</span>
+                    <div className="kruuj-profile-progress-text" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                      <span className="text-gray-300">Progresso para o Nível 2</span>
+                      <span className="text-cyan-400 font-bold">0 / 2.000 XP</span>
                     </div>
                     <div className="w-full h-2 bg-black/40 rounded-full overflow-hidden border border-white/5">
-                      <div className="h-full bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full" style={{ width: '62%' }} />
+                      <div className="h-full bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full" style={{ width: '0%' }} />
                     </div>
                   </div>
 
@@ -3411,7 +3344,7 @@ export default function App() {
                     >
                       <Trophy className="w-4 h-4 text-amber-400" />
                       <span>Conquistas</span>
-                      <span className="kruuj-tab-count-badge">6</span>
+                      <span className="kruuj-tab-count-badge">0</span>
                     </button>
 
                     <button
@@ -3447,52 +3380,52 @@ export default function App() {
 
                   {profileTab === 'conquistas' && (
                     <div className="kruuj-achievements-grid">
-                      <div className="kruuj-achievement-card">
+                      <div className="kruuj-achievement-card locked">
                         <div className="kruuj-achievement-icon">🎮</div>
                         <div>
                           <h4 className="text-sm font-bold text-white">Primeira Jogada</h4>
                           <p className="text-xs text-gray-400">Iniciou sua primeira partida no portal</p>
-                          <span className="text-[10px] text-amber-400 font-extrabold mt-1 block">+50 pts • Desbloqueado</span>
+                          <span className="text-[10px] text-gray-500 font-extrabold mt-1 block">+50 pts • Bloqueado</span>
                         </div>
                       </div>
-                      <div className="kruuj-achievement-card">
+                      <div className="kruuj-achievement-card locked">
                         <div className="kruuj-achievement-icon">🧩</div>
                         <div>
                           <h4 className="text-sm font-bold text-white">Mestre dos Puzzles</h4>
                           <p className="text-xs text-gray-400">Jogou e completou 3 quebra-cabeças</p>
-                          <span className="text-[10px] text-amber-400 font-extrabold mt-1 block">+150 pts • Desbloqueado</span>
+                          <span className="text-[10px] text-gray-500 font-extrabold mt-1 block">+150 pts • Bloqueado</span>
                         </div>
                       </div>
-                      <div className="kruuj-achievement-card">
+                      <div className="kruuj-achievement-card locked">
                         <div className="kruuj-achievement-icon">🧭</div>
                         <div>
                           <h4 className="text-sm font-bold text-white">Explorador da Galáxia</h4>
                           <p className="text-xs text-gray-400">Explorou mais de 5 categorias diferentes</p>
-                          <span className="text-[10px] text-amber-400 font-extrabold mt-1 block">+100 pts • Desbloqueado</span>
+                          <span className="text-[10px] text-gray-500 font-extrabold mt-1 block">+100 pts • Bloqueado</span>
                         </div>
                       </div>
-                      <div className="kruuj-achievement-card">
+                      <div className="kruuj-achievement-card locked">
                         <div className="kruuj-achievement-icon">👨‍👩‍👧</div>
                         <div>
                           <h4 className="text-sm font-bold text-white">Jogador Família</h4>
                           <p className="text-xs text-gray-400">Desafiou amigos ou familiares em um jogo</p>
-                          <span className="text-[10px] text-amber-400 font-extrabold mt-1 block">+200 pts • Desbloqueado</span>
+                          <span className="text-[10px] text-gray-500 font-extrabold mt-1 block">+200 pts • Bloqueado</span>
                         </div>
                       </div>
-                      <div className="kruuj-achievement-card">
+                      <div className="kruuj-achievement-card locked">
                         <div className="kruuj-achievement-icon">⚡</div>
                         <div>
                           <h4 className="text-sm font-bold text-white">Reflexos Rápidos</h4>
                           <p className="text-xs text-gray-400">Alcançou pontuação recorde no Arcade</p>
-                          <span className="text-[10px] text-amber-400 font-extrabold mt-1 block">+120 pts • Desbloqueado</span>
+                          <span className="text-[10px] text-gray-500 font-extrabold mt-1 block">+120 pts • Bloqueado</span>
                         </div>
                       </div>
-                      <div className="kruuj-achievement-card">
+                      <div className="kruuj-achievement-card locked">
                         <div className="kruuj-achievement-icon">🦉</div>
                         <div>
                           <h4 className="text-sm font-bold text-white">Amigo da Coruja</h4>
                           <p className="text-xs text-gray-400">Acesse o KRUUJ 7 dias consecutivos</p>
-                          <span className="text-[10px] text-purple-400 font-extrabold mt-1 block">+300 pts • 4 / 7 dias</span>
+                          <span className="text-[10px] text-gray-500 font-extrabold mt-1 block">+300 pts • 0 / 7 dias</span>
                         </div>
                       </div>
                     </div>
@@ -3968,24 +3901,24 @@ export default function App() {
                       </div>
 
                       <div className="poki-bar-actions">
-                        {/* Curtir / Like 👍 (Limitado a 1 voto por jogador, base inicial 50-89) */}
+                        {/* Curtir / Like 👍 (1 voto por jogador) */}
                         <button 
-                          className={`poki-bar-action-item poki-action-like ${userVotes[selectedGame.id] === 'like' ? 'liked' : ''}`}
-                          onClick={() => handleVoteGame(selectedGame.id, 'like')}
-                          title={userVotes[selectedGame.id] === 'like' ? 'Você curtiu este jogo (clique para remover)' : 'Curtir este jogo'}
+                          className={`poki-bar-action-item poki-action-like ${myVotes[selectedGame.slug] === 'like' ? 'liked' : ''}`}
+                          onClick={() => voteGame(selectedGame.slug, 'like')}
+                          title={myVotes[selectedGame.slug] === 'like' ? 'Você curtiu este jogo (clique para remover)' : 'Curtir este jogo'}
                         >
-                          <ThumbsUp className={`w-3.5 h-3.5 ${userVotes[selectedGame.id] === 'like' ? 'fill-sky-400 text-sky-400' : 'text-gray-400'}`} />
-                          <span className="poki-bar-action-count">{getGameVotes(selectedGame.id).likes}</span>
+                          <ThumbsUp className={`w-3.5 h-3.5 ${myVotes[selectedGame.slug] === 'like' ? 'fill-sky-400 text-sky-400' : 'text-gray-400'}`} />
+                          <span className="poki-bar-action-count">{getGameVotes(selectedGame.slug).likes}</span>
                         </button>
 
                         {/* Não Gostei 👎 (Contagem Real Persistente) */}
                         <button 
-                          className={`poki-bar-action-item poki-action-dislike ${userVotes[selectedGame.id] === 'dislike' ? 'disliked' : ''}`}
-                          onClick={() => handleVoteGame(selectedGame.id, 'dislike')}
+                          className={`poki-bar-action-item poki-action-dislike ${myVotes[selectedGame.slug] === 'dislike' ? 'disliked' : ''}`}
+                          onClick={() => voteGame(selectedGame.slug, 'dislike')}
                           title="Não gostei"
                         >
-                          <ThumbsDown className={`w-3.5 h-3.5 ${userVotes[selectedGame.id] === 'dislike' ? 'fill-rose-400 text-rose-400' : 'text-gray-400'}`} />
-                          <span className="poki-bar-action-count">{getGameVotes(selectedGame.id).dislikes}</span>
+                          <ThumbsDown className={`w-3.5 h-3.5 ${myVotes[selectedGame.slug] === 'dislike' ? 'fill-rose-400 text-rose-400' : 'text-gray-400'}`} />
+                          <span className="poki-bar-action-count">{getGameVotes(selectedGame.slug).dislikes}</span>
                         </button>
 
                         {/* Compartilhar */}
@@ -5200,11 +5133,11 @@ export default function App() {
                       {/* Nível & Experiência */}
                       <div className="space-y-2 pt-2 border-t border-white/5 text-left">
                         <div className="flex justify-between items-center text-[10px] font-extrabold text-gray-400" style={{ fontFamily: "'Outfit', sans-serif" }}>
-                          <span className="bg-white/5 border border-white/5 px-2 py-0.5 rounded-md text-[9px] text-cyan-400 font-bold">NÍVEL 12</span>
-                          <span className="text-gray-500">XP: <strong className="text-white font-mono">1.420 / 2.000</strong></span>
+                          <span className="bg-white/5 border border-white/5 px-2 py-0.5 rounded-md text-[9px] text-cyan-400 font-bold">NÍVEL 1</span>
+                          <span className="text-gray-500">XP: <strong className="text-white font-mono">0 / 2.000</strong></span>
                         </div>
                         <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
-                          <div className="h-full bg-gradient-to-r from-cyan-400 via-[#8a2be2] to-pink-500 rounded-full" style={{ width: '70%' }} />
+                          <div className="h-full bg-gradient-to-r from-cyan-400 via-[#8a2be2] to-pink-500 rounded-full" style={{ width: '0%' }} />
                         </div>
                       </div>
                     </div>
