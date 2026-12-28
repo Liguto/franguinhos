@@ -2873,49 +2873,12 @@ export default function App() {
   };
 
   // --- Helpers e Dados do Layout KRUUJ Oficial ---
-  // 1. Curadoria do Banner "NOVIDADE DA SEMANA"
-  const noveltyGames = [
-    {
-      title: 'KRUUJ GUARDIANS',
-      subtitle: 'Tower defense tático! Defenda o ovo de ondas de lagartos com Corujas Guardiãs.',
-      tag: 'NOVO LANÇAMENTO',
-      slug: 'kruuj-defense',
-      bannerUrl: '/banners/kruuj-defense.jpg',
-      category: 'Estratégia / Defesa'
-    },
-    {
-      title: 'KRUUJ OVERDRIVE',
-      subtitle: '24 corridas pelo mundo: acelere pelo Rio, por Tóquio e por Berlim e conquiste as 4 copas!',
-      tag: 'CORRIDA 3D',
-      slug: 'kruuj-overdrive',
-      bannerUrl: '/banners/kruuj-overdrive.jpg',
-      category: 'Arcade / Corrida'
-    },
-    {
-      title: 'KRUUJ ORBIT',
-      subtitle: 'Salte entre órbitas planetárias com física cósmica e pegue o impulso certo!',
-      tag: 'ARCADE CÓSMICO',
-      slug: 'kruuj-orbit',
-      bannerUrl: '/banners/kruuj-orbit.jpg',
-      category: 'Arcade / Gravidade'
-    },
-    {
-      title: 'KRUUJ: NEON BLOCKS',
-      subtitle: 'Encaixe blocos luminescentes e limpe linhas com efeitos neon eletrizantes!',
-      tag: 'NOVO PUZZLE',
-      slug: 'kruuj-neon-blocks',
-      bannerUrl: '/banners/kruuj-neon-blocks.jpg',
-      category: 'Puzzle / Blocos'
-    },
-    {
-      title: 'KRUUJ NEON DOMAIN',
-      subtitle: 'Cerque territórios e domine a malha cibernética neste jogo de estratégia abstrata!',
-      tag: 'ESTRATÉGIA',
-      slug: 'kruuj-dominio',
-      bannerUrl: '/banners/kruuj-dominio.jpg',
-      category: 'Estratégia / Tabuleiro'
-    }
-  ];
+  // 1. "Novidades da semana": sozinho, os 5 últimos jogos que entraram no catálogo (maior id).
+  // A área Baby fica de fora: ela tem o espaço dela.
+  const noveltyGames = defaultGamesCatalog
+    .filter(g => g.statusEditorial === 'publicado' && !isForBaby(g))
+    .sort((a, b) => Number(b.id) - Number(a.id))
+    .slice(0, 5);
 
   // 2. Curadoria do Banner "EM ALTA"
   const trendingFeaturedGames = [
@@ -2950,7 +2913,10 @@ export default function App() {
       slug: 'kruuj-penalty',
       bannerUrl: '/banners/kruuj-penalty.jpg',
       category: 'Esporte / Futebol'
-    }
+    },
+    { title: 'KRUUJ SNAKE NEON', slug: 'kruuj-snake-neon', bannerUrl: '/banners/kruuj-snake-neon.jpg' },
+    { title: 'KRUUJ OVERDRIVE', slug: 'kruuj-overdrive', bannerUrl: '/banners/kruuj-overdrive.jpg' },
+    { title: 'KRUUJ GUARDIANS', slug: 'kruuj-defense', bannerUrl: '/banners/kruuj-defense.jpg' }
   ];
 
   const TRENDING_SLUGS = ['kruuj-snake-neon', 'kruujio', 'kruuj-penalty', 'kruuj-overdrive', 'rocket-rise', 'kruujdoku'];

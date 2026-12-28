@@ -3,9 +3,18 @@ import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { KidsArea } from './KidsArea';
-import { isBabyLocked } from './kids';
+import { BABY_EVENT, isBabyLocked } from './kids';
 
-const babyLocked = isBabyLocked();
+// Troca o site pela área Baby sem recarregar a página, para a tela cheia continuar.
+const Root = () => {
+  const [baby, setBaby] = React.useState(isBabyLocked);
+  React.useEffect(() => {
+    const lock = () => { window.scrollTo(0, 0); setBaby(true); };
+    window.addEventListener(BABY_EVENT, lock);
+    return () => window.removeEventListener(BABY_EVENT, lock);
+  }, []);
+  return baby ? <KidsArea /> : <App />;
+};
 
 // Registro do Service Worker para suporte PWA oficial e instalação na tela inicial
 if ('serviceWorker' in navigator) {
@@ -18,6 +27,6 @@ if ('serviceWorker' in navigator) {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {babyLocked ? <KidsArea /> : <App />}
+    <Root />
   </React.StrictMode>,
 );
