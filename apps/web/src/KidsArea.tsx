@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Lock, X } from 'lucide-react';
 import type { Game } from './defaultCatalog';
-import { babyGames, exitBabyArea } from './kids';
+import { babyGames, canFullscreen, exitBabyArea, goFullscreen, inFullscreen } from './kids';
 import './kids.css';
 
 // Tabuada até 5: fácil para o adulto, e o botão certo precisa ficar pressionado.
@@ -82,6 +82,25 @@ export const KidsArea: React.FC = () => {
   const [game, setGame] = useState<Game | null>(null);
   const [gate, setGate] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
+  const [full, setFull] = useState(inFullscreen);
+  const [refused, setRefused] = useState(false);
+
+  // Se a tela cheia cair (Esc, gesto de voltar, página reaberta), cobre tudo até tocar de novo.
+  useEffect(() => {
+    const update = () => setFull(inFullscreen());
+    update();
+    document.addEventListener('fullscreenchange', update);
+    document.addEventListener('webkitfullscreenchange', update);
+    return () => {
+      document.removeEventListener('fullscreenchange', update);
+      document.removeEventListener('webkitfullscreenchange', update);
+    };
+  }, []);
+  const resume = async () => {
+    if (!await goFullscreen()) setRefused(true); // navegador não deixa: não prende a criança numa tela parada
+    frame.current?.focus();
+  };
+  const covered = canFullscreen() && !full && !refused;
 
   // O botão "voltar" do aparelho volta para a lista, nunca para o resto do site.
   useEffect(() => {
@@ -106,7 +125,7 @@ export const KidsArea: React.FC = () => {
 
   const open = (next: Game) => {
     setGame(next);
-    document.documentElement.requestFullscreen?.().catch(() => {});
+    void goFullscreen();
   };
 
   const loaded = () => {
@@ -148,6 +167,16 @@ export const KidsArea: React.FC = () => {
             ))}
           </div>
         </main>
+      )}
+
+      {covered && (
+        <div className="ka-cover">
+          <button type="button" className="ka-cover-play" onClick={resume}>
+            <img src="/auth/coruja-joga.webp" alt="" />
+            <span>Toque para brincar</span>
+          </button>
+          <button type="button" className="ka-cover-exit" onClick={() => setGate(true)}><Lock /> Sair</button>
+        </div>
       )}
 
       {gate && <AdultGate onCancel={() => setGate(false)} />}

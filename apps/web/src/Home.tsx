@@ -40,7 +40,7 @@ export const HomeHero: React.FC<{ name?: string; audience: Audience; onSelect: (
   </section>
 );
 
-export interface Highlight { title: string; subtitle: string; slug: string; bannerUrl: string }
+export interface Highlight { title: string; slug: string; bannerUrl: string }
 
 interface SpotProps { label: string; items: Highlight[]; playLabel: string; onPlay: (slug: string) => void }
 

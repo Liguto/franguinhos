@@ -37,3 +37,11 @@
 @keyframes ka-fill { to { stroke-dashoffset: 0; } }
 .ka-answers button:disabled { opacity: .4; }
 @media (max-height: 520px) { .ka-hello { display: none; } .ka-gate strong { font-size: 1.8rem; margin: 4px 0 10px; } }
+
+/* tela cheia caiu: só dá para voltar a brincar ou passar pelo cadeado */
+.ka-cover { position: absolute; inset: 0; z-index: 1; display: flex; background: #020e28; }
+.ka-cover-play { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 0; background: none; color: #fff; font: inherit; font-size: 28px; font-weight: 900; cursor: pointer; }
+.ka-cover-play img { width: min(220px, 50vw); max-height: 45vh; object-fit: contain; }
+.ka-cover-play span { background: #8338fc; padding: 14px 30px; border-radius: 999px; }
+.ka-cover-exit { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; padding: 9px 16px; background: rgba(217, 212, 253, .14); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.ka-cover-exit svg { width: 16px; height: 16px; }
