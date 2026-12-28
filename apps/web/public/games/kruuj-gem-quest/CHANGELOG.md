@@ -3,6 +3,10 @@
 Todas as alterações notáveis neste jogo serão documentadas neste arquivo.
 O formato é baseado nas diretrizes do **Manual KRUUJ-PROC-001** e segue [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-27
+### Corrigido
+- Tela de carregamento Kruuj exibida também dentro do portal.
+
 ## [2.0.0] - 2026-12-16
 ### Adicionado
 - Falas em voz feminina (inglês) nas conquistas, poderes, vitória e derrota, com fanfarra e aplausos.

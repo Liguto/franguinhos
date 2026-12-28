@@ -2,7 +2,7 @@
 
 ## 1.0.1 - 2026-12-27
 ### Corrigido
-- O jogo usa a tela de carregamento oficial da Kruuj (`kruuj-loader.js`), inclusive dentro do portal.
+- Tela de carregamento Kruuj exibida também dentro do portal.
 
 ## 1.0.0 - 2026-12-27
 ### Adicionado

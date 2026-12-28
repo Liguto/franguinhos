@@ -804,7 +804,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-gem-quest.jpg',
     iconUrl: '/icons/kruuj-gem-quest.jpg',
     prefixUrl: '/games/kruuj-gem-quest/',
-    version: '2.0.0',
+    version: '2.0.1',
     mouse: true,
     teclado: false,
     toque: true,

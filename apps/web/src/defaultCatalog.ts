@@ -753,7 +753,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruuj-gem-quest.jpg',
       iconUrl: '/icons/kruuj-gem-quest.jpg',
       prefixUrl: '/games/kruuj-gem-quest/',
-      version: '2.0.0',
+      version: '2.0.1',
       controls: { mouse: true, teclado: false, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',

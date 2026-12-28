@@ -780,8 +780,8 @@ $('q2').onclick=()=>{$('qm').classList.remove('on');
  else{leaving=1;try{window.close()}catch{}history.go(-2)}};
 buildMap();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)gp(0);else if(G.on&&!G.over&&!$('shop').classList.contains('on')&&!$('qm').classList.contains('on'))gp(1)});
-if(window.self!==window.top){document.getElementById('kl').style.display='none';show('map');if(window.KruujSDK)sdkLoaded();else addEventListener('load',sdkLoaded)}else{KruujLoader.start({gameName:'GEM QUEST',tagline:'Charging the crystals…',tips:['A 2x2 block of the same gem scores too!','Match 4 to forge a line crystal.','Match 5 to create a Color Prism!','L and T shapes make bombs.','Combine two specials for a huge blast.','Break crates by matching next to them.'],splash:3400,minTime:3500,onComplete(){document.getElementById('kl').style.display='none';show('map');sdkLoaded()}});
-KruujLoader.finish()}
+KruujLoader.start({gameName:'GEM QUEST',tagline:'Charging the crystals…',tips:['A 2x2 block of the same gem scores too!','Match 4 to forge a line crystal.','Match 5 to create a Color Prism!','L and T shapes make bombs.','Combine two specials for a huge blast.','Break crates by matching next to them.'],splash:3400,minTime:3500,onComplete(){document.getElementById('kl').style.display='none';show('map');sdkLoaded()}});
+KruujLoader.finish();
 </script>
 
 <script>
