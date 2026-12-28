@@ -17,6 +17,7 @@ import { HomeHero, HomeSpotlight, HomeTrending, HomeSidebar } from './Home';
 import { enterBabyArea, isBabyGame as isForBaby } from './kids';
 import { AuthPanel, AccountSecurity, resetToken } from './Auth';
 import { useGameVotes } from './votes';
+import { ProfileEditor, avatarSrc } from './ProfileEditor';
 
 // Jogos arquivados continuam no catálogo (para não perder dados), mas não aparecem no site
 const publishedCatalog = defaultGamesCatalog.filter(g => g.statusEditorial === 'publicado');
@@ -29,6 +30,9 @@ interface UserProfile {
   role: string;
   status: string;
   agePreference: string;
+  avatar?: string | null;
+  hasName?: boolean;
+  xp?: number;
 }
 
 interface KruujPortalLoaderProps {
@@ -708,6 +712,7 @@ export default function App() {
   const [exploreAudience, setExploreAudience] = useState<string>('Todos');
   const [exploreGenre, setExploreGenre] = useState<string>('Todos');
   const [exploreMoment, setExploreMoment] = useState<string>('Todos');
+  const [editingProfile, setEditingProfile] = useState(false);
   const [profileTab, setProfileTab] = useState<'conquistas' | 'jogos' | 'favoritos' | 'config'>('conquistas');
 
   // Efeito de Transição Suave de Catálogo (Flicker-Free Skeletons)
@@ -1335,6 +1340,15 @@ export default function App() {
         try {
           setUser(JSON.parse(storedUser));
           setToken(storedToken);
+          // Atualiza nome, avatar e XP (a conta pode ter mudado em outro aparelho)
+          fetch('/api/auth/me', { headers: { Authorization: `Bearer ${storedToken}` } })
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => {
+              if (!data?.user || localStorage.getItem('arcade_token') !== storedToken) return;
+              setUser(data.user);
+              localStorage.setItem('arcade_user', JSON.stringify(data.user));
+            })
+            .catch(() => {});
         } catch(e) {
           localStorage.removeItem('arcade_user');
           localStorage.removeItem('arcade_token');
@@ -3101,7 +3115,7 @@ export default function App() {
                 title="Minha Conta"
               >
                 <div className="kruuj-avatar-inner">
-                  <img src="/kruuj-avatar.png" alt="Mascote" />
+                  <img src={avatarSrc(user?.avatar)} alt="Minha conta" />
                 </div>
               </div>
             </div>
@@ -3290,11 +3304,10 @@ export default function App() {
                   <div className="kruuj-profile-card-header">
                     <div className="flex items-center gap-3">
                       <div className="kruuj-profile-avatar-wrap">
-                        <img 
-                          src="/kruuj-avatar.png" 
-                          alt="Avatar" 
-                          className="kruuj-profile-avatar-img" 
-                        />
+                        <button type="button" className="pf-edit-btn" aria-label="Editar nome e avatar"
+                          onClick={() => { if (user) setEditingProfile(true); else { setAuthMode('register'); setShowAuthModal(true); } }}>
+                          <img src={avatarSrc(user?.avatar)} alt="Avatar" className="kruuj-profile-avatar-img" />
+                        </button>
                       </div>
                       <div>
                         <h2 className="kruuj-profile-username">{user ? user.username : 'Explorer_123'}</h2>
@@ -3302,14 +3315,17 @@ export default function App() {
                           <span className="kruuj-profile-level-badge">
                             Nível 1
                           </span>
-                          <span className="kruuj-profile-xp-text">• 0 pontos XP</span>
+                          <span className="kruuj-profile-xp-text">• {user?.xp || 0} pontos XP</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="pf-top-actions">
                       {user ? (
                         <>
+                        <button type="button" className="kruuj-profile-action-btn login" onClick={() => setEditingProfile(true)}>
+                          <span>✏️ Editar perfil</span>
+                        </button>
                         <button type="button" className="kruuj-profile-action-btn login" onClick={() => { setAccountSubView('security'); setShowAuthModal(true); }}>
                           <span>🔑 Senha e e-mail</span>
                         </button>
@@ -3325,14 +3341,36 @@ export default function App() {
                     </div>
                   </div>
 
+                  {user && editingProfile && (
+                    <ProfileEditor user={user} token={token || localStorage.getItem('arcade_token') || ''} onClose={() => setEditingProfile(false)}
+                      onSaved={(saved, newToken) => {
+                        // Favoritos e recentes ficam guardados pelo nome: leva junto para o nome novo
+                        if (saved.username !== user.username) {
+                          for (const key of ['kruuj_favorites_', 'recents_']) {
+                            const old = localStorage.getItem(key + user.username);
+                            if (old) localStorage.setItem(key + saved.username, old);
+                          }
+                        }
+                        setUser(saved); setToken(newToken);
+                        localStorage.setItem('arcade_user', JSON.stringify(saved));
+                        localStorage.setItem('arcade_token', newToken);
+                      }} />
+                  )}
+                  {(!user || !user.hasName || !user.avatar) && !editingProfile && (
+                    <p className="pf-hint">
+                      {!user ? '🦉 Crie sua conta e ganhe 100 XP. Depois, escolha nome e avatar para ganhar mais.'
+                        : `🦉 ${!user.hasName && !user.avatar ? 'Escolha seu nome e avatar e ganhe +100 XP.' : !user.avatar ? 'Escolha um avatar e ganhe +50 XP.' : 'Escolha seu nome e ganhe +50 XP.'}`}
+                    </p>
+                  )}
+
                   {/* Barra de Progresso de Nível */}
                   <div className="kruuj-profile-progress-box">
                     <div className="kruuj-profile-progress-text" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                       <span className="text-gray-300">Progresso para o Nível 2</span>
-                      <span className="text-cyan-400 font-bold">0 / 2.000 XP</span>
+                      <span className="text-cyan-400 font-bold">{user?.xp || 0} / 2.000 XP</span>
                     </div>
                     <div className="w-full h-2 bg-black/40 rounded-full overflow-hidden border border-white/5">
-                      <div className="h-full bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full" style={{ width: '0%' }} />
+                      <div className="h-full bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full" style={{ width: `${Math.min(100, (user?.xp || 0) / 20)}%` }} />
                     </div>
                   </div>
 
@@ -3344,7 +3382,7 @@ export default function App() {
                     >
                       <Trophy className="w-4 h-4 text-amber-400" />
                       <span>Conquistas</span>
-                      <span className="kruuj-tab-count-badge">0</span>
+                      <span className="kruuj-tab-count-badge">{[user, user?.hasName, user?.avatar].filter(Boolean).length}</span>
                     </button>
 
                     <button
@@ -3380,6 +3418,20 @@ export default function App() {
 
                   {profileTab === 'conquistas' && (
                     <div className="kruuj-achievements-grid">
+                      {([
+                        ['🎉', 'Bem-vindo!', 'Criou sua conta na KRUUJ', 100, Boolean(user)],
+                        ['✏️', 'Meu nome', 'Escolheu um nome de usuário', 50, Boolean(user?.hasName)],
+                        ['🖼️', 'Meu avatar', 'Escolheu um avatar', 50, Boolean(user?.avatar)]
+                      ] as const).map(([icon, title, text, points, done]) => (
+                        <div key={title} className={`kruuj-achievement-card ${done ? '' : 'locked'}`}>
+                          <div className="kruuj-achievement-icon">{icon}</div>
+                          <div>
+                            <h4 className="text-sm font-bold text-white">{title}</h4>
+                            <p className="text-xs text-gray-400">{text}</p>
+                            <span className="text-[10px] text-amber-400 font-extrabold mt-1 block">+{points} pts • {done ? 'Desbloqueado' : 'Bloqueado'}</span>
+                          </div>
+                        </div>
+                      ))}
                       <div className="kruuj-achievement-card locked">
                         <div className="kruuj-achievement-icon">🎮</div>
                         <div>
@@ -3556,7 +3608,7 @@ export default function App() {
                     O KRUUJ está em conformidade total com a Lei Geral de Proteção de Dados (LGPD) e o Estatuto da Criança e do Adolescente (ECA).
                   </p>
                   <p className="text-xs text-gray-400 leading-relaxed">
-                    <strong>Contas:</strong> jogar não exige cadastro. Quem cria uma conta informa apelido, e-mail e senha (guardada só como código irreversível), ou entra com o Google, do qual recebemos apenas o e-mail e um identificador. O e-mail é usado para acesso e recuperação de senha. Menores de 18 anos precisam da autorização de um responsável. Para corrigir ou excluir seus dados, escreva para kruujgames@gmail.com.
+                    <strong>Contas:</strong> jogar não exige cadastro. Quem cria uma conta informa apelido, e-mail e senha (guardada só como código irreversível), ou entra com o Google, do qual recebemos apenas o e-mail e um identificador. O e-mail é usado para acesso e recuperação de senha. O avatar escolhido fica salvo na conta; se você enviar uma foto, ela é reduzida no seu aparelho, guardada no servidor e mostrada só para você. Menores de 18 anos precisam da autorização de um responsável. Para corrigir ou excluir seus dados, escreva para kruujgames@gmail.com.
                   </p>
                   <p className="text-xs text-gray-400">
                     Não coletamos dados biométricos, endereço, documentos pessoais ou números de telefone de jogadores.
@@ -5118,7 +5170,7 @@ export default function App() {
                             flexShrink: 0
                           }}
                         >
-                          {user.username.substring(0, 2).toUpperCase()}
+                          <img src={avatarSrc(user.avatar)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
                         </div>
                         <div>
                           <h4 className="font-extrabold text-white text-sm leading-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>
@@ -5134,10 +5186,10 @@ export default function App() {
                       <div className="space-y-2 pt-2 border-t border-white/5 text-left">
                         <div className="flex justify-between items-center text-[10px] font-extrabold text-gray-400" style={{ fontFamily: "'Outfit', sans-serif" }}>
                           <span className="bg-white/5 border border-white/5 px-2 py-0.5 rounded-md text-[9px] text-cyan-400 font-bold">NÍVEL 1</span>
-                          <span className="text-gray-500">XP: <strong className="text-white font-mono">0 / 2.000</strong></span>
+                          <span className="text-gray-500">XP: <strong className="text-white font-mono">{user.xp || 0} / 2.000</strong></span>
                         </div>
                         <div className="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
-                          <div className="h-full bg-gradient-to-r from-cyan-400 via-[#8a2be2] to-pink-500 rounded-full" style={{ width: '0%' }} />
+                          <div className="h-full bg-gradient-to-r from-cyan-400 via-[#8a2be2] to-pink-500 rounded-full" style={{ width: `${Math.min(100, (user.xp || 0) / 20)}%` }} />
                         </div>
                       </div>
                     </div>

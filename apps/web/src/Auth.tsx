@@ -153,7 +153,7 @@ export const AuthPanel: React.FC<{
 
   const titles: Record<Screen, [string, string]> = {
     login: ['Que bom te ver!', 'Entre para guardar seus jogos favoritos.'],
-    register: ['Crie sua conta', 'É grátis e leva menos de um minuto.'],
+    register: ['Crie sua conta', 'É grátis e você já começa com 100 XP.'],
     forgot: ['Esqueceu a senha?', 'Enviamos um link para o e-mail da sua conta.'],
     reset: ['Nova senha', 'Escolha uma senha que você ainda não usa.'],
   };
