@@ -1173,7 +1173,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruuj-royale.jpg',
       iconUrl: '/icons/kruuj-royale.jpg',
       prefixUrl: '/games/kruuj-royale/',
-      version: '1.1.0',
+      version: '1.1.1',
       controls: { mouse: true, teclado: true, toque: true, gamepad: false },
       orientation: 'landscape',
       statusTechnical: 'aprovado',
