@@ -1320,6 +1320,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-074'
+  },
+  {
+    title: 'KRUUJIDLE',
+    slug: 'kruujidle',
+    description: 'Monte sua equipe de heróis em pixel art e veja a batalha acontecer sozinha. Abra baús com chance de heróis e equipamentos raros, suba de estágio, derrote chefes e crie o visual do seu próprio aventureiro que acompanha o grupo.',
+    category: 'Estratégia',
+    subcategories: 'RPG,Idle,Gacha',
+    tags: 'idle,rpg,gacha,pixelart,baus,herois,chefes,colecao',
+    ageRating: '12+',
+    bannerUrl: '/banners/kruujidle.jpg',
+    iconUrl: '/icons/kruujidle.jpg',
+    prefixUrl: '/games/kruujidle/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: false,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-075'
   }
 ];
 

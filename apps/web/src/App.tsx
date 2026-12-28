@@ -376,6 +376,7 @@ const GAME_PREVIEWS: Record<string, string> = {
   'rocket-rise': '/previews/rocket-rise.mp4',
   'kruuj-corujinha-pega-frutas': '/previews/kruuj-corujinha-pega-frutas.mp4',
   'kruuj-survivor': '/previews/kruuj-survivor.mp4',
+  'kruujidle': '/previews/kruujidle.mp4',
   'kruuj-jigsaw-gallery': '/previews/kruuj-jigsaw-gallery.mp4',
   'kruuj-master-dominoes': '/previews/kruuj-master-dominoes.mp4',
   'sudoku-zen': '/previews/sudoku-zen.mp4',
