@@ -1368,6 +1368,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-076'
+  },
+  {
+    slug: 'kruuj-impostor',
+    title: 'KRUUJ Impostor',
+    description: 'Dedução social no espaço com a coruja Kruuj! Faça as tarefas da nave, descubra quem são os impostores e vote para expulsá-los, ou seja o impostor e elimine a tripulação sem ser descoberto. Jogue contra bots, com 7 mapas e personalização da sua coruja.',
+    category: 'Ação',
+    subcategories: 'Dedução,Social,Espaço,Mistério,Bots',
+    tags: 'impostor,among,deducao,espaco,bots,coruja,misterio,tarefas',
+    ageRating: '10+',
+    bannerUrl: '/banners/kruuj-impostor.jpg',
+    iconUrl: '/icons/kruuj-impostor.jpg',
+    prefixUrl: '/games/kruuj-impostor/',
+    version: '7.6.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-077'
   }
 ];
 

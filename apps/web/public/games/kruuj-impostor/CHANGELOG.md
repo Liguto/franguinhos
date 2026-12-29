@@ -1,0 +1,16 @@
+# Changelog
+
+## 7.6.0 - 2026-12-29
+### Adicionado
+- Primeira versão na plataforma Kruuj.
+- Coruja 3D animada (andar, giro, cores e acessórios) com cache de poses para rodar bem no celular.
+- Músicas de menu, jogo (2 faixas), reunião, abertura de tripulante e de impostor, com volume nivelado.
+- Telas de abertura (tripulante/impostor), reunião com chat, expulsão animada e comemoração.
+- Bots com ritmo mais lento ao eliminar e reportar.
+
+### Alterado
+- Multiplayer online marcado como "em breve" no menu.
+
+### Corrigido
+- Votação: quem não vota não conta como "pular".
+- Corujas só somem do campo de visão no escuro total.
