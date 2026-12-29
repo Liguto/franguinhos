@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.7.0 - 2026-12-29
+### Corrigido
+- Tela de vitória: corujas de olhos abertos e cabeça erguida (antes pareciam olhar para baixo).
+
 ## 7.6.0 - 2026-12-29
 ### Adicionado
 - Primeira versão na plataforma Kruuj.
