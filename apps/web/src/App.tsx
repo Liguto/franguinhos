@@ -408,7 +408,8 @@ const GAME_PREVIEWS: Record<string, string> = {
   'kruuj-caca-sementes': '/previews/kruuj-caca-sementes.mp4',
   'kruuj-dragon-run': '/previews/kruuj-dragon-run.mp4',
   'kruuj-royale': '/previews/kruuj-royale.mp4',
-  'kruuj-blocks': '/previews/kruuj-blocks.mp4'
+  'kruuj-blocks': '/previews/kruuj-blocks.mp4',
+  'kruuj-impostor': '/previews/kruuj-impostor.mp4'
 };
 
 interface PokiGameCardProps {
