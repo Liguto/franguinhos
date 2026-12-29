@@ -1,5 +1,22 @@
 # Changelog
 
+## 7.10.0 - 2026-12-29
+### Alterado
+- Configurações e guarda-roupa da sala de espera em duas colunas alinhadas, com botões menores.
+
+## 7.9.0 - 2026-12-29
+### Adicionado
+- Mais 24 nomes de bots no estilo de apelidos da internet, sorteados a cada partida.
+- Falas sobre a coruja escolhida (acusar, suspeitar, defender) no popup de falas da reunião.
+
+### Alterado
+- Abertura da partida no estilo Among Us: título em cima, só os impostores (ou só a tripulação) no meio, frase embaixo, fundo escuro e avanço automático em 5 s, sem botão.
+- Telas Minha coruja e Como jogar reorganizadas; botões com tamanho padronizado.
+
+## 7.7.0 - 2026-12-29
+### Corrigido
+- Tela de vitória: corujas de olhos abertos e cabeça erguida (antes pareciam olhar para baixo).
+
 ## 7.6.0 - 2026-12-29
 ### Adicionado
 - Primeira versão na plataforma Kruuj.

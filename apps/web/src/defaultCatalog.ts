@@ -1236,7 +1236,7 @@ export   const defaultGamesCatalog: Game[] = [
       bannerUrl: '/banners/kruuj-impostor.jpg',
       iconUrl: '/icons/kruuj-impostor.jpg',
       prefixUrl: '/games/kruuj-impostor/',
-      version: '7.6.0',
+      version: '7.10.0',
       controls: { mouse: true, teclado: true, toque: true, gamepad: false },
       orientation: 'both',
       statusTechnical: 'aprovado',

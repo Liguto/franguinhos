@@ -1380,7 +1380,7 @@ export const REAL_18_GAMES = [
     bannerUrl: '/banners/kruuj-impostor.jpg',
     iconUrl: '/icons/kruuj-impostor.jpg',
     prefixUrl: '/games/kruuj-impostor/',
-    version: '7.6.0',
+    version: '7.10.0',
     mouse: true,
     teclado: true,
     toque: true,
