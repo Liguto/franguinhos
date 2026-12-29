@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.10.0 - 2026-12-29
+### Alterado
+- Configurações e guarda-roupa da sala de espera em duas colunas alinhadas, com botões menores.
+
 ## 7.9.0 - 2026-12-29
 ### Adicionado
 - Mais 24 nomes de bots no estilo de apelidos da internet, sorteados a cada partida.
