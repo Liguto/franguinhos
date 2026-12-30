@@ -4,6 +4,7 @@
 ### Adicionado
 - Efeitos visuais por nível: partículas, brilhos, ondas, aura no tabuleiro e raios a partir da peça 8; confete a partir da 32; fogos de artifício a partir da 512.
 - Chuva de confete e fogos na vitória.
+- Botão Som abre um painel com volume separado para efeitos e música (0 a 100%, salvo no aparelho).
 - Sons oficiais da Kruuj: juntar peças (o tom sobe a cada sequência), brinde extra ao formar peças 128 ou mais, vitória e derrota.
 
 ### Alterado

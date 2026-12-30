@@ -24,4 +24,5 @@ O "Sair" usa o botão de voltar do portal quando ele existe.
 KRUUJ SDK: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`. O jogo funciona sem o SDK.
 
 ## Áudio
+O botão **Som** abre os controles de volume de efeitos e de música.
 Sons de juntar peças, brinde para peças 128+, vitória e derrota fornecidos pela Kruuj (embutidos no index.html). Os demais sons e a música são sintetizados.
