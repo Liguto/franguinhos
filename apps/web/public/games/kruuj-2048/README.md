@@ -1,6 +1,6 @@
 # KRUUJ 2048
 
-Versão 1.2.0
+Versão 1.2.1
 
 Junte peças iguais até chegar ao 2048.
 
