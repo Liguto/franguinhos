@@ -1,6 +1,6 @@
 # KRUUJ 2048
 
-Versão 1.1.0
+Versão 1.2.0
 
 Junte peças iguais até chegar ao 2048.
 
@@ -22,3 +22,7 @@ O "Sair" usa o botão de voltar do portal quando ele existe.
 
 ## SDK
 KRUUJ SDK: `gameLoadingFinished`, `gameplayStart`, `gameplayStop`. O jogo funciona sem o SDK.
+
+## Áudio
+O botão **Som** abre os controles de volume de efeitos e de música.
+Sons de juntar peças, brinde para peças 128+, vitória e derrota fornecidos pela Kruuj (embutidos no index.html). Os demais sons e a música são sintetizados.
