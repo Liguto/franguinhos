@@ -2,7 +2,7 @@
 
 ## 1.2.2 - 2026-12-30
 ### Alterado
-- Volume dos sons de juntar peças e do brinde 128+ reduzido em 30%.
+- Volume dos sons de juntar peças e do brinde 128+ reduzido em cerca de 44% (30% e mais 20%).
 
 ## 1.2.1 - 2026-12-30
 ### Corrigido
