@@ -105,7 +105,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 .overlay{position:absolute;inset:0;z-index:6;border-radius:20px;background:rgba(5,11,36,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;font-size:16px}
 .overlay.show{display:flex;animation:fade .35s}
 @keyframes fade{from{opacity:0}}
-.overlay img{width:96px;animation:pop2 .5s cubic-bezier(.3,1.7,.5,1)}
 .overlay h2{margin:0;font-size:28px;font-weight:800;line-height:1.15}
 .overlay .final{font-size:42px;font-weight:800;color:var(--orange);line-height:1}
 .overlay .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -227,7 +226,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
           <div class="grid" id="grid"></div>
           <div class="tiles" id="tiles"></div>
           <div class="overlay" id="overlay">
-            <img alt="" id="ovOwl">
             <h2 id="msg"></h2>
             <div class="final" id="final"></div>
             <div class="btns">
@@ -817,8 +815,8 @@ const KruujLoader=(()=>{
   // logo e coruja reaproveitam as imagens do loader; estrelas do fundo
   var logoSrc=document.querySelector('#kl .logo').src;
   document.querySelectorAll('[data-logo]').forEach(function(i){i.src=logoSrc});
-  $('hero').src=$('ovOwl').src=document.querySelector('#kl .owl').src;
-  $('ovOwl').src=$('exitOwl').src=$('owl').src;
+  $('hero').src=document.querySelector('#kl .owl').src;
+  $('exitOwl').src=$('owl').src;
   for(var n=0;n<34;n++){var star=document.createElement('i'),sz=1+Math.random()*2;
     star.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+(-Math.random()*3)+'s';$('sky').appendChild(star)}
 

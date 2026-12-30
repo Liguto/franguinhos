@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 - 2026-12-30
+### Corrigido
+- Tela de fim de jogo e de vitória sem a segunda coruja: só título, pontuação e botões.
+
 ## 1.2.0 - 2026-12-29
 ### Adicionado
 - Efeitos visuais por nível: partículas, brilhos, ondas, aura no tabuleiro e raios a partir da peça 8; confete a partir da 32; fogos de artifício a partir da 512.
