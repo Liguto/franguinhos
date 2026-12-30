@@ -10,6 +10,7 @@
 ### Alterado
 - Coruja do tabuleiro substituída pela versão inteira, com o controle nas patas.
 - A coruja comemora a partir da peça 16.
+- Tela de fim de jogo e de vitória sem a segunda coruja: só título, pontuação e botões.
 
 ## 1.1.0 - 2026-12-16
 ### Adicionado
