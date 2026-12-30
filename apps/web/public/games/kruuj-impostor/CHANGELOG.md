@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.11.0 - 2026-12-30
+### Alterado
+- Multiplayer online por sala (Criar sala / Entrar em sala) reativado no menu.
+
 ## 7.10.0 - 2026-12-29
 ### Alterado
 - Configurações e guarda-roupa da sala de espera em duas colunas alinhadas, com botões menores.
