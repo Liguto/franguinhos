@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 - 2026-12-30
+### Alterado
+- Volume dos sons de juntar peças e do brinde 128+ reduzido em 30%.
+
 ## 1.2.1 - 2026-12-30
 ### Corrigido
 - Tela de fim de jogo e de vitória sem a segunda coruja: só título, pontuação e botões.
