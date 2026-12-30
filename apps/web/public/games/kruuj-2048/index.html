@@ -427,11 +427,11 @@ const KruujLoader=(()=>{
       t+=i*.07;
       var up=Math.min(streak,7)*.035+i*.045, lv=Math.log2(v);
       // som oficial de juntar: sobe levemente o tom a cada sequência (viciante)
-      if(!smp('merge',t,.95,1+up)){var k=Math.min(Math.max(lv-2,0)+Math.min(streak,8),17);pluck(step(k+i),t,.2);swish(t,3000,7000,.035,.09)}
+      if(!smp('merge',t,.665,1+up)){var k=Math.min(Math.max(lv-2,0)+Math.min(streak,8),17);pluck(step(k+i),t,.2);swish(t,3000,7000,.035,.09)}
       if(v>=64)note(sfxG,150,t,.2,'sine',Math.min(.06+lv*.01,.17),.004,48); // peso nas peças grandes
       // acima de 124 (peça 128+): brinde extra por cima
       if(v>=128){
-        if(!smp('bonus',t+.03,Math.min(.6+(lv-7)*.08,.95),1,.15))[0,1,2,3,4].forEach(function(j){note(sfxG,step(10+j*2),t+.08+j*.045,.2,'sine',.045,.003,null,0,true)});
+        if(!smp('bonus',t+.03,Math.min(.42+(lv-7)*.056,.665),1,.15))[0,1,2,3,4].forEach(function(j){note(sfxG,step(10+j*2),t+.08+j*.045,.2,'sine',.045,.003,null,0,true)});
       }
     })},
     combo:function(n){play(function(t){for(var j=0;j<Math.min(n+1,5);j++)note(sfxG,step(9+j*2),t+.16+j*.05,.18,'triangle',.05,.004,null,0,true)})},
