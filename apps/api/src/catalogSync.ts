@@ -1392,6 +1392,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-077'
+  },
+  {
+    slug: 'kruuj-troll',
+    title: 'KRUUJ Troll',
+    description: 'Plataforma de pegadinhas com a coruja Kruuj: o chão abre, a porta foge e a fase mente para você. São 271 fases em 13 mundos, cada uma com uma surpresa esperando. Você acha que entendeu; a fase acha que não.',
+    category: 'Arcade',
+    subcategories: 'Pegadinha,Plataforma,Desafio,Reflexo,Humor',
+    tags: 'troll,plataforma,pegadinha,coruja,desafio,armadilhas,humor',
+    ageRating: '10+',
+    bannerUrl: '/banners/kruuj-troll.jpg',
+    iconUrl: '/icons/kruuj-troll.jpg',
+    prefixUrl: '/games/kruuj-troll/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'landscape',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-078'
   }
 ];
 
