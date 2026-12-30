@@ -4,7 +4,7 @@ Jogo de dedução social no espaço com a coruja Kruuj. Faça as tarefas da nave
 
 ## Modo de jogo
 - Partida contra bots (1 a 3 impostores, 7 mapas, dificuldades e regras ajustáveis).
-- Multiplayer online por sala: em breve (botões desativados no menu).
+- Multiplayer online por sala: quem cria a sala é o anfitrião; os outros entram pelo código (conexão direta entre jogadores).
 
 ## Controles
 - Computador: setas ou WASD para andar; E / Espaço = usar; Q = eliminar (impostor); R = reportar; F = emergência; V = duto; X = sabotagem; M = mapa.
