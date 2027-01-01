@@ -1416,6 +1416,30 @@ export const REAL_18_GAMES = [
     author: 'KRUUJ Studio',
     licenseName: 'Proprietário',
     contractNumber: 'CON-2026-078'
+  },
+  {
+    slug: 'kruuj-salto-mortal',
+    title: 'Kruuj Salto Mortal',
+    description: 'Salto em 3D com um botão: segure para pegar força, solte e gire no ar para pousar de pé no alvo. São quatro cenários, dos telhados à obra, com combo de pousos perfeitos e desafio que cresce a cada pulo.',
+    category: 'Arcade',
+    subcategories: 'Salto,Parkour,Um botão,Reflexo,Desafio',
+    tags: 'salto,mortal,parkour,pulo,telhados,reflexo,acrobacia',
+    ageRating: 'Livre',
+    bannerUrl: '/banners/kruuj-salto-mortal.jpg',
+    iconUrl: '/icons/kruuj-salto-mortal.jpg',
+    prefixUrl: '/games/kruuj-salto-mortal/',
+    version: '1.0.0',
+    mouse: true,
+    teclado: true,
+    toque: true,
+    gamepad: false,
+    orientation: 'both',
+    statusTechnical: 'aprovado',
+    statusEditorial: 'publicado',
+    statusDoc: 'aprovado',
+    author: 'KRUUJ Studio',
+    licenseName: 'Proprietário',
+    contractNumber: 'CON-2026-079'
   }
 ];
 
