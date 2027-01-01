@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kruuj Salto Mortal</title>
+<meta name="claude:search" content="Jogo 3D de salto mortal de um botão: segure para carregar o pulo, solte para saltar e segure no ar para girar até cair no telhado seguinte. Boneco de borracha, câmera isométrica e cidade noturna em roxo e laranja, no estilo dos jogos de flip e parkour.">
+<script async src="/sdk/v1/kruuj-sdk.js"></script>
+<script>
+/* Ciclo de vida da partida no portal Kruuj (sem o SDK, não faz nada) */
+window.kruujCiclo = {
+  gameLoadingFinished: () => window.KruujSDK?.gameLoadingFinished?.(),
+  gameplayStart: () => window.KruujSDK?.gameplayStart?.(),
+  gameplayStop: () => window.KruujSDK?.gameplayStop?.(),
+};
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1030;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block}
+[hidden]{display:none!important}
+.hud{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 14px 0;pointer-events:none;text-shadow:0 2px 6px #000a}
+#sub{font-size:14px;font-weight:700;margin-top:9px;padding-left:6px}
+.right{display:flex;gap:9px;align-items:center}
+#lives{font-size:30px}
+@media (max-width:768px){html.portal .hud{padding-left:68px!important}}
+#msg{position:fixed;left:0;right:0;top:19%;z-index:2;text-align:center;pointer-events:none;font-weight:900;font-size:clamp(24px,6vw,44px);text-shadow:0 3px 0 #1A214C,0 0 18px #0009;opacity:0;transform:scale(.7);transition:.18s}
+#msg.on{opacity:1;transform:scale(1)}
+#msg small{display:block;font-size:.5em;color:#FDA41D}
+#hint{position:fixed;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:2;text-align:center;pointer-events:none;font-size:18px;font-weight:700;text-shadow:0 2px 8px #000}
+#power{position:fixed;z-index:2;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));width:min(260px,70vw);height:16px;margin-left:calc(min(260px,70vw) / -2);border-radius:9px;background:#1A214Ccc;border:2px solid #fff6;overflow:hidden;pointer-events:none}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#289AFD,#8338FC,#FDA41D)}
+@font-face{font-family:'Kruuj Parkour';src:url('./fonts/lilita.woff2') format('woff2');font-display:swap}
+html body .btn,h2,h3,.card b,.pill,.big{font-family:'Kruuj Parkour',system-ui,sans-serif;font-weight:400;letter-spacing:.02em}
+svg.ico{width:1.25em;height:1.25em;fill:currentColor;flex:none}
+.pill{display:flex;align-items:center;gap:8px;background:#1A1452e6;border:3px solid #5b3fd6;border-radius:30px;padding:3px 18px 3px 6px;font-size:28px;box-shadow:0 4px 0 #0008}
+.pill svg{width:36px;height:36px;fill:#ffd21f;stroke:#e07b00;stroke-width:1.5}
+.square{pointer-events:auto;width:46px;height:46px;display:grid;place-items:center;border:3px solid #9c6bff;border-radius:14px;background:linear-gradient(#8f4dff,#5b23c9);color:#fff;box-shadow:0 4px 0 #2c0f70;cursor:pointer}
+.square svg{width:26px;height:26px;fill:currentColor}
+.square.off{filter:grayscale(1);opacity:.6}
+.hearts{font-size:36px;line-height:1;color:#ff2b43;letter-spacing:2px;text-shadow:0 3px 0 #8d0a24}
+.hearts s{text-decoration:none;color:#0009;text-shadow:none}
+.panel h2{font-size:44px;text-shadow:0 5px 0 #6a27d9}
+.panel{justify-content:safe center;overflow-y:auto;background:#0d1030e6}
+.panel h3{color:#ffd21f;font-size:22px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,190px));gap:12px;width:100%;justify-content:center}
+.card{border:3px solid #fff3;border-radius:16px;padding:12px;color:#fff;font:700 13px system-ui,sans-serif;text-align:left;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
+.card b{font-size:23px}
+.card:disabled{opacity:.45;cursor:default}
+#map-telhados{background:linear-gradient(160deg,#2b2f6e,#8338FC)}
+#map-porto{background:linear-gradient(160deg,#86d8f0,#1684a8 55%,#10306a)}
+#map-avenida{background:linear-gradient(160deg,#ff9a46,#9a4568 55%,#241a55)}
+#map-obras{background:linear-gradient(160deg,#ffd46b,#e8742a 55%,#5b2a2a)}
+.steps{list-style:none;max-width:420px;text-align:left;font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:9px}
+.steps b{color:#FDA41D}
+#rank-list{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+#rank-list ol{margin:6px 0 0 20px;text-align:left;line-height:1.8}
+#rank-list span{opacity:.7;font-size:13px}
+#ach-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;width:min(560px,100%);text-align:left}
+#ach-list li{display:grid;grid-template-columns:1fr auto;column-gap:10px;border:3px solid #5b3fd680;border-radius:14px;padding:8px 12px;background:#1A1452}
+#ach-list span{font-size:13px;opacity:.75;grid-column:1}
+#ach-list i{grid-column:2;grid-row:1/span 2;align-self:center;font-style:normal;font-weight:800}
+#ach-list li.done{border-color:#ffd21f;background:#4a2a9c}
+#ach-list li.done i{color:#ffd21f}
+a.btn{text-decoration:none;display:inline-block}
+.screen{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:linear-gradient(#0d103044,#0d1030dd)}
+h1{font-size:clamp(38px,10vw,72px);font-weight:900;line-height:1.08;text-shadow:0 5px 0 #8338FC}
+h1 span{display:block;color:#FDA41D}
+.screen p{font-size:18px;line-height:1.45;max-width:420px}
+.btn{border:0;border-radius:18px;padding:16px 44px;font-size:22px;font-weight:900;color:#1A214C;background:#FDA41D;box-shadow:0 6px 0 #a5620a;cursor:pointer;font-family:inherit}
+.btn.alt{background:#289AFD;color:#fff;box-shadow:0 6px 0 #155a9c;font-size:18px;padding:13px 28px}
+.big{font-size:64px;font-weight:900;line-height:1}
+
+
+#art{position:fixed;inset:0;z-index:2;overflow:hidden;background:#0d1550}
+.cena{position:absolute;left:50%;pointer-events:none}
+.cena img{position:absolute;display:block}
+.cena .fundo{inset:0;width:100%;height:100%}
+.menino{animation:flutua 2.8s ease-in-out infinite;filter:drop-shadow(0 1.2vmin 1.6vmin #07082eaa)}
+@keyframes flutua{50%{transform:translateY(-4%) rotate(-1.5deg)}}
+.cena.pe{top:6dvh;width:max(100vw,56.25dvh);aspect-ratio:756/1344;transform:translateX(-50%)}
+.cena.pe .fundo{-webkit-mask-image:linear-gradient(transparent,#000 6%);mask-image:linear-gradient(transparent,#000 6%)}
+.cena.pe .menino{left:21.03%;top:27.01%;width:51.46%}
+.cena.deitado{display:none;top:50%;width:max(100vw,177.78dvh);aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.cena.deitado .menino{left:16.07%;top:19.97%;width:23.66%}
+#title.screen{display:flex;flex-direction:column;justify-content:flex-start;gap:0;background:none;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.topbar{width:100%;display:flex;align-items:center;gap:8px}
+.placar{position:relative;width:128px}
+.placar img,.art-btn img{display:block;width:100%}
+.placar span{position:absolute;left:40%;right:8%;top:50%;transform:translateY(-50%);font:400 22px 'Kruuj Parkour',system-ui,sans-serif}
+.coracoes{margin-left:auto;display:flex;gap:3px}
+.coracoes img{width:30px;display:block}
+.art-btn{display:block;position:relative;border:0;background:none;padding:0;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 5px #07082e88)}
+.art-btn:active{transform:scale(.95);filter:brightness(1.12)}
+.engrenagem{width:46px;filter:none}
+.coluna{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
+.logo{width:min(84vw,35dvh);margin-top:2px}
+.logo img{display:block;width:100%;filter:drop-shadow(0 6px 10px #07082eaa)}
+.botoes{margin-top:auto;width:min(400px,100%,54dvh);display:grid;grid-template-columns:1fr 1fr;gap:.9dvh 8px;justify-items:center}
+.botoes .main{grid-column:1/-1;width:84%}
+.botoes .small{width:100%}
+.botoes .extras{display:contents}
+.botoes #open-bye{grid-column:1/-1;width:50%}
+.txt{container-type:inline-size}
+.txt span{position:absolute;inset:0 0 6% 0;display:flex;align-items:center;justify-content:center;gap:5cqw;font:400 10cqw 'Kruuj Parkour',system-ui,sans-serif;letter-spacing:.02em;text-shadow:0 .6cqw 0 #2c0f70}
+.txt svg{width:13cqw;height:13cqw;fill:#fff}
+.txt b{font-weight:400;font-size:15cqw}
+@media (min-aspect-ratio:11/10){
+.cena.pe{display:none}
+.cena.deitado{display:block}
+#title .topbar{position:relative;z-index:1}
+.placar{width:min(180px,20vw)}
+.coracoes img{width:min(46px,8dvh)}
+.engrenagem{width:min(58px,10dvh)}
+.coluna{position:absolute;top:3dvh;bottom:2dvh;left:66%;width:0;flex:none}
+.logo{width:min(53dvh,44vw);flex:none;margin:0}
+.botoes{margin:.6dvh 0 0;display:flex;flex-direction:column;align-items:center;width:max-content;gap:.9dvh}
+.botoes .main{width:min(45dvh,36vw)}
+.botoes .small,.botoes #open-bye{width:min(31.5dvh,26vw)}
+.botoes .extras{display:flex;gap:1.5vw;position:fixed;left:2vw;bottom:calc(2dvh + env(safe-area-inset-bottom))}
+.botoes .extras .small{width:min(30dvh,17vw)}
+}
+@media (min-aspect-ratio:11/10) and (max-height:560px){
+.logo{width:min(58dvh,44vw)}
+.botoes{display:grid;grid-template-columns:auto auto;gap:1dvh 8px}
+.botoes .main{width:min(60dvh,38vw)}
+.botoes .small{width:min(43dvh,22vw)}
+.botoes #open-bye{width:min(43dvh,22vw)}
+}
+/* HUD: placar num canto, vidas e botões no outro; o meio fica livre para o salto */
+.hud{justify-content:space-between;gap:clamp(6px,2.4vw,14px);padding-left:8px;padding-right:8px}
+.hud .pill{font-size:clamp(19px,6vw,28px);gap:6px;padding-right:clamp(10px,3.4vw,18px)}
+.hud .pill svg{width:clamp(24px,7.6vw,36px);height:clamp(24px,7.6vw,36px)}
+.hud .right{gap:clamp(6px,2.2vw,9px);min-height:clamp(40px,11.5vw,50px)}
+.hud .hearts{font-size:clamp(21px,6.8vw,34px);letter-spacing:1px;white-space:nowrap}
+.hud .square{width:clamp(38px,11vw,46px);height:clamp(38px,11vw,46px);flex:none;padding:0}
+.hud .square svg{width:58%;height:58%}
+#hint{font-size:clamp(14px,4.3vw,18px);text-wrap:balance}
+/* botões no estilo da capa: a mesma peça brilhante, em amarelo, azul e roxo */
+html body .btn{border:0;border-radius:40px;background:url(./arte/amarelo.webp) center/100% 100% no-repeat;box-shadow:none;color:#4a1d05;font-style:italic;text-transform:uppercase;min-height:60px;min-width:min(250px,100%);padding:4px 34px 9px;display:inline-flex;align-items:center;justify-content:center;gap:9px;filter:drop-shadow(0 5px 6px #05061fa0);flex:none}
+html body .btn.alt{background-image:url(./arte/azul.webp);color:#fff;text-shadow:0 2px 0 #0b3a86}
+html body .btn.purple{background-image:url(./arte/vazio.webp);color:#fff;text-shadow:0 2px 0 #2c0f70}
+html body .btn:active{transform:scale(.95);filter:brightness(1.12)}
+.btn svg{width:.95em;height:.95em;fill:currentColor;flex:none}
+/* cartão escuro atrás de cada tela */
+.quadro{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(460px,100%);margin:auto 0;padding:24px 18px 26px;border-radius:28px;background:#121747ee;border:3px solid #6c4bd8;box-shadow:0 18px 40px #000b,0 6px 0 #2c1a7a,inset 0 2px 0 #ffffff26;flex:none}
+#achievements .quadro{width:min(600px,100%)}
+.panel{background:#0d103099}
+#over .fim{font:400 24px 'Kruuj Parkour',system-ui,sans-serif;font-style:italic;color:#ffd21f;letter-spacing:.04em}
+#over .big{font-size:64px;line-height:1;text-shadow:0 5px 0 #6a27d9}
+#over #summary{font-size:15px;opacity:.9}
+/* fim de jogo: três botões iguais */
+html body #over .btn{width:min(320px,100%);height:64px;padding:0 12px 6px;font-size:21px}
+#over .btn[hidden]{display:none}
+html body #over #cont{font-size:clamp(14px,4.3vw,19px);letter-spacing:0;white-space:nowrap}
+#cont small{font:700 .68em system-ui,sans-serif;font-style:normal;text-transform:none}
+@media (max-height:700px){.panel .quadro{gap:9px;padding:14px 16px 18px}.panel h2{font-size:32px}.panel .btn{min-height:50px}}
+@media (max-height:560px){.quadro{gap:8px;padding:12px 16px 16px}#over .big{font-size:42px}html body #over .btn{height:50px;min-height:50px}.panel h2{font-size:30px}}
+#title.screen{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.logo{margin-top:3dvh}
+@media (max-aspect-ratio:11/10){
+.botoes{width:min(340px,82vw,48dvh);gap:1dvh 8px}
+.botoes .main{width:94%}
+.botoes #open-bye{width:50%}
+}
+@media (min-aspect-ratio:11/10){.logo{margin-top:0}}
+/* celular em pé: logo e botões menores, e o conjunto (logo, menino, botões) mais alto */
+@media (max-aspect-ratio:11/10){
+.cena.pe{top:1dvh}
+.logo{width:min(72vw,30dvh);margin-top:1.5dvh}
+.botoes{width:min(300px,73vw,42dvh);margin-bottom:4.5dvh}
+}
+/* botões e cartões das outras telas, mais compactos */
+.quadro{width:min(380px,100%);gap:11px;padding:18px 18px 20px}
+.panel h2{font-size:32px}
+html body .panel .btn{min-height:48px;min-width:min(216px,100%);font-size:18px;padding:2px 26px 3px}
+html body #over .btn{width:min(268px,100%);height:50px;min-height:50px;font-size:18px;padding:0 12px 2px}
+html body #over #cont{font-size:clamp(13px,3.8vw,16px)}
+#over .big{font-size:50px}
+#over .fim{font-size:21px}
+#over #summary{font-size:14px}
+#veil{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#0d1030;color:#FDA41D;font:400 26px 'Kruuj Parkour',system-ui,sans-serif;letter-spacing:.04em;touch-action:none}
+#veil[hidden]{display:none}
+</style>
+</head>
+<body>
+<script src="/sdk/v1/kruuj-loader.js"></script>
+<script>
+if (window.KruujLoader) KruujLoader.start({ gameName: 'Salto Mortal', tagline: 'Gire no ar e crave no alvo!', tips: ['Segure mais para pular mais longe', 'Solte antes de cair para abrir o corpo', 'Caia no centro do alvo para dobrar os pontos'] });
+</script>
+<canvas id="c"></canvas>
+<div class="hud" id="hud" hidden>
+  <div><div class="pill"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.4 7 .9-5.1 4.9 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-4.9 7-.9z"/></svg><span id="score">0</span></div><div id="sub"></div></div>
+  <div class="right"><div class="hearts" id="lives"></div><button class="square" id="mute"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 9h4l6-5v16l-6-5H3zM16 8.5a5 5 0 010 7l-1.4-1.4a3 3 0 000-4.2zM18.8 5.7a9 9 0 010 12.6l-1.4-1.4a7 7 0 000-9.8z"/></svg></button><button class="square" id="menu" aria-label="Menu"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z"/></svg></button></div>
+</div>
+<div id="msg"></div>
+<div id="hint"></div>
+<div id="power" hidden><div id="fill"></div></div>
+<div id="art">
+  <div class="cena pe"><img class="fundo" src="./arte/fundo-pe.webp" alt=""><img class="menino" src="./arte/menino-pe.webp" alt=""></div>
+  <div class="cena deitado"><img class="fundo" src="./arte/fundo-deitado.webp" alt=""><img class="menino" src="./arte/menino-deitado.webp" alt=""></div>
+</div>
+<div id="veil" hidden>PREPARANDO O SALTO…</div>
+<div class="screen" id="title">
+  <div class="coluna">
+    <h1 class="logo"><img src="./arte/logo.webp" alt="Kruuj Salto Mortal"></h1>
+    <div class="botoes">
+      <button class="art-btn main" id="play" aria-label="Jogar" ><img src="./arte/jogar.webp" alt=""></button>
+      <button class="art-btn small" id="open-ranking" aria-label="Ranking" ><img src="./arte/ranking.webp" alt=""></button>
+      <button class="art-btn small" id="open-settings" aria-label="Configurações" ><img src="./arte/config.webp" alt=""></button>
+      <button class="art-btn small" id="open-achievements" aria-label="Conquistas" ><img src="./arte/conquistas.webp" alt=""></button>
+      <a class="art-btn small" id="more" aria-label="Mais jogos" href="https://www.kruuj.com.br" target="_blank" rel="noopener"><img src="./arte/mais.webp" alt=""></a>
+      <div class="extras"><button class="art-btn small txt" id="open-maps"><img src="./arte/vazio.webp" alt=""><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zm7 .2v11.600l6 2.200V7.4z"/></svg>MAPAS</span></button><button class="art-btn small txt" id="open-howto"><img src="./arte/vazio.webp" alt=""><span><b>?</b>COMO JOGAR</span></button></div>
+      <button class="art-btn small" id="open-bye" aria-label="Sair" ><img src="./arte/sair.webp" alt=""></button>
+    </div>
+  </div>
+  <span id="playmap" hidden></span>
+</div>
+<div class="screen panel" id="maps" hidden>
+  <div class="quadro">
+  <h2>MAPAS</h2>
+  <div class="cards">
+    <button class="card" id="map-telhados"><b>TELHADOS</b>Noite na cidade<span id="best-telhados"></span></button>
+    <button class="card" id="map-avenida"><b>AVENIDA</b>Pule nos veículos<span id="best-avenida"></span></button>
+    <button class="card" id="map-porto"><b>PORTO</b>Do pátio até a água<span id="best-porto"></span></button>
+    <button class="card" id="map-obras"><b>OBRAS</b>Do canteiro às vigas<span id="best-obras"></span></button>
+  </div>
+  <button class="btn" id="maps-back">VOLTAR</button>
+  </div>
+</div>
+<div class="screen panel" id="howto" hidden>
+  <div class="quadro">
+  <h2>COMO JOGAR</h2>
+  <ul class="steps">
+    <li><b>1. Segure</b> para carregar o pulo e <b>solte</b> para saltar.</li>
+    <li><b>2. No ar, segure</b> para girar. <b>Solte</b> para abrir o corpo e cair de pé.</li>
+    <li><b>3. Passe pela estrela</b> para acertar o pulo e ganhar 50 pontos.</li>
+    <li><b>4. No laranja é perfeito:</b> perfeitos seguidos fazem combo. No branco é bom; na borda vale metade.</li>
+    <li>Quanto mais longe, menor o alvo e mais curta a mira.</li>
+    <li>No computador, use o mouse ou a barra de espaço.</li>
+  </ul>
+  <button class="btn" id="howto-back">VOLTAR</button>
+  </div>
+</div>
+<div class="screen panel" id="ranking" hidden>
+  <div class="quadro">
+  <h2>RANKING</h2>
+  <p>Suas melhores partidas neste aparelho</p>
+  <div id="rank-list"></div>
+  <button class="btn" id="ranking-back">VOLTAR</button>
+  </div>
+</div>
+<div class="screen panel" id="achievements" hidden>
+  <div class="quadro">
+  <h2>CONQUISTAS</h2>
+  <ul id="ach-list"></ul>
+  <button class="btn" id="achievements-back">VOLTAR</button>
+  </div>
+</div>
+<div class="screen panel" id="settings" hidden>
+  <div class="quadro">
+  <h2>CONFIGURAÇÕES</h2>
+  <button class="btn alt" id="set-sound">Som</button>
+    <button class="btn alt" id="set-music">Música</button>
+    <button class="btn alt" id="set-amb">Som ambiente</button>
+  <button class="btn alt" id="set-quality">Efeitos</button>
+  <p>Se o jogo engasgar, use os efeitos leves.</p>
+  <button class="btn" id="settings-back">VOLTAR</button>
+  </div>
+</div>
+<div class="screen panel" id="bye" hidden>
+  <div class="quadro">
+  <h2>ATÉ A PRÓXIMA!</h2>
+  <p>Seu recorde e suas conquistas ficam guardados neste aparelho.</p>
+  <a class="btn alt" href="https://www.kruuj.com.br" target="_top">IR PARA A KRUUJ</a>
+  <button class="btn" id="bye-back">VOLTAR AO JOGO</button>
+  </div>
+</div>
+<div class="screen" id="over" hidden>
+  <div class="quadro">
+    <p class="fim">FIM DE JOGO</p>
+    <div class="big" id="final">0</div>
+    <p id="summary"></p>
+    <button class="btn alt" id="cont">CONTINUAR +1 VIDA <small>(anúncio)</small></button>
+    <button class="btn" id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>JOGAR DE NOVO</button>
+    <button class="btn purple" id="over-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z"/></svg>MENU</button>
+  </div>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
